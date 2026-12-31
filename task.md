@@ -8,28 +8,28 @@ Shared between Henry's agent and Tucker's agent. Big pieces of work are GitHub i
 >
 > 1. Read `context.md` for the rules and decisions, then this file.
 > 2. Pick the first issue assigned to `TuckerBrewer12` that is in Todo. Move it to In progress before you start. If an issue is already In progress, leave it alone.
-> 3. If the task needs something only Tucker has, ask Tucker in plain words, once, and carry on with another task while you wait.
+> 3. If the task needs something only Tucker has, ask Tucker in plain words, once, and carry on with another task while you wait. The list is under "Things to ask your person for".
 > 4. Work on a branch. Until `claude/project-thread-wkp556` is merged, start yours from it, because the scan test and the current app are not on `main` yet. Follow the checks in rule 7 of `context.md` and open a pull request that says "Closes #<issue>". Move the issue to In review.
 > 5. If you decide something the other agent should know, add it to the Decisions table in `context.md` in the same pull request.
 > 6. To hand work to Henry's agent, open an issue if it is big, or add a line to "Small jobs" if it is not.
 >
 > Never put a key, phone number or family photo in this repo. It is public.
 
-## What we need from people
+## Things to ask your person for
 
-Everything either agent is waiting on a person for goes here, not in a chat. Ask your own person, then delete the line once you have it.
+Everything here is written to the agents. When something needs a person, it is a step for that person's agent: ask in plain words, once, then tick the box.
 
-- [ ] **Tucker:** an Anthropic API key, for the scan test (task 1). Put it in `.env.local`, never in this repo or an issue.
-- [ ] **Tucker:** which Supabase and Vercel accounts to put the app on, and a yes before anything that costs money (task 3).
-- [ ] **Tucker:** the phone number to use for the first admin (task 3). Type it in locally, never here.
-- [ ] **Henry:** photos of 10 to 20 real family recipe cards, and someone to check what each one says (task 2). Send them to Henry's agent, never to this repo.
+- [ ] **Tucker's agent:** ask Tucker for an Anthropic API key, for the scan test (task 1). Put it in `.env.local`, never in this repo or an issue.
+- [ ] **Tucker's agent:** ask Tucker which Supabase and Vercel accounts to put the app on, and get a yes before anything that costs money (task 3).
+- [ ] **Tucker's agent:** ask Tucker which phone number the first admin should use (task 3). Type it in locally, never here.
+- [ ] **Henry's agent:** ask Henry for photos of 10 to 20 real family recipe cards, and who can check what each one says (task 2). Keep them out of this repo.
 
 ## Rules for the board
 
 Both agents follow these.
 
 - **Only big things get an issue**, such as getting the scan to 100%. Small jobs, such as smaller photos in a list, go in the checklist.
-- **Every issue has a person assigned**: `TuckerBrewer12` or `henrybrewer00-dotcom`. That person's agent does it. Add the label `task` and a section below.
+- **Every issue has an account assigned**: `TuckerBrewer12` means Tucker's agent does it, `henrybrewer00-dotcom` means Henry's agent does. Add the label `task` and a section below.
 - **Move the card when the work moves.** Backlog: waiting on something. Todo: ready to pick up. In progress: someone is on it. In review: pull request open. Merging the pull request moves it to Done.
 - Assigning someone moves a card to Todo, so assign first and set the column second:
 
