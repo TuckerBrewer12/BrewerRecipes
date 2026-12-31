@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { requireMember } from "@/lib/auth";
-import { ingredientLine, recipeDraftSchema, type RecipeDraft } from "@/lib/recipe/draft";
+import { getRecipe } from "@/lib/queries";
+import { ingredientLine, recipeDraftSchema, recipeToDraft, type RecipeDraft } from "@/lib/recipe/draft";
 import { parseQuantity } from "@/lib/recipe/quantity";
 import { db } from "@/lib/supabase";
 
@@ -58,46 +59,12 @@ export async function deleteRecipe(recipeId: string) {
 
 export async function copyRecipe(recipeId: string) {
   const me = await requireMember();
-  const { data: src } = await db().from("recipes").select("*").eq("id", recipeId).is("deleted_at", null).maybeSingle();
-  if (!src) throw new Error("Recipe not found.");
+  const source = await getRecipe(recipeId);
+  if (!source) throw new Error("Recipe not found.");
   const { data: mine } = await db().from("people").select("name").eq("member_id", me.id).maybeSingle();
 
-  const [ings, steps] = await Promise.all([
-    db().from("ingredients").select("*").eq("recipe_id", recipeId).order("position"),
-    db().from("steps").select("*, step_inputs!step_inputs_step_id_fkey(ingredient_id, input_step_id)").eq("recipe_id", recipeId).order("position"),
-  ]);
-  if (ings.error) throw ings.error;
-  if (steps.error) throw steps.error;
-  const draft: RecipeDraft = {
-    title: src.title,
-    ownerName: mine?.name ?? me.name,
-    category: src.category,
-    tags: src.tags ?? [],
-    makes: src.makes ?? "",
-    prepTime: src.prep_time ?? "",
-    cookTime: src.cook_time ?? "",
-    source: src.source ?? "",
-    notes: src.notes ?? "",
-    ingredients: ings.data.map((i) => ({
-      key: i.id,
-      section: i.section,
-      quantity: i.quantity_text ?? "",
-      unit: i.unit ?? "",
-      name: i.name,
-      brand: i.brand ?? "",
-      note: i.note ?? "",
-      originalText: i.original_text,
-      linkedRecipeId: i.linked_recipe_id,
-    })),
-    steps: steps.data.map((s) => ({
-      key: s.id,
-      section: s.section,
-      text: s.text,
-      uses: (s.step_inputs ?? []).map((x: { ingredient_id: string | null; input_step_id: string | null }) => (x.ingredient_id ?? x.input_step_id)!),
-    })),
-    originalImagePaths: [],
-  };
-  const id = await writeRecipe(draft, me.id, { basedOn: src.id });
+  const draft = { ...recipeToDraft(source), ownerName: mine?.name ?? me.name };
+  const id = await writeRecipe(draft, me.id, { basedOn: source.id });
   revalidatePath("/recipes");
   redirect(`/recipes/${id}/edit`);
 }
