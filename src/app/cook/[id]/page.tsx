@@ -1,6 +1,5 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import "@fontsource-variable/familjen-grotesk/wght.css";
 
 import { CookMode } from "@/components/recipe/cook-mode";
 import { requireMember } from "@/lib/auth";
@@ -8,7 +7,6 @@ import { getRecipe } from "@/lib/queries";
 import { displayAmount } from "@/lib/recipe/quantity";
 
 export const metadata: Metadata = { title: "Cooking" };
-export const viewport: Viewport = { themeColor: "#10151c" };
 
 export default async function CookPage(props: PageProps<"/cook/[id]">) {
   await requireMember();

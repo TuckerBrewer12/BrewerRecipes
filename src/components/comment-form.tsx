@@ -42,7 +42,7 @@ export function CommentForm({
         </Button>
       )}
       {error && (
-        <p role="alert" className="w-full text-sm text-destructive">
+        <p role="alert" className="w-full text-base text-destructive">
           {error}
         </p>
       )}

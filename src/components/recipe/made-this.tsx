@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { CheckIcon } from "lucide-react";
 
 import { logCook } from "@/app/actions/recipes";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -33,7 +34,7 @@ export function MadeThis({ recipeId, title }: { recipeId: string; title: string 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="butter">
+        <Button variant="butter" className="max-sm:w-full">
           <CheckIcon />I made this
         </Button>
       </DialogTrigger>
@@ -60,9 +61,7 @@ export function MadeThis({ recipeId, title }: { recipeId: string; title: string 
           </div>
         </div>
         {error && (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
+          <Alert kind="error" title={error} />
         )}
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)}>

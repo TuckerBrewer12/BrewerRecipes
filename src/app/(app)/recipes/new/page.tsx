@@ -17,8 +17,8 @@ export default async function NewRecipePage(props: PageProps<"/recipes/new">) {
   const people = await listPeople();
 
   return (
-    <main className="mx-auto max-w-5xl px-4 pt-6 pb-16 sm:px-6 sm:pt-7">
-      <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-[0.8125rem] text-muted-foreground">
+    <main className="mx-auto max-w-[58rem] px-[16px] pt-6 pb-16 sm:px-6 sm:pt-7">
+      <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-sm text-muted-foreground">
         <Link href="/recipes" className="hover:text-foreground">
           Recipes
         </Link>

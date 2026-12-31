@@ -1,64 +1,25 @@
 import "server-only";
 
 import { db, signedUrls } from "@/lib/supabase";
+import type { MemberRef, PersonRef, Recipe, RecipeCard } from "@/lib/models";
 import type { Category } from "@/lib/recipe/draft";
 import { suggestSearchTerms } from "@/lib/ai";
 import { searchGroups } from "@/lib/recipe/search";
 
-export type PersonRef = { id: string; name: string };
+export type { Comment, Ingredient, MemberRef, PersonRef, RecipeCard, Step } from "@/lib/models";
 
-export type MemberRef = { id: string; name: string };
+export type RecipePage = Recipe & { hasDishPhoto: boolean };
 
-export type RecipeCard = {
-  id: string;
-  title: string;
-  category: Category;
-  owner: PersonRef | null;
-  uploader: MemberRef;
-  timesMade: number;
-  createdAt: string;
-};
-
-export type RecipeDetail = {
-  id: string;
-  title: string;
-  category: Category;
-  tags: string[];
-  makes: string | null;
-  prepTime: string | null;
-  cookTime: string | null;
-  source: string | null;
-  sideNotes: string | null;
-  owner: PersonRef | null;
-  uploader: MemberRef;
-  editor: MemberRef | null;
-  basedOn: { id: string; title: string; ownerName: string | null } | null;
-  createdAt: string;
-  updatedAt: string;
-  ingredients: {
-    id: string;
-    section: string | null;
-    quantity: number | null;
-    quantityText: string | null;
-    unit: string | null;
-    name: string;
-    brand: string | null;
-    note: string | null;
-    originalText: string;
-    linkedRecipe: { id: string; title: string } | null;
-  }[];
-  steps: { id: string; section: string | null; text: string; ingredientIds: string[]; stepIds: string[] }[];
-  originals: { path: string; url: string }[];
-  photoUrl: string | null;
-  hasDishPhoto: boolean;
-  timesMade: number;
-  lastMade: { on: string; by: string } | null;
-  notes: { id: string; by: string; on: string; note: string }[];
-  comments: { id: string; author: MemberRef; body: string; createdAt: string }[];
-};
+/** A list-sized copy. The address never changes, so a phone downloads each one once. */
+const smallPhotoUrl = (path: string) => `/api/small-photo?path=${encodeURIComponent(path)}`;
 
 type Row = Record<string, unknown>;
 const one = <T = Row,>(v: unknown): T | null => (Array.isArray(v) ? (v[0] ?? null) : (v ?? null)) as T | null;
+
+const linkTo = (v: unknown) => {
+  const r = one<Row>(v);
+  return r && !r.deleted_at ? { id: String(r.id), title: String(r.title) } : null;
+};
 
 async function heroPaths(recipeIds: string[]): Promise<Record<string, string>> {
   if (recipeIds.length === 0) return {};
@@ -108,7 +69,7 @@ const RECIPE_CARD_SELECT =
 
 async function toCards(rows: Row[]): Promise<RecipeCard[]> {
   const ids = rows.map((r) => String(r.id));
-  const stats = await statsFor(ids);
+  const [stats, heroes] = await Promise.all([statsFor(ids), heroPaths(ids)]);
   return rows.map((r) => {
     const id = String(r.id);
     return {
@@ -118,6 +79,7 @@ async function toCards(rows: Row[]): Promise<RecipeCard[]> {
       owner: one<PersonRef>(r.owner) ?? null,
       uploader: one<MemberRef>(r.uploader)!,
       timesMade: stats[id] ?? 0,
+      photoUrl: heroes[id] ? smallPhotoUrl(heroes[id]) : null,
       createdAt: String(r.created_at),
     };
   });
@@ -180,7 +142,7 @@ export async function listMembers() {
   return (data ?? []) as { id: string; name: string; phone: string; is_admin: boolean; large_text: boolean }[];
 }
 
-export async function getRecipe(id: string): Promise<RecipeDetail | null> {
+export async function getRecipe(id: string): Promise<RecipePage | null> {
   const { data: r, error } = await db()
     .from("recipes")
     .select(
@@ -188,7 +150,7 @@ export async function getRecipe(id: string): Promise<RecipeDetail | null> {
        owner:people!recipes_owner_person_id_fkey(id, name),
        uploader:members!recipes_uploader_id_fkey(id, name),
        editor:members!recipes_last_edited_by_fkey(id, name),
-       based_on:based_on_recipe_id(id, title, owner:people!recipes_owner_person_id_fkey(name))`,
+       based_on:based_on_recipe_id(id, title, deleted_at, owner:people!recipes_owner_person_id_fkey(name))`,
     )
     .eq("id", id)
     .is("deleted_at", null)
@@ -200,7 +162,7 @@ export async function getRecipe(id: string): Promise<RecipeDetail | null> {
   const [ingredients, steps, images, logs, comments, heroes] = await Promise.all([
     db()
       .from("ingredients")
-      .select("id, section, quantity, quantity_text, unit, name, brand, note, original_text, linked:recipes!ingredients_linked_recipe_id_fkey(id, title)")
+      .select("id, section, quantity, quantity_text, unit, name, brand, note, original_text, linked:recipes!ingredients_linked_recipe_id_fkey(id, title, deleted_at)")
       .eq("recipe_id", id)
       .order("position"),
     db()
@@ -246,7 +208,8 @@ export async function getRecipe(id: string): Promise<RecipeDetail | null> {
     owner: one<PersonRef>(rr.owner),
     uploader: one<MemberRef>(rr.uploader)!,
     editor: one<MemberRef>(rr.editor),
-    basedOn: basedOn
+    // A link to a deleted recipe would only lead to "not found".
+    basedOn: basedOn && !basedOn.deleted_at
       ? { id: String(basedOn.id), title: String(basedOn.title), ownerName: (one<Row>(basedOn.owner)?.name as string) ?? null }
       : null,
     createdAt: String(rr.created_at),
@@ -261,7 +224,7 @@ export async function getRecipe(id: string): Promise<RecipeDetail | null> {
       brand: (i.brand as string) ?? null,
       note: (i.note as string) ?? null,
       originalText: String(i.original_text),
-      linkedRecipe: one<{ id: string; title: string }>(i.linked),
+      linkedRecipe: linkTo(i.linked),
     })),
     steps: ((steps.data ?? []) as Row[]).map((s) => {
       const inputs = (s.step_inputs as Row[]) ?? [];

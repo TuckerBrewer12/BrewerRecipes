@@ -18,7 +18,7 @@ export default async function LoginPage() {
           <p className="mt-2 text-muted-foreground">Sign in with your phone number.</p>
         </div>
         <LoginForm />
-        <p className="text-center text-sm text-muted-foreground">Only numbers on the family list can sign in.</p>
+        <p className="text-center text-base text-muted-foreground">Only numbers on the family list can sign in.</p>
       </div>
     </main>
   );

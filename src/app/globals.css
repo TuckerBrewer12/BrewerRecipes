@@ -4,28 +4,33 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --radius: 0.625rem;
-  --background: #dfe8e2;
-  --foreground: #22302b;
-  --card: #fffdf6;
-  --card-foreground: #22302b;
-  --popover: #fffdf6;
-  --popover-foreground: #22302b;
-  --primary: #2f5d50;
+  --background: #ffffff;
+  --foreground: #09090b;
+  --card: #ffffff;
+  --card-foreground: #09090b;
+  --popover: #ffffff;
+  --popover-foreground: #09090b;
+  --primary: #172a4d;
   --primary-foreground: #ffffff;
-  --secondary: #cbd9d0;
-  --secondary-foreground: #22302b;
-  --muted: #d3dfd7;
-  --muted-foreground: #46564f;
-  --accent: #d3dfd7;
-  --accent-foreground: #22302b;
-  --destructive: #b3261e;
-  --border: #b9c8c0;
-  --input: #9fb1a7;
-  --ring: #2f5d50;
-  --butter: #f3d27a;
-  --butter-foreground: #22302b;
-  --warning: #8a3b22;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #09090b;
+  --muted: #f4f4f5;
+  --muted-foreground: #3f3f46;
+  --accent: #f4f4f5;
+  --accent-foreground: #09090b;
+  --destructive: #7f1d1d;
+  --border: #e4e4e7;
+  --input: #71717a;
+  --ring: #172a4d;
+  --butter: #f2c14e;
+  --butter-foreground: #172a4d;
+  --warning: #854d0e;
+  --info-fill: #e3eaf6;
+  --success: #14532d;
+  --success-fill: #dcf1e3;
+  --warning-strong: #713f12;
+  --warning-fill: #fbebc3;
+  --error-fill: #fbe0de;
 }
 
 @theme inline {
@@ -50,32 +55,40 @@
   --color-butter: var(--butter);
   --color-butter-foreground: var(--butter-foreground);
   --color-warning: var(--warning);
-  --font-sans: "Bitter Variable", Georgia, serif;
-  --font-serif: "Bitter Variable", Georgia, serif;
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --color-info-fill: var(--info-fill);
+  --color-success: var(--success);
+  --color-success-fill: var(--success-fill);
+  --color-warning-strong: var(--warning-strong);
+  --color-warning-fill: var(--warning-fill);
+  --color-error-fill: var(--error-fill);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces Variable", Georgia, serif;
+  /* Buttons, inputs and small photos 6px; tab bars and card photos 8px; alerts and large photos 10px. */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.04);
+  /* 1rem is 18px, or 24px with large text. Nothing is smaller than text-sm. */
+  --text-sm: 0.8333rem;
+  --text-sm--line-height: 1.45;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5;
+  --text-lg: 1.1667rem;
+  --text-lg--line-height: 1.4;
+  --text-xl: 1.4rem;
+  --text-xl--line-height: 1.25;
+  --text-2xl: 1.6667rem;
+  --text-2xl--line-height: 1.2;
+  --text-4xl: 2.5rem;
+  --text-4xl--line-height: 1.12;
 }
 
 @utility font-display {
   font-family: var(--font-serif);
-  font-weight: 700;
+  font-weight: 500;
+  font-variation-settings: "SOFT" 100, "WONK" 0;
   letter-spacing: -0.01em;
-}
-
-@utility recipe-card {
-  border-radius: 0.625rem;
-  background: var(--card);
-  padding: 1.375rem 1.25rem;
-  box-shadow: 0 2px 0 #b9c8c0, 0 5px 0 #cbd8d1;
-  @variant sm {
-    padding: 2rem 2.25rem;
-  }
-  @media print {
-    padding: 0;
-    box-shadow: none;
-  }
 }
 
 @layer base {
@@ -85,16 +98,17 @@
   body {
     @apply bg-background text-foreground antialiased;
   }
+  html {
+    font-size: 112.5%;
+  }
   html[data-text="large"] {
-    font-size: 125%;
+    font-size: 150%;
   }
 }
 
 @media print {
-  html {
+  html,
+  html[data-text="large"] {
     font-size: 100%;
-  }
-  body {
-    background: #fff;
   }
 }

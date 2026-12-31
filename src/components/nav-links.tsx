@@ -22,8 +22,8 @@ export function NavLinks({ className }: { className?: string }) {
             href={l.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "py-2 text-sm font-medium transition-colors hover:text-foreground",
-              active ? "text-foreground" : "text-muted-foreground",
+              "border-b-3 border-transparent py-2 text-base font-medium transition-colors hover:text-foreground",
+              active ? "text-foreground max-sm:border-primary" : "text-muted-foreground",
             )}
           >
             {l.label}

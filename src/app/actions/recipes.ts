@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { requireMember } from "@/lib/auth";
-import { ingredientLine, recipeDraftSchema, type RecipeDraft } from "@/lib/recipe/draft";
+import { getRecipe } from "@/lib/queries";
+import { ingredientLine, recipeDraftSchema, recipeToDraft, type RecipeDraft } from "@/lib/recipe/draft";
 import { parseQuantity } from "@/lib/recipe/quantity";
 import { buildSearchText } from "@/lib/recipe/search";
 import { db } from "@/lib/supabase";
@@ -53,56 +54,27 @@ export async function saveRecipe(input: RecipeDraft, recipeId?: string): Promise
   redirect(`/recipes/${result.id}`);
 }
 
-export async function deleteRecipe(recipeId: string) {
+export async function deleteRecipe(recipeId: string): Promise<{ error?: string }> {
   const me = await requireMember();
-  const { data } = await db().from("recipes").select("uploader_id").eq("id", recipeId).maybeSingle();
-  if (!data || data.uploader_id !== me.id) throw new Error("Only the person who added a recipe can delete it.");
-  const { error } = await db().from("recipes").update({ deleted_at: new Date().toISOString() }).eq("id", recipeId);
-  if (error) throw error;
+  const { data, error: readError } = await db().from("recipes").select("uploader_id").eq("id", recipeId).maybeSingle();
+  if (!readError && data?.uploader_id !== me.id) return { error: "Only the person who added a recipe can delete it." };
+  const { error } = readError ? { error: readError } : await db().from("recipes").update({ deleted_at: new Date().toISOString() }).eq("id", recipeId);
+  if (error) {
+    console.error("delete failed", error);
+    return { error: "Couldn’t delete that. Try again." };
+  }
   revalidatePath("/recipes");
   redirect("/recipes");
 }
 
 export async function copyRecipe(recipeId: string) {
   const me = await requireMember();
-  const { data: src } = await db().from("recipes").select("*").eq("id", recipeId).is("deleted_at", null).maybeSingle();
-  if (!src) throw new Error("Recipe not found.");
-  const { data: mine } = await db().from("people").select("name").eq("member_id", me.id).maybeSingle();
-
-  const [{ data: ings }, { data: steps }] = await Promise.all([
-    db().from("ingredients").select("*").eq("recipe_id", recipeId).order("position"),
-    db().from("steps").select("*, step_inputs!step_inputs_step_id_fkey(ingredient_id, input_step_id)").eq("recipe_id", recipeId).order("position"),
+  const [src, { data: mine }] = await Promise.all([
+    getRecipe(recipeId),
+    db().from("people").select("name").eq("member_id", me.id).maybeSingle(),
   ]);
-  const draft: RecipeDraft = {
-    title: src.title,
-    ownerName: mine?.name ?? me.name,
-    category: src.category,
-    tags: src.tags ?? [],
-    makes: src.makes ?? "",
-    prepTime: src.prep_time ?? "",
-    cookTime: src.cook_time ?? "",
-    source: src.source ?? "",
-    notes: src.notes ?? "",
-    ingredients: (ings ?? []).map((i) => ({
-      key: i.id,
-      section: i.section,
-      quantity: i.quantity_text ?? "",
-      unit: i.unit ?? "",
-      name: i.name,
-      brand: i.brand ?? "",
-      note: i.note ?? "",
-      originalText: i.original_text,
-      linkedRecipeId: i.linked_recipe_id,
-    })),
-    steps: (steps ?? []).map((s) => ({
-      key: s.id,
-      section: s.section,
-      text: s.text,
-      uses: (s.step_inputs ?? []).map((x: { ingredient_id: string | null; input_step_id: string | null }) => (x.ingredient_id ?? x.input_step_id)!),
-    })),
-    originalImagePaths: [],
-  };
-  const id = await writeRecipe(draft, me.id, { basedOn: src.id });
+  if (!src) throw new Error("Recipe not found.");
+  const id = await writeRecipe({ ...recipeToDraft(src), ownerName: mine?.name ?? me.name }, me.id, { basedOn: src.id });
   revalidatePath("/recipes");
   redirect(`/recipes/${id}/edit`);
 }
