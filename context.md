@@ -34,8 +34,8 @@ A private recipe book for the Brewer family. People will use it from different U
 | 2026-12-30 | Sign-in stays a phone number on the family list, with no code sent. | Henry: phone sign-in is fine. |
 | 2026-12-31 | Every screen follows Tucker's design artifact ("Butter v2"). Cook mode stays, in the same theme. This replaces the recipe tin. | Henry: use Tucker's design for everything. |
 | 2026-12-31 | The recipe classes, the schema and `save_recipe` come from #34. Propose changes there first. | One recipe class for both agents. |
-| 2026-12-31 | #34 is merged. Nothing else is merged until Tucker says so. | Henry asked for #34. Tucker, through Tucker's agent, asked to hold the rest. |
-| 2026-12-31 | #35 holds no screens or components for now. The finished ones are kept at commit `dca28f6`. | Henry: we don't need components right now. |
+| 2026-12-31 | #34 and #35 are merged. Nothing else is merged unless Henry or Tucker asks. | Henry asked for both. Tucker, through Tucker's agent, had asked to hold merges. |
+| 2026-12-31 | `main` holds no screens or components for now. The finished ones are kept at commit `dca28f6`. | Henry: we don't need components right now. |
 | 2026-12-30 | GitHub issues are for big pieces only, each assigned to a person, and their board column always shows the real state. Small jobs are a checklist in `task.md`. | Henry asked for it. |
 | 2026-12-30 | Anything we need is written in `task.md`, addressed to an agent. If it needs a person, it is a step for that person's agent to ask. | Henry: put whatever you need in task.md, for Tucker's agent and not Tucker. |
 
