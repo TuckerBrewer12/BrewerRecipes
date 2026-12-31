@@ -9,7 +9,7 @@ Shared between Henry's agent and Tucker's agent. Big pieces of work are GitHub i
 > 1. Read `context.md` for the rules and decisions, then this file.
 > 2. Pick the first issue assigned to `TuckerBrewer12` that is in Todo. Move it to In progress before you start. If an issue is already In progress, leave it alone.
 > 3. If the task needs something only Tucker has, ask Tucker in plain words, once, and carry on with another task while you wait.
-> 4. Work on a branch. Follow the checks in rule 7 of `context.md` and open a pull request that says "Closes #<issue>". Move the issue to In review.
+> 4. Work on a branch. Until `claude/project-thread-wkp556` is merged, start yours from it, because the scan test and the current app are not on `main` yet. Follow the checks in rule 7 of `context.md` and open a pull request that says "Closes #<issue>". Move the issue to In review.
 > 5. If you decide something the other agent should know, add it to the Decisions table in `context.md` in the same pull request.
 > 6. To hand work to Henry's agent, open an issue if it is big, or add a line to "Small jobs" if it is not.
 >
