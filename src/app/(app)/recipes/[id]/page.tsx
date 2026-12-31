@@ -107,11 +107,11 @@ export default async function RecipePage(props: PageProps<"/recipes/[id]">) {
         aside={<OriginalCards title={recipe.title} images={recipe.originals} />}
         after={
           <>
-            {recipe.notes.length > 0 && (
+            {recipe.cookNotes.length > 0 && (
               <section className="border-t pt-6">
                 <SectionLabel>Cook notes</SectionLabel>
                 <ul className="flex flex-col gap-3">
-                  {recipe.notes.map((n) => (
+                  {recipe.cookNotes.map((n) => (
                     <li key={n.id} className="text-sm leading-relaxed">
                       <span className="font-medium">{n.by}</span>{" "}
                       <span className="text-muted-foreground">· {shortDate(n.on)}</span>

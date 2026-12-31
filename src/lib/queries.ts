@@ -1,8 +1,7 @@
 import "server-only";
 
-import type { MemberRef, PersonRef, Recipe } from "@/lib/models";
+import type { Category, Comment, MemberRef, PersonRef, Recipe } from "@/lib/models";
 import { db, signedUrls } from "@/lib/supabase";
-import type { Category } from "@/lib/recipe/draft";
 
 type Row = Record<string, unknown>;
 const one = <T = Row,>(v: unknown): T | null => (Array.isArray(v) ? (v[0] ?? null) : (v ?? null)) as T | null;
@@ -38,7 +37,15 @@ async function heroPaths(recipeIds: string[]): Promise<Record<string, string>> {
   return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, v.path]));
 }
 
-export async function getRecipe(id: string): Promise<Recipe | null> {
+export type RecipePage = Recipe & {
+  photoUrl: string | null;
+  timesMade: number;
+  lastMade: { on: string; by: string } | null;
+  cookNotes: { id: string; by: string; on: string; note: string }[];
+  comments: Comment[];
+};
+
+export async function getRecipe(id: string): Promise<RecipePage | null> {
   const { data: r, error } = await db()
     .from("recipes")
     .select(
@@ -99,7 +106,7 @@ export async function getRecipe(id: string): Promise<Recipe | null> {
     prepTime: (rr.prep_time as string) || null,
     cookTime: (rr.cook_time as string) || null,
     source: (rr.source as string) || null,
-    sideNotes: (rr.notes as string) || null,
+    notes: (rr.notes as string) || null,
     owner: one<PersonRef>(rr.owner),
     uploader: one<MemberRef>(rr.uploader)!,
     editor: one<MemberRef>(rr.editor),
@@ -136,7 +143,7 @@ export async function getRecipe(id: string): Promise<Recipe | null> {
     lastMade: logRows[0]
       ? { on: String(logRows[0].cooked_on), by: String(one<Row>(logRows[0].member)?.name ?? "") }
       : null,
-    notes: logRows
+    cookNotes: logRows
       .filter((l) => l.note)
       .slice(0, 10)
       .map((l) => ({
