@@ -37,3 +37,9 @@ export async function uploadPhoto(path: string, file: Blob) {
   if (error) throw error;
   return path;
 }
+
+export async function downloadPhoto(path: string) {
+  const { data, error } = await db().storage.from(PHOTO_BUCKET).download(path);
+  if (error) throw error;
+  return { data: new Uint8Array(await data.arrayBuffer()), mediaType: data.type || "image/jpeg" };
+}

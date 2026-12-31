@@ -4,9 +4,9 @@ import { parseRecipe, transcribeAudio } from "@/lib/ai";
 import { getCurrentMember } from "@/lib/auth";
 import { listPeople } from "@/lib/queries";
 
-export const maxDuration = 60;
+export const maxDuration = 120;
 
-const MAX_BYTES = 20 * 1024 * 1024;
+const MAX_BYTES = 4 * 1024 * 1024;
 
 export async function POST(request: Request) {
   const me = await getCurrentMember();
@@ -23,8 +23,9 @@ export async function POST(request: Request) {
     const transcript = await transcribeAudio(new Uint8Array(await audio.arrayBuffer()));
     if (!transcript.trim()) return NextResponse.json({ error: "Didn’t catch anything. Try again." }, { status: 422 });
     const people = await listPeople();
-    const draft = await parseRecipe({ transcript, knownPeople: people.map((p) => p.name) });
-    return NextResponse.json({ draft, transcript });
+    const parsed = await parseRecipe({ transcript, knownPeople: people.map((p) => p.name), defaultOwner: me.name });
+    if (!parsed) return NextResponse.json({ error: "That didn’t sound like a recipe. Try again or type it in." }, { status: 422 });
+    return NextResponse.json({ ...parsed, transcript });
   } catch (err) {
     console.error("voice parse failed", err);
     return NextResponse.json({ error: "Couldn’t turn that into a recipe. Try again or type it in." }, { status: 502 });
