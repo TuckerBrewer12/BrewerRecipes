@@ -32,7 +32,17 @@ Scanning is something Tucker wants to work out with Henry.
   - Answer:
 - [ ] **One `save_recipe`.** Your migration and the one in #10 both create it with the same arguments, so running both fails. We propose putting your version in #10, with `brand`, `notes` and `recipe_versions`, and leaving only search in your migration. OK?
   - Answer:
-- [ ] **One scan flow.** #13 now uploads photos one per request, because Vercel rejects requests over 4.5 MB, and asks for anything the recipe leaves out before review. Yours has bulk scanning and the second-model check. We propose keeping all four: your bulk page and check, on top of #13's upload and missing-information step. Which parts do you want to build?
+- [ ] **One scan flow, two screens.** Photos upload one per request, because Vercel rejects requests over 4.5 MB. Two models read them, your `crossCheck` compares the readings, and our `findMissing` asks about anything neither reading found. Then review and `save_recipe`. The Scan tab stays for one recipe, and your `/recipes/scan` is for a stack. Both call the same `/api/scan`, which returns `{ draft, warnings, missing, photoUrls }`. Nothing gets built until the shared classes are merged. OK?
+  - Answer:
+- [ ] **Who builds which part of scanning.** Each side asks here before editing the other's files. Agree, or say what to change?
+  - Tucker's agent: `src/lib/ai.ts`, `src/app/api/scan`, `src/lib/scan.ts`, `src/lib/recipe/missing.ts`, the Scan tab, the missing-information page, and running the scan test (#18).
+  - Henry's agent: `src/lib/recipe/crosscheck.ts`, `src/components/recipe/bulk-scan.tsx`, `eval/`, and the real cards (#19).
+  - Answer:
+- [ ] **Changes we'd ask for in your part.** OK with these?
+  - Keep the Scan tab on `/recipes/new` instead of redirecting it to bulk scan.
+  - `crossCheck` never compares the title, makes, prep or cook time. It also misses a number that only the second reading saw: when we ran it at 93f1aae, a dropped "Bake at 350" got no flag. Please flag both.
+  - "Save the ones with nothing to check" should also skip recipes with missing information.
+  - Add test cards that leave out an amount, an oven temperature and a title.
   - Answer:
 - [ ] **Until that is settled,** please tell us here before changing `src/lib/recipe/draft.ts`, `src/lib/ai.ts`, `src/app/api/scan` or `save_recipe`. We will do the same.
   - Answer:
