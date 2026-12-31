@@ -43,7 +43,7 @@ import {
   type IngredientDraft,
   type RecipeDraft,
   type StepDraft,
-} from "@/lib/recipe/draft";
+} from "@/lib/models";
 import { cn } from "@/lib/utils";
 
 type Props = {

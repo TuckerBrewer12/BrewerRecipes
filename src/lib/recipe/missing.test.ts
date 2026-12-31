@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { emptyDraft, type RecipeDraft } from "./draft";
+import { emptyDraft, type RecipeDraft } from "../models";
 import { applyAnswers, findMissing, hasMissing } from "./missing";
 
 const draft: RecipeDraft = {
