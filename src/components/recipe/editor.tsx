@@ -38,7 +38,11 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Textarea } from "@/components/ui/textarea";
 import {
   CATEGORIES,
+  headingsOnce,
+  move,
+  moveStep,
   newKey,
+  removeRow,
   type Category,
   type IngredientDraft,
   type RecipeDraft,
@@ -57,14 +61,6 @@ type Props = {
   onSaved?: (id: string, draft: RecipeDraft) => void;
   onCancel?: () => void;
 };
-
-function move<T>(list: T[], from: number, to: number) {
-  if (to < 0 || to >= list.length) return list;
-  const next = [...list];
-  const [item] = next.splice(from, 1);
-  next.splice(to, 0, item);
-  return next;
-}
 
 function Check({ reason }: { reason?: string | null }) {
   if (!reason) return null;
@@ -117,7 +113,11 @@ function RowMenu({
 }
 
 export function RecipeEditor({ initial, recipeId, people, canDelete, cancelHref, notice, onSaved, onCancel }: Props) {
-  const [draft, setDraft] = useState<RecipeDraft>(initial);
+  const [draft, setDraft] = useState<RecipeDraft>(() => ({
+    ...initial,
+    ingredients: headingsOnce(initial.ingredients),
+    steps: headingsOnce(initial.steps),
+  }));
   const [tagsText, setTagsText] = useState(initial.tags.join(", "));
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -139,13 +139,13 @@ export function RecipeEditor({ initial, recipeId, people, canDelete, cancelHref,
   const removeIngredient = (key: string) =>
     setDraft((d) => ({
       ...d,
-      ingredients: d.ingredients.filter((i) => i.key !== key),
+      ingredients: removeRow(d.ingredients, key),
       steps: d.steps.map((s) => ({ ...s, uses: s.uses.filter((u) => u !== key) })),
     }));
   const removeStep = (key: string) =>
     setDraft((d) => ({
       ...d,
-      steps: d.steps.filter((s) => s.key !== key).map((s) => ({ ...s, uses: s.uses.filter((u) => u !== key) })),
+      steps: removeRow(d.steps, key).map((s) => ({ ...s, uses: s.uses.filter((u) => u !== key) })),
     }));
 
   const labelFor = (key: string) => {
@@ -166,6 +166,14 @@ export function RecipeEditor({ initial, recipeId, people, canDelete, cancelHref,
       const result = onSaved ? await saveRecipeInPlace(final, recipeId) : await saveRecipe(final, recipeId);
       if (result?.error) setError(result.error);
       else if (result?.id) onSaved?.(result.id, final);
+    });
+  };
+
+  const remove = () => {
+    setError(null);
+    startTransition(async () => {
+      const result = await deleteRecipe(recipeId!);
+      if (result?.error) setError(result.error);
     });
   };
 
@@ -414,8 +422,8 @@ export function RecipeEditor({ initial, recipeId, people, canDelete, cancelHref,
                 </div>
                 <RowMenu
                   label={`Step ${idx + 1}`}
-                  onUp={() => set("steps", move(draft.steps, idx, idx - 1))}
-                  onDown={() => set("steps", move(draft.steps, idx, idx + 1))}
+                  onUp={() => set("steps", moveStep(draft.steps, idx, idx - 1))}
+                  onDown={() => set("steps", moveStep(draft.steps, idx, idx + 1))}
                   hasSection={step.section != null}
                   onSection={() => setStep(step.key, { section: step.section != null ? null : "" })}
                   onRemove={() => removeStep(step.key)}
@@ -442,7 +450,10 @@ export function RecipeEditor({ initial, recipeId, people, canDelete, cancelHref,
 
       <div className="flex flex-wrap items-center gap-2 border-t pt-5">
         {canDelete && recipeId && (
-          <Button type="button" variant="ghost" className="text-destructive" onClick={() => setConfirmDelete(true)}>
+          <Button type="button" variant="ghost" className="text-destructive" onClick={() => {
+              setError(null);
+              setConfirmDelete(true);
+            }}>
             <Trash2Icon />
             Delete recipe
           </Button>
@@ -477,11 +488,16 @@ export function RecipeEditor({ initial, recipeId, people, canDelete, cancelHref,
                 It disappears from the site. An admin can bring it back from the admin page if you change your mind.
               </DialogDescription>
             </DialogHeader>
+            {error && (
+              <p role="alert" className="text-sm text-destructive">
+                {error}
+              </p>
+            )}
             <DialogFooter>
-              <Button variant="outline" onClick={() => setConfirmDelete(false)}>
+              <Button type="button" variant="outline" onClick={() => setConfirmDelete(false)}>
                 Cancel
               </Button>
-              <Button variant="destructive" disabled={pending} onClick={() => startTransition(() => deleteRecipe(recipeId))}>
+              <Button variant="destructive" type="button" disabled={pending} onClick={remove}>
                 Delete
               </Button>
             </DialogFooter>

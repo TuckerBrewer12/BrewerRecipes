@@ -53,12 +53,15 @@ export async function saveRecipe(input: RecipeDraft, recipeId?: string): Promise
   redirect(`/recipes/${result.id}`);
 }
 
-export async function deleteRecipe(recipeId: string) {
+export async function deleteRecipe(recipeId: string): Promise<{ error?: string }> {
   const me = await requireMember();
-  const { data } = await db().from("recipes").select("uploader_id").eq("id", recipeId).maybeSingle();
-  if (!data || data.uploader_id !== me.id) throw new Error("Only the person who added a recipe can delete it.");
-  const { error } = await db().from("recipes").update({ deleted_at: new Date().toISOString() }).eq("id", recipeId);
-  if (error) throw error;
+  const { data, error: readError } = await db().from("recipes").select("uploader_id").eq("id", recipeId).maybeSingle();
+  if (!readError && data?.uploader_id !== me.id) return { error: "Only the person who added a recipe can delete it." };
+  const { error } = readError ? { error: readError } : await db().from("recipes").update({ deleted_at: new Date().toISOString() }).eq("id", recipeId);
+  if (error) {
+    console.error("delete failed", error);
+    return { error: "Couldn’t delete that. Try again." };
+  }
   revalidatePath("/recipes");
   redirect("/recipes");
 }
