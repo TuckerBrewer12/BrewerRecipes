@@ -27,6 +27,7 @@ export type RecipeDetail = {
   prepTime: string | null;
   cookTime: string | null;
   source: string | null;
+  sideNotes: string | null;
   owner: PersonRef | null;
   uploader: MemberRef;
   editor: MemberRef | null;
@@ -40,6 +41,7 @@ export type RecipeDetail = {
     quantityText: string | null;
     unit: string | null;
     name: string;
+    brand: string | null;
     note: string | null;
     originalText: string;
     linkedRecipe: { id: string; title: string } | null;
@@ -188,7 +190,7 @@ export async function getRecipe(id: string): Promise<RecipeDetail | null> {
   const { data: r, error } = await db()
     .from("recipes")
     .select(
-      `id, title, category, tags, makes, prep_time, cook_time, source, created_at, updated_at,
+      `id, title, category, tags, makes, prep_time, cook_time, source, notes, created_at, updated_at,
        owner:people!recipes_owner_person_id_fkey(id, name),
        uploader:members!recipes_uploader_id_fkey(id, name),
        editor:members!recipes_last_edited_by_fkey(id, name),
@@ -204,7 +206,7 @@ export async function getRecipe(id: string): Promise<RecipeDetail | null> {
   const [ingredients, steps, images, logs, comments, heroes] = await Promise.all([
     db()
       .from("ingredients")
-      .select("id, section, quantity, quantity_text, unit, name, note, original_text, linked:recipes!ingredients_linked_recipe_id_fkey(id, title)")
+      .select("id, section, quantity, quantity_text, unit, name, brand, note, original_text, linked:recipes!ingredients_linked_recipe_id_fkey(id, title)")
       .eq("recipe_id", id)
       .order("position"),
     db()
@@ -228,6 +230,8 @@ export async function getRecipe(id: string): Promise<RecipeDetail | null> {
     heroPaths([id]),
   ]);
 
+  for (const part of [ingredients, steps, images, logs, comments]) if (part.error) throw part.error;
+
   const originalPaths = ((images.data ?? []) as Row[]).map((i) => String(i.path));
   const urls = await signedUrls([...originalPaths, ...Object.values(heroes)]);
   const logRows = (logs.data ?? []) as Row[];
@@ -243,6 +247,7 @@ export async function getRecipe(id: string): Promise<RecipeDetail | null> {
     prepTime: (rr.prep_time as string) || null,
     cookTime: (rr.cook_time as string) || null,
     source: (rr.source as string) || null,
+    sideNotes: (rr.notes as string) || null,
     owner: one<PersonRef>(rr.owner),
     uploader: one<MemberRef>(rr.uploader)!,
     editor: one<MemberRef>(rr.editor),
@@ -258,6 +263,7 @@ export async function getRecipe(id: string): Promise<RecipeDetail | null> {
       quantityText: (i.quantity_text as string) ?? null,
       unit: (i.unit as string) ?? null,
       name: String(i.name),
+      brand: (i.brand as string) ?? null,
       note: (i.note as string) ?? null,
       originalText: String(i.original_text),
       linkedRecipe: one<{ id: string; title: string }>(i.linked),
