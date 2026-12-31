@@ -1,4 +1,4 @@
-import type { RecipeRef } from "./recipe";
+import type { RecipeRef } from "./recipe-ref";
 
 export type Ingredient = {
   id: string;
