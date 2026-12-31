@@ -1,20 +1,8 @@
 import { z } from "zod";
 
-import type { Recipe } from "@/lib/models";
+import { CATEGORIES, type Category, type Recipe } from "../models";
 
-export const CATEGORIES = [
-  "Breakfast",
-  "Main",
-  "Side",
-  "Soup",
-  "Salad",
-  "Dessert",
-  "Bread",
-  "Drink",
-  "Holiday",
-  "Other",
-] as const;
-export type Category = (typeof CATEGORIES)[number];
+export { CATEGORIES, type Category };
 
 export const ingredientDraftSchema = z.object({
   key: z.string(),

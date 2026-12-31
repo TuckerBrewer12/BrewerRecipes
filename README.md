@@ -14,7 +14,7 @@ Next.js 16 (App Router) · TypeScript · Tailwind v4 + shadcn/ui · Supabase (Po
 - **Scanning** (`/recipes/scan`) takes any number of photos, one recipe each, and reads four at a time. Two different Claude models read every photo separately (`src/lib/ai.ts`), then plain code compares them (`src/lib/recipe/crosscheck.ts`). Any disagreement is marked "Check" for a person.
 - **Saving** goes through the `save_recipe` database function, so a recipe is saved completely or not at all. Every save is also kept in `recipe_versions`.
 - **Search** covers titles, ingredients, brands, notes, steps, tags and people. It knows kitchen synonyms (`src/lib/recipe/search.ts`), forgives misspellings (`search_recipes` in the database), and asks Claude for other words only when nothing matches.
-- **The recipe tin** (`/recipes`) sorts recipes behind coloured category tabs. A recipe page flips over to show the original handwritten card.
+- **The recipe list** (`/recipes`) shows small copies of the photos (`/api/small-photo`), which a phone downloads once and keeps. A recipe page opens the original handwritten card full size, with zoom.
 - **Cook mode** (`/cook/[id]`) shows one big step at a time with just the ingredients it needs, offers a timer for any time in the step, and keeps the screen on.
 - **Read aloud** records in the browser, transcribes with OpenAI, then runs the same parser.
 
@@ -76,4 +76,4 @@ supabase/
 
 ## Design
 
-A recipe tin: soft green background, cream cards, one colour per category tab, dark green `#2F5D50` for main buttons, butter `#F3D27A` for "I made this" and side notes. Text is Bitter. Cook mode is dark with yellow buttons and uses Familjen Grotesk, so it reads from across the kitchen. Colours are in `src/app/globals.css`, category colours in `src/components/recipe/recipe-tin.tsx`. Large-text mode sets `html[data-text="large"]`, which scales the whole site to 125%.
+The design is Tucker's "Butter v2" boards. White page, navy `#172A4D` for main buttons, butter `#F2C14E` for "I made this" and nothing else. Fraunces for recipe titles and the site name, Geist for the rest. Text is 18px and never under 15px. Large-text mode sets `html[data-text="large"]`, which makes everything a third bigger. Colours, sizes and corners are in `src/app/globals.css`; messages use `src/components/ui/alert.tsx`. Cook mode is not on Tucker's boards, so it is built from the same theme.

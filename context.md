@@ -32,7 +32,7 @@ A private recipe book for the Brewer family. People will use it from different U
 | 2026-12-30 | Search runs in Postgres, with Claude only as a fallback when nothing matches. | Fast and free for nearly every search. |
 | 2026-12-30 | Brand is its own field on each ingredient. Side notes are their own field on the recipe. | The family cares about both, and both should be searchable. |
 | 2026-12-30 | Sign-in stays a phone number on the family list, with no code sent. | Henry: phone sign-in is fine. |
-| 2026-12-30 | The design is the recipe tin for browsing plus cook mode for cooking. | Henry picked it from the three directions. |
+| 2026-12-31 | Every screen follows Tucker's design artifact ("Butter v2"). Cook mode stays, in the same theme. This replaces the recipe tin. | Henry: use Tucker's design for everything. |
 | 2026-12-31 | The recipe classes, the schema and `save_recipe` come from #34. Propose changes there first. | One recipe class for both agents. |
 | 2026-12-31 | Merge order: #34, then the `stack/*` pull requests, and nothing is merged until Tucker says so. | Tucker, through Tucker's agent. |
 | 2026-12-30 | GitHub issues are for big pieces only, each assigned to a person, and their board column always shows the real state. Small jobs are a checklist in `task.md`. | Henry asked for it. |

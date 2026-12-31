@@ -378,7 +378,7 @@ export function RecipeEditor({ initial, recipeId, people, canDelete, cancelHref,
                       const label = labelFor(key);
                       if (!label) return null;
                       return (
-                        <Badge key={key} className="h-8 gap-1 border-input pr-1 pl-2.5 max-sm:h-12">
+                        <Badge key={key} className="h-8 gap-1 border-input pr-1 pl-2.5 max-sm:h-[48px]">
                           {label}
                           <button
                             type="button"
@@ -395,7 +395,7 @@ export function RecipeEditor({ initial, recipeId, people, canDelete, cancelHref,
                       <PopoverTrigger asChild>
                         <button
                           type="button"
-                          className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-md border-2 border-dashed border-input px-3 max-sm:min-h-12 text-sm text-muted-foreground hover:text-foreground"
+                          className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-md border-2 border-dashed border-input px-3 max-sm:min-h-[48px] text-sm text-muted-foreground hover:text-foreground"
                         >
                           <PlusIcon className="size-3" />
                           Add
