@@ -19,7 +19,7 @@ Next.js 16 (App Router) · TypeScript · Tailwind v4 + shadcn/ui · Supabase (Po
    pnpm supabase link --project-ref <ref>
    pnpm supabase db push
    ```
-   or by pasting `supabase/migrations/*_init.sql` into the SQL editor.
+   or by pasting each file in `supabase/migrations` into the SQL editor, in date order.
 2. **Add yourself.** Edit the phone number in `supabase/seed.sql` and run it in the SQL editor. It creates you as an admin and adds one sample recipe (the espresso brownies).
 3. **Environment.** `cp .env.example .env.local` and fill it in.
 4. **Run it.**
