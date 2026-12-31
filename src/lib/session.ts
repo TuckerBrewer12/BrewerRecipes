@@ -10,12 +10,12 @@ function key() {
   return new TextEncoder().encode(secret);
 }
 
-export async function signSession(memberId: string) {
+export async function signSession(memberId: string, maxAge = SESSION_MAX_AGE) {
   return new SignJWT({})
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(memberId)
     .setIssuedAt()
-    .setExpirationTime(`${SESSION_MAX_AGE}s`)
+    .setExpirationTime(`${maxAge}s`)
     .sign(key());
 }
 

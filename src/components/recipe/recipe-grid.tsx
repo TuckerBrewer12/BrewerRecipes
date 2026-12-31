@@ -17,7 +17,7 @@ export function RecipeGrid({ layout, ingredientLabels }: { layout: GridLayout; i
         <div
           role="table"
           aria-label="Recipe grid"
-          className="grid w-max min-w-full gap-px overflow-hidden rounded-xl border bg-border sm:w-full"
+          className="grid w-max min-w-full gap-px overflow-clip rounded-xl border bg-border sm:w-full"
           style={{ gridTemplateColumns: `minmax(11rem, 2.4fr) repeat(${layout.columns}, minmax(7rem, 1fr))` }}
         >
           {layout.setup.map((s, i) => (

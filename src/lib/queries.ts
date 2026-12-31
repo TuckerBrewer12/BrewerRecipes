@@ -227,6 +227,9 @@ export async function getRecipe(id: string): Promise<RecipeDetail | null> {
     heroPaths([id]),
   ]);
 
+  // Half a recipe is worse than an error: someone might cook from it.
+  for (const part of [ingredients, steps, images, logs, comments]) if (part.error) throw part.error;
+
   const originalPaths = ((images.data ?? []) as Row[]).filter((i) => i.kind === "original").map((i) => String(i.path));
   const urls = await signedUrls([...originalPaths, ...Object.values(heroes)]);
   const logRows = (logs.data ?? []) as Row[];

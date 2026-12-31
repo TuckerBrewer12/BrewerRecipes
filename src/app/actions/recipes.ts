@@ -57,7 +57,8 @@ export async function deleteRecipe(recipeId: string) {
   const me = await requireMember();
   const { data } = await db().from("recipes").select("uploader_id").eq("id", recipeId).maybeSingle();
   if (!data || data.uploader_id !== me.id) throw new Error("Only the person who added a recipe can delete it.");
-  await db().from("recipes").update({ deleted_at: new Date().toISOString() }).eq("id", recipeId);
+  const { error } = await db().from("recipes").update({ deleted_at: new Date().toISOString() }).eq("id", recipeId);
+  if (error) throw error;
   revalidatePath("/recipes");
   redirect("/recipes");
 }
@@ -112,19 +113,29 @@ const cookSchema = z.object({
   cookedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
 });
 
-export async function logCook(input: z.infer<typeof cookSchema>) {
+export async function logCook(input: z.infer<typeof cookSchema>): Promise<{ error?: string }> {
   const me = await requireMember();
   const { recipeId, note, cookedOn } = cookSchema.parse(input);
-  await db()
+  const { error } = await db()
     .from("cook_logs")
     .insert({ recipe_id: recipeId, member_id: me.id, note: note?.trim() || null, ...(cookedOn ? { cooked_on: cookedOn } : {}) });
+  if (error) {
+    console.error("cook log failed", error);
+    return { error: "Couldn’t save. Try again." };
+  }
   revalidatePath(`/recipes/${recipeId}`);
+  return {};
 }
 
-export async function addRecipeComment(recipeId: string, body: string) {
+export async function addRecipeComment(recipeId: string, body: string): Promise<{ error?: string }> {
   const me = await requireMember();
   const text = body.trim();
-  if (!text) return;
-  await db().from("comments").insert({ recipe_id: recipeId, author_id: me.id, body: text.slice(0, 2000) });
+  if (!text) return {};
+  const { error } = await db().from("comments").insert({ recipe_id: recipeId, author_id: me.id, body: text.slice(0, 2000) });
+  if (error) {
+    console.error("comment failed", error);
+    return { error: "Couldn’t post that. Try again." };
+  }
   revalidatePath(`/recipes/${recipeId}`);
+  return {};
 }

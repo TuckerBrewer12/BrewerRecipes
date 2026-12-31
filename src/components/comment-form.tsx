@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,21 +10,24 @@ export function CommentForm({
   placeholder = "Write a comment…",
   showButton = false,
 }: {
-  onSubmit: (body: string) => Promise<void>;
+  onSubmit: (body: string) => Promise<{ error?: string }>;
   placeholder?: string;
   showButton?: boolean;
 }) {
   const ref = useRef<HTMLInputElement>(null);
+  const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   return (
     <form
-      className="flex gap-2"
+      className="flex flex-wrap gap-2"
       onSubmit={(e) => {
         e.preventDefault();
         const body = ref.current?.value.trim();
         if (!body) return;
         startTransition(async () => {
-          await onSubmit(body);
+          const result = await onSubmit(body).catch(() => ({ error: "Couldn’t post that. Try again." }));
+          setError(result.error ?? null);
+          if (result.error) return; // keep what they wrote
           if (ref.current) ref.current.value = "";
         });
       }}
@@ -37,6 +40,11 @@ export function CommentForm({
         <Button type="submit" variant="outline" disabled={pending}>
           Post
         </Button>
+      )}
+      {error && (
+        <p role="alert" className="w-full text-sm text-destructive">
+          {error}
+        </p>
       )}
     </form>
   );

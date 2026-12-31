@@ -23,7 +23,9 @@ export function parseQuantity(input: string | null | undefined): number | null {
 }
 
 const NICE_FRACTIONS: [number, string][] = [
-  [0, ""], [1 / 8, "⅛"], [1 / 4, "¼"], [1 / 3, "⅓"], [3 / 8, "⅜"], [1 / 2, "½"],
+  [0, ""], [1 / 16, "1/16"],
+  [1 / 8, "⅛"],
+  [1 / 6, "⅙"], [1 / 4, "¼"], [1 / 3, "⅓"], [3 / 8, "⅜"], [1 / 2, "½"],
   [5 / 8, "⅝"], [2 / 3, "⅔"], [3 / 4, "¾"], [7 / 8, "⅞"], [1, ""],
 ];
 
@@ -32,6 +34,8 @@ export function formatQuantity(n: number): string {
   const frac = n - whole;
   let best = NICE_FRACTIONS[0];
   for (const f of NICE_FRACTIONS) if (Math.abs(f[0] - frac) < Math.abs(best[0] - frac)) best = f;
+  // Never call a real amount "0".
+  if (n > 0 && whole === 0 && best[0] === 0) return String(Number(n.toPrecision(1)));
   if (Math.abs(best[0] - frac) > 0.04) {
     return String(Math.round(n * 10) / 10);
   }
@@ -61,7 +65,7 @@ function lookupMetric(unit: string): MetricUnit | undefined {
 }
 
 function roundMetric(value: number, unit: "ml" | "g") {
-  if (value >= 1000) return { amount: String(Math.round(value / 100) / 10), unit: unit === "ml" ? "L" : "kg" };
+  if (value >= 997.5) return { amount: String(Math.round(value / 100) / 10), unit: unit === "ml" ? "L" : "kg" };
   if (value >= 20) return { amount: String(Math.round(value / 5) * 5), unit };
   if (value >= 2) return { amount: String(Math.round(value)), unit };
   return { amount: String(Math.round(value * 10) / 10), unit };

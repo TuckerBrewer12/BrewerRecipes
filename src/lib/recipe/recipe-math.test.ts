@@ -29,6 +29,10 @@ describe("formatQuantity", () => {
     [2 / 3, "⅔"],
     [2, "2"],
     [0.97, "1"],
+    [1 / 6, "⅙"],
+    [1 / 16, "1/16"],
+    [1 / 32, "0.03"],
+    [0.01, "0.01"],
   ])("%d → %s", (n, s) => {
     expect(formatQuantity(n)).toBe(s);
   });
@@ -74,6 +78,19 @@ describe("layoutGrid", () => {
     expect(byId.s5).toMatchObject({ col: 3, rowStart: 0, rowEnd: 4 });
     expect(byId.s6).toMatchObject({ col: 4, rowStart: 0, rowEnd: 8 });
     expect(byId.s7).toMatchObject({ col: 5, rowStart: 0, rowEnd: 8 });
+  });
+
+  it("draws a later step with no links after the steps before it", () => {
+    const g = layoutGrid({
+      ingredientIds: ["flour", "butter"],
+      steps: [
+        { id: "a", number: 1, text: "Mix", ingredientIds: ["flour", "butter"], stepIds: [] },
+        { id: "b", number: 2, text: "Bake 30 minutes", ingredientIds: [], stepIds: [] },
+        { id: "c", number: 3, text: "Cool", ingredientIds: [], stepIds: ["b"] },
+      ],
+    });
+    expect(g.setup).toEqual([]);
+    expect(g.cells.map((c) => [c.stepId, c.col, c.rowStart, c.rowEnd])).toEqual([["a", 1, 0, 1], ["b", 2, 0, 1], ["c", 3, 0, 1]]);
   });
 
   it("puts parallel branches side by side without overlapping", () => {

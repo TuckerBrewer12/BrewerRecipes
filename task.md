@@ -50,17 +50,7 @@ Keep the photos out of git, because this repo is public. **Blocked on** Henry sh
 
 **Done when** Tucker and Henry can both sign in on their phones and scan a card.
 
-### 4. Make sign-in safer than a phone number alone
-
-**Tucker's agent** · [#21](https://github.com/TuckerBrewer12/BrewerRecipes/issues/21)
-
-Today anyone who types a member's phone number is in. Decide this before the app goes online with real family recipes and photos.
-
-Options: a code by text (costs a little per message, and Irish numbers need checking), or a private invite link per person that signs their phone in once. **Ask Tucker** which. An invite link is simpler for older relatives and free.
-
-**Done when** knowing someone's number is not enough to get in.
-
-### 5. Apply the design direction the family picks
+### 4. Apply the design direction the family picks
 
 **Henry's agent** · [#22](https://github.com/TuckerBrewer12/BrewerRecipes/issues/22)
 
@@ -68,7 +58,7 @@ Three directions are drawn up: a recipe tin with cards that flip to the handwrit
 
 **Done when** the library, recipe and scan pages match the pick on a phone and a computer.
 
-### 6. Let people bring back an older version of a recipe
+### 5. Let people bring back an older version of a recipe
 
 **Henry's agent** · [#23](https://github.com/TuckerBrewer12/BrewerRecipes/issues/23)
 
@@ -76,7 +66,7 @@ Every save already keeps a full copy in `recipe_versions`. There is no page for 
 
 **Done when** a member can see who changed a recipe and when, and restore an earlier version.
 
-### 7. Load small photos in the recipe list
+### 6. Load small photos in the recipe list
 
 **Tucker's agent** · [#24](https://github.com/TuckerBrewer12/BrewerRecipes/issues/24)
 

@@ -21,7 +21,9 @@ export function relativeTime(iso: string, now = new Date()) {
   const hours = Math.round(mins / 60);
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   if (d >= startOfToday) return `${hours}h`;
-  const days = Math.floor((startOfToday.getTime() - d.getTime()) / 86400000) + 1;
+  // Rounded, because a day is 23 or 25 hours long when the clocks change.
+  const startOfThatDay = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const days = Math.round((startOfToday.getTime() - startOfThatDay.getTime()) / 86400000);
   if (days === 1) return "Yesterday";
   if (days < 7) return d.toLocaleDateString("en-US", { weekday: "long" });
   return shortDate(iso, now);
@@ -29,7 +31,8 @@ export function relativeTime(iso: string, now = new Date()) {
 
 export function shortDate(iso: string, now = new Date()) {
   const d = new Date(iso);
-  const sameYear = d.getFullYear() === now.getFullYear();
+  // "2027-01-01" is read as UTC, so its year has to be too.
+  const sameYear = (iso.length === 10 ? d.getUTCFullYear() : d.getFullYear()) === now.getFullYear();
   return d.toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",

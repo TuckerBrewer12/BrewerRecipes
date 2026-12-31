@@ -19,7 +19,8 @@ export async function addMember(_prev: AddMemberState, formData: FormData): Prom
   let memberId: string;
   if (existing) {
     if (!existing.removed_at) return { error: "That number is already on the list." };
-    await db().from("members").update({ name, removed_at: null }).eq("id", existing.id);
+    const { error } = await db().from("members").update({ name, removed_at: null }).eq("id", existing.id);
+    if (error) return { error: "Couldn’t add them. Try again." };
     memberId = existing.id;
   } else {
     const { data, error } = await db().from("members").insert({ name, phone }).select("id").single();
@@ -38,19 +39,22 @@ export async function addMember(_prev: AddMemberState, formData: FormData): Prom
 export async function removeMember(memberId: string) {
   const me = await requireAdmin();
   if (memberId === me.id) throw new Error("You can’t remove yourself.");
-  await db().from("members").update({ removed_at: new Date().toISOString() }).eq("id", memberId);
+  const { error } = await db().from("members").update({ removed_at: new Date().toISOString() }).eq("id", memberId);
+  if (error) throw error;
   revalidatePath("/admin");
 }
 
 export async function setMemberLargeText(memberId: string, on: boolean) {
   await requireAdmin();
-  await db().from("members").update({ large_text: on }).eq("id", memberId);
+  const { error } = await db().from("members").update({ large_text: on }).eq("id", memberId);
+  if (error) throw error;
   revalidatePath("/admin");
 }
 
 export async function restoreRecipe(recipeId: string) {
   await requireAdmin();
-  await db().from("recipes").update({ deleted_at: null }).eq("id", recipeId);
+  const { error } = await db().from("recipes").update({ deleted_at: null }).eq("id", recipeId);
+  if (error) throw error;
   revalidatePath("/admin");
   revalidatePath("/recipes");
 }

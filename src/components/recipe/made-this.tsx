@@ -27,6 +27,7 @@ export function MadeThis({ recipeId, title }: { recipeId: string; title: string 
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState("");
   const [date, setDate] = useState(today);
+  const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
   return (
@@ -58,6 +59,11 @@ export function MadeThis({ recipeId, title }: { recipeId: string; title: string 
             <Input id="cook-date" type="date" value={date} max={today()} onChange={(e) => setDate(e.target.value)} className="w-fit" />
           </div>
         </div>
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)}>
             Cancel
@@ -66,7 +72,9 @@ export function MadeThis({ recipeId, title }: { recipeId: string; title: string 
             disabled={pending}
             onClick={() =>
               startTransition(async () => {
-                await logCook({ recipeId, note, cookedOn: date });
+                const result = await logCook({ recipeId, note, cookedOn: date || undefined }).catch(() => ({ error: "Couldn’t save. Try again." }));
+                setError(result.error ?? null);
+                if (result.error) return;
                 setNote("");
                 setOpen(false);
               })

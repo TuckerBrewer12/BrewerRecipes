@@ -31,9 +31,10 @@ A private recipe book for the Brewer family. People will use it from different U
 | 2026-12-30 | No free OCR model. | On our 12 cursive test cards, Tesseract got 13% of lines exactly right and RapidOCR 23%. Neither got a whole card. |
 | 2026-12-30 | Search runs in Postgres, with Claude only as a fallback when nothing matches. | Fast and free for nearly every search. |
 | 2026-12-30 | Brand is its own field on each ingredient. Side notes are their own field on the recipe. | The family cares about both, and both should be searchable. |
+| 2026-12-30 | Sign-in stays a phone number on the family list, with no code sent. | Henry: phone sign-in is fine. |
+| 2026-12-30 | The design is the recipe tin for browsing plus cook mode for cooking. | Henry picked it from the three directions. |
 
 ## Known limits
 
 - **The two-model scan has not been measured yet.** It needs an Anthropic API key. See task 1.
 - The test cards are drawn with cursive fonts. Real handwriting is harder, so 100% there is necessary but not proof. See task 2.
-- Signing in needs only a phone number on the list, with no code sent. Anyone who knows a member's number can get in. See task 4.
