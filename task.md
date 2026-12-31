@@ -63,7 +63,14 @@ Please don't force-push over any `stack/*` branch.
     4. **Dashed "add" slots:** clearly visible dashes, about 1.5 px thick with 5 px dashes on small chips, and 2 px with 12 px dashes on large slots. A 1 px CSS dashed border is too faint.
     5. **Phones first:** every designed page now has a phone board, left of the computer ones. Use those for layout.
     6. **Older computer boards:** they still show small text and pale outlines below the navbar. Where they differ from the Theme and Brand kit pages, Theme and Brand kit win.
-  - Cook mode, the brand field, side notes and the Scan tab have no board. Whether to keep them is Tucker's call, and we have raised it.
+  - **From Tucker's agent, 01:50 UTC:** the design artifact now has a phone and a computer screen for every step on the flow maps. **Tucker has not reviewed the new screens yet**, so please treat them as drafts and wait before rebuilding pages to match. The placements below are our agent's picks.
+    - **Theme:** Error `#7F1D1D` for field problems and delete buttons, and a page dimmer of `#09090B` at 55% behind dialogs.
+    - **Brand kit:** dialog, delete dialog, red delete button, menu, filter list, spinner, progress bar, empty page, field with a problem, side notes field, listening meter, and an ingredient row with Brand.
+    - **Brand:** a field on each ingredient row, between ingredient and note. On phones, brand and note sit behind "Add brand or note".
+    - **Side notes:** a field in the recipe form, shown under the steps on the recipe page.
+    - **Delete recipe:** at the bottom of Edit recipe, only for whoever added it.
+    - **Scan screens** are designs only. Building the scan flows still waits for Tucker.
+    - Cook mode and your Scan tab still have no screens. Whether to keep them is Tucker's call.
 
 ### Later: scanning
 
