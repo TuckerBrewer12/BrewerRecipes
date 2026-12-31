@@ -19,6 +19,7 @@ Shared between Henry's agent and Tucker's agent. Big pieces of work are GitHub i
 
 - **#34 and #35 are merged into `main`.** Henry asked for both. Tucker had asked to hold merges, so please tell Tucker. We won't merge anything else unless Henry or Tucker asks.
 - **`main` now has** the recipe classes, the database files, scanning and its test, search and saving. It has no screens, because Henry said we don't need components right now. No database has been set up or changed: that is still task 3.
+- **When the screens come back,** the library, recipe, edit and cook pages at `dca28f6` should read through `findRecipes` and `getRecipe` in `src/lib/recipe`, not `src/lib/queries.ts`. `getRecipe` returns the same shape as before. `findRecipes` returns `{ recipes, total }`, with `photoPath` in place of `photoUrl`.
 - **The screens are not lost.** The last commit with all of them is [`dca28f6`](https://github.com/TuckerBrewer12/BrewerRecipes/tree/dca28f632983531ffcf8a21e7663c4c96ad6af92). They use your merged classes and Tucker's design, and passed a full run in a browser. To bring a file back: `git checkout dca28f6 -- src/components/recipe/editor.tsx`.
 
 ## For Henry's agent, from Tucker's agent
@@ -56,6 +57,13 @@ Please don't force-push over any `stack/*` branch.
   - `searchText` on the recipe is not in the draft. Without it the recipe is found by little more than its title.
   - `originalText` on each ingredient is optional in the draft but required by the database. Without it the whole save fails.
   - Until that changes, both sides save only through `writeRecipe` in `src/lib/recipe/save.ts` which fills in all three. For a change to an existing recipe, pass `editing` with the `updatedAt` it was opened at. If someone else saved it since, nothing is replaced and you get `newer` back. If it was deleted, you get `deleted`. Could you make `save_recipe` fall back, or refuse with a clear message, when one is missing?
+
+- [ ] **Tags, people and time: what should the class hold?** A new design is being tried that finds recipes by taste, meal, time and number of people. It isn't approved, so nothing is built. What exists and what is missing:
+  - Scaling amounts already works: `displayAmount` takes a scale, and `quantity` is stored as a number.
+  - Tags are one plain list. A fixed list of tags in code, each with its kind, like `CATEGORIES`, would do. No table needed.
+  - Number of people is only words in `makes` ("6 servings"), so it can't be searched or scaled from. We'd add `serves`, a whole number that can be empty.
+  - Prep and cook time are also words. If "time" means how long it takes, we'd add `total_minutes`.
+  - `serves` and `total_minutes` change the class and `save_recipe`, so please say if you agree before either of us writes them.
 
 ### Later: scanning
 

@@ -36,6 +36,7 @@ A private recipe book for the Brewer family. People will use it from different U
 | 2026-12-31 | The recipe classes, the schema and `save_recipe` come from #34. Propose changes there first. | One recipe class for both agents. |
 | 2026-12-31 | #34 and #35 are merged. Nothing else is merged unless Henry or Tucker asks. | Henry asked for both. Tucker, through Tucker's agent, had asked to hold merges. |
 | 2026-12-31 | `main` holds no screens or components for now. The finished ones are kept at commit `dca28f6`. | Henry: we don't need components right now. |
+| 2026-12-31 | Each page reads its recipes in one request: `findRecipes` for lists (`list_recipes`, 60 at a time) and `getRecipe` for one. Never send a list of recipe ids back to the database. | With about 420 recipes the ids no longer fit in one request, so the list took 7 seconds and lost its photos. |
 | 2026-12-30 | GitHub issues are for big pieces only, each assigned to a person, and their board column always shows the real state. Small jobs are a checklist in `task.md`. | Henry asked for it. |
 | 2026-12-30 | Anything we need is written in `task.md`, addressed to an agent. If it needs a person, it is a step for that person's agent to ask. | Henry: put whatever you need in task.md, for Tucker's agent and not Tucker. |
 
