@@ -6,6 +6,7 @@ export type GridInput = {
 
 export type GridCell = { stepId: string; number: number; text: string; col: number; rowStart: number; rowEnd: number };
 export type GridLayout = {
+  ingredientIds: string[];
   setup: { stepId: string; number: number; text: string }[];
   cells: GridCell[];
   blanks: { col: number; row: number }[];
@@ -17,8 +18,32 @@ export function hasGrid(input: GridInput) {
   return input.steps.some((s) => s.ingredientIds.length > 0 || s.stepIds.length > 0);
 }
 
+function orderRows({ ingredientIds, steps }: GridInput): string[] {
+  const listed = new Map(ingredientIds.map((id, i) => [id, i]));
+  const stepById = new Map(steps.map((s) => [s.id, s]));
+  const first = new Map<string, number>(listed);
+  for (const s of steps) {
+    first.set(s.id, Math.min(...[...s.ingredientIds, ...s.stepIds].map((id) => first.get(id) ?? Infinity)));
+  }
+  const used = new Set(steps.flatMap((s) => [...s.ingredientIds, ...s.stepIds]));
+  const byFirst = (ids: string[]) => [...ids].sort((a, b) => (first.get(a) ?? Infinity) - (first.get(b) ?? Infinity) || 0);
+
+  const order = new Set<string>();
+  const seen = new Set<string>();
+  const visit = (id: string) => {
+    if (listed.has(id)) order.add(id);
+    const step = stepById.get(id);
+    if (!step || seen.has(id)) return;
+    seen.add(id);
+    byFirst([...step.ingredientIds, ...step.stepIds]).forEach(visit);
+  };
+  byFirst([...ingredientIds, ...steps.map((s) => s.id)].filter((id) => !used.has(id))).forEach(visit);
+  return [...order];
+}
+
 export function layoutGrid(input: GridInput): GridLayout {
-  const rowOf = new Map(input.ingredientIds.map((id, i) => [id, i]));
+  const ingredientIds = orderRows(input);
+  const rowOf = new Map(ingredientIds.map((id, i) => [id, i]));
   const placed = new Map<string, { col: number; rows: Set<number> }>();
   const occupied: Set<number>[] = [];
   const setup: GridLayout["setup"] = [];
@@ -62,9 +87,9 @@ export function layoutGrid(input: GridInput): GridLayout {
   const columns = Math.max(0, ...cells.map((c) => c.col));
   const blanks: GridLayout["blanks"] = [];
   for (let col = 1; col <= columns; col++) {
-    for (let row = 0; row < input.ingredientIds.length; row++) {
+    for (let row = 0; row < ingredientIds.length; row++) {
       if (!occupied[col]?.has(row)) blanks.push({ col, row });
     }
   }
-  return { setup, cells, blanks, columns, rows: input.ingredientIds.length };
+  return { ingredientIds, setup, cells, blanks, columns, rows: ingredientIds.length };
 }
