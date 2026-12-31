@@ -6,39 +6,20 @@ import { z } from "zod";
 
 import { requireMember } from "@/lib/auth";
 import { getRecipe } from "@/lib/queries";
-import { ingredientLine, recipeDraftSchema, recipeToDraft, type RecipeDraft } from "@/lib/recipe/draft";
-import { parseQuantity } from "@/lib/recipe/quantity";
-import { buildSearchText } from "@/lib/recipe/search";
+import { recipeDraftSchema, recipeToDraft, type RecipeDraft } from "@/lib/models";
+import { writeRecipe, type Editing, type Written } from "@/lib/recipe/save";
 import { db } from "@/lib/supabase";
 
-async function writeRecipe(draft: RecipeDraft, memberId: string, opts: { id?: string; basedOn?: string } = {}): Promise<string> {
-  const clean = {
-    ...draft,
-    ingredients: draft.ingredients
-      .filter((i) => i.name.trim())
-      .map((i) => ({ ...i, amount: parseQuantity(i.quantity), originalText: i.originalText?.trim() || ingredientLine(i) })),
-    steps: draft.steps.filter((s) => s.text.trim()),
-    searchText: buildSearchText(draft),
-  };
-  const { data, error } = await db().rpc("save_recipe", {
-    p_draft: clean,
-    p_member: memberId,
-    p_id: opts.id ?? null,
-    p_based_on: opts.basedOn ?? null,
-  });
-  if (error) throw error;
-  return data as string;
-}
-
-export type SaveResult = { id?: string; error?: string };
+export type SaveResult = { id?: string; error?: string; newer?: Written["newer"] };
 
 /** Saves without leaving the page. Bulk scanning uses this. */
-export async function saveRecipeInPlace(input: RecipeDraft, recipeId?: string): Promise<SaveResult> {
+export async function saveRecipeInPlace(input: RecipeDraft, editing?: Editing): Promise<SaveResult> {
   const me = await requireMember();
   const parsed = recipeDraftSchema.safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Something in the form isn’t right." };
   try {
-    const id = await writeRecipe(parsed.data, me.id, { id: recipeId });
+    const { id, newer } = await writeRecipe(parsed.data, me.id, { editing });
+    if (newer) return { newer };
     revalidatePath("/recipes");
     revalidatePath(`/recipes/${id}`);
     return { id };
@@ -48,8 +29,8 @@ export async function saveRecipeInPlace(input: RecipeDraft, recipeId?: string): 
   }
 }
 
-export async function saveRecipe(input: RecipeDraft, recipeId?: string): Promise<SaveResult> {
-  const result = await saveRecipeInPlace(input, recipeId);
+export async function saveRecipe(input: RecipeDraft, editing?: Editing): Promise<SaveResult> {
+  const result = await saveRecipeInPlace(input, editing);
   if (!result.id) return result;
   redirect(`/recipes/${result.id}`);
 }
@@ -74,7 +55,7 @@ export async function copyRecipe(recipeId: string) {
     db().from("people").select("name").eq("member_id", me.id).maybeSingle(),
   ]);
   if (!src) throw new Error("Recipe not found.");
-  const id = await writeRecipe({ ...recipeToDraft(src), ownerName: mine?.name ?? me.name }, me.id, { basedOn: src.id });
+  const { id } = await writeRecipe({ ...recipeToDraft(src), ownerName: mine?.name ?? me.name }, me.id, { basedOn: src.id });
   revalidatePath("/recipes");
   redirect(`/recipes/${id}/edit`);
 }

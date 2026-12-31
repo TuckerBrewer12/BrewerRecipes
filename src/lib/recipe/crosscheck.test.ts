@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Truth } from "../../../eval/score";
 import truth from "../../../eval/truth.json";
 import { crossCheck, needsALook, tokens } from "./crosscheck";
-import { emptyDraft, type RecipeDraft } from "./draft";
+import { emptyDraft, type RecipeDraft } from "../models";
 
 const CARD = `Aunt Ruth's Biscuits
 2 cups White Lily flour
@@ -84,6 +84,57 @@ describe("crossCheck", () => {
     ["cook time", { cookTime: "1 hour" }],
   ])("catches a wrong %s", (label, patch) => {
     expect(crossCheck({ ...draft(), ...patch }, CARD).warnings).toEqual([expect.stringContaining(label)]);
+  });
+  it.each(["Bake until golden brown.", "Salt to taste", "Sift flour, sugar."])("catches “%s” when only the second reading saw it", (lost) => {
+    expect(crossCheck(draft(), `${CARD}\n${lost}`).warnings).toEqual([expect.stringContaining(lost)]);
+  });
+  it("catches a word dropped from an ingredient line", () => {
+    expect(flags(draft(), CARD.replace("buttermilk", "cold buttermilk"))).toBe(1);
+  });
+  it("catches a wrong amount written as a word", () => {
+    expect(flags(change(0, { quantity: "Two" }))).toBe(0);
+    expect(flags(change(0, { quantity: "Three" }))).toBe(1);
+  });
+  it("reads ditto marks as the unit above", () => {
+    const card = CARD.replace("1 T sugar", '1 " sugar').replace("1 1/2 tsp salt", '1 1/2 " " salt');
+    const d = draft();
+    d.ingredients[1].unit = "cups";
+    d.ingredients[2].unit = "cup";
+    expect(flags(d, card)).toBe(0);
+    d.ingredients[2].unit = "T";
+    expect(flags(d, card)).toBe(1);
+  });
+  it("catches a lost pound sign", () => {
+    expect(flags(change(2, { unit: "lb" }), CARD.replace("1 T sugar", "1 # sugar"))).toBe(0);
+    expect(flags(change(2, { unit: "" }), CARD.replace("1 T sugar", "1 # sugar"))).toBe(1);
+  });
+  describe("a card written as a paragraph", () => {
+    const card = "Frappe\nOne quart of peeled\napricots. Same of cold\nwater. One pint of\nsugar. Crush fruit and freeze.";
+    const ing = (name: string) => ({ key: name, quantity: "", unit: "", name, note: "" });
+    const frappe = (...names: string[]): RecipeDraft => ({
+      ...emptyDraft(), title: "Frappe", ingredients: names.map(ing), steps: [{ key: "s", text: "Crush fruit and freeze.", uses: [] }],
+    });
+    it("finds ingredients that run over two lines", () => {
+      expect(flags(frappe("One quart of peeled apricots", "Same of cold water", "One pint of sugar"), card)).toBe(0);
+    });
+    it("notices each one that is dropped", () => {
+      expect(flags(frappe("One quart of peeled apricots", "Same of cold water"), card)).toBeGreaterThan(0);
+      expect(flags(frappe("Same of cold water", "One pint of sugar"), card)).toBeGreaterThan(0);
+    });
+    it("does not take half an amount for a whole one", () => {
+      expect(flags(frappe("1/2 cup sugar"), "Frappe\n1 1/2 cup sugar\nCrush fruit and freeze.")).toBeGreaterThan(0);
+      expect(flags(frappe("sugar"), "Frappe\n1 cup sugar\nCrush fruit and freeze.")).toBeGreaterThan(0);
+    });
+  });
+  it("notices a dropped line whose words are all used elsewhere", () => {
+    const d = draft();
+    d.ingredients[2] = { ...d.ingredients[2], quantity: "2", unit: "cups", name: "brown sugar" };
+    expect(flags(d, CARD.replace("1 T sugar", "2 cups brown sugar\n1 cup sugar"))).toBe(1);
+  });
+  it("joins a word split over two lines", () => {
+    const d = draft();
+    d.steps.unshift({ key: "a", text: "Stir constantly.", uses: [] });
+    expect(flags(d, `${CARD}\nStir con-\nstantly.`)).toBe(0);
   });
   it("does not take step numbers for amounts", () => {
     expect(flags(draft(), CARD.replace("Bake", "1. Bake"))).toBe(0);

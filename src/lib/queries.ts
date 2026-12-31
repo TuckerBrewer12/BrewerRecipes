@@ -1,14 +1,28 @@
 import "server-only";
 
 import { db, signedUrls } from "@/lib/supabase";
-import type { MemberRef, PersonRef, Recipe, RecipeCard } from "@/lib/models";
-import type { Category } from "@/lib/recipe/draft";
-import { suggestSearchTerms } from "@/lib/ai";
-import { searchGroups } from "@/lib/recipe/search";
+import type { Category, Comment, CookLog, Member, MemberRef, PersonRef, Recipe, RecipeRef } from "@/lib/models";
+import { findRecipes } from "@/lib/recipe/find";
 
-export type { Comment, Ingredient, MemberRef, PersonRef, RecipeCard, Step } from "@/lib/models";
+/** What the recipe list shows. */
+export type RecipeCard = RecipeRef & {
+  category: Category;
+  owner: PersonRef | null;
+  uploader: MemberRef;
+  timesMade: number;
+  photoUrl: string | null;
+  createdAt: string;
+};
 
-export type RecipePage = Recipe & { hasDishPhoto: boolean };
+/** A recipe with everything its page shows around it. */
+export type RecipePage = Recipe & {
+  photoUrl: string | null;
+  hasDishPhoto: boolean;
+  timesMade: number;
+  lastMade: string | null;
+  cookNotes: Omit<CookLog, "recipe">[];
+  comments: Comment[];
+};
 
 /** A list-sized copy. The address never changes, so a phone downloads each one once. */
 const smallPhotoUrl = (path: string) => `/api/small-photo?path=${encodeURIComponent(path)}`;
@@ -93,26 +107,9 @@ export type RecipeFilters = {
   sort?: "recent" | "most-made" | "title";
 };
 
-async function matchIds(groups: string[][]): Promise<string[]> {
-  if (groups.length === 0) return [];
-  const { data, error } = await db().rpc("search_recipes", { p_groups: groups }).limit(200);
-  if (error) throw error;
-  return ((data ?? []) as { id: string }[]).map((r) => r.id);
-}
-
-/** Recipe id → rank (0 is best). Asks the AI for other words only when the database finds nothing. */
-async function searchRecipeIds(q: string): Promise<Map<string, number>> {
-  let ids = await matchIds(searchGroups(q));
-  if (ids.length === 0) {
-    const ideas = await suggestSearchTerms(q);
-    if (ideas.length) ids = await matchIds([ideas]);
-  }
-  return new Map(ids.map((id, i) => [id, i]));
-}
-
 export async function listRecipes(f: RecipeFilters = {}): Promise<RecipeCard[]> {
   let query = db().from("recipes").select(RECIPE_CARD_SELECT).is("deleted_at", null);
-  const rank = f.q?.trim() ? await searchRecipeIds(f.q) : null;
+  const rank = f.q?.trim() ? await findRecipes(f.q) : null;
   if (rank?.size === 0) return [];
   if (rank) query = query.in("id", [...rank.keys()]);
   if (f.category) query = query.eq("category", f.category);
@@ -133,13 +130,13 @@ export async function listPeople(): Promise<PersonRef[]> {
   return (data ?? []) as PersonRef[];
 }
 
-export async function listMembers() {
+export async function listMembers(): Promise<Member[]> {
   const { data } = await db()
     .from("members")
     .select("id, name, phone, is_admin, large_text, created_at")
     .is("removed_at", null)
     .order("created_at");
-  return (data ?? []) as { id: string; name: string; phone: string; is_admin: boolean; large_text: boolean }[];
+  return (data ?? []).map((m) => ({ id: m.id, name: m.name, phone: m.phone, isAdmin: m.is_admin, largeText: m.large_text }));
 }
 
 export async function getRecipe(id: string): Promise<RecipePage | null> {
@@ -173,7 +170,7 @@ export async function getRecipe(id: string): Promise<RecipePage | null> {
     db().from("recipe_images").select("path, kind").eq("recipe_id", id).order("position"),
     db()
       .from("cook_logs")
-      .select("id, note, cooked_on, created_at, member:members(name)")
+      .select("id, note, cooked_on, created_at, member:members(id, name)")
       .eq("recipe_id", id)
       .order("cooked_on", { ascending: false })
       .order("created_at", { ascending: false }),
@@ -204,7 +201,7 @@ export async function getRecipe(id: string): Promise<RecipePage | null> {
     prepTime: (rr.prep_time as string) || null,
     cookTime: (rr.cook_time as string) || null,
     source: (rr.source as string) || null,
-    sideNotes: (rr.notes as string) || null,
+    notes: (rr.notes as string) || null,
     owner: one<PersonRef>(rr.owner),
     uploader: one<MemberRef>(rr.uploader)!,
     editor: one<MemberRef>(rr.editor),
@@ -240,16 +237,14 @@ export async function getRecipe(id: string): Promise<RecipePage | null> {
     photoUrl: heroes[id] ? (urls[heroes[id]] ?? null) : null,
     hasDishPhoto: ((images.data ?? []) as Row[]).some((i) => i.kind === "photo"),
     timesMade: logRows.length,
-    lastMade: logRows[0]
-      ? { on: String(logRows[0].cooked_on), by: String(one<Row>(logRows[0].member)?.name ?? "") }
-      : null,
-    notes: logRows
+    lastMade: logRows[0] ? String(logRows[0].cooked_on) : null,
+    cookNotes: logRows
       .filter((l) => l.note)
       .slice(0, 10)
       .map((l) => ({
         id: String(l.id),
-        by: String(one<Row>(l.member)?.name ?? ""),
-        on: String(l.cooked_on),
+        member: one<MemberRef>(l.member)!,
+        cookedOn: String(l.cooked_on),
         note: String(l.note),
       })),
     comments: ((comments.data ?? []) as Row[]).map((c) => ({

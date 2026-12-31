@@ -30,10 +30,10 @@ export async function signedUrls(paths: string[]): Promise<Record<string, string
   return out;
 }
 
-export async function uploadPhoto(path: string, file: Blob) {
+export async function uploadPhoto(path: string, file: Blob, { replace = false } = {}) {
   const { error } = await db()
     .storage.from(PHOTO_BUCKET)
-    .upload(path, file, { contentType: file.type || "image/jpeg", upsert: false });
+    .upload(path, file, { contentType: file.type || "image/jpeg", upsert: replace });
   if (error) throw error;
   return path;
 }

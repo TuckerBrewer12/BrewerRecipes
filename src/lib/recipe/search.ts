@@ -1,4 +1,4 @@
-import type { RecipeDraft } from "./draft";
+import type { RecipeDraft } from "../models";
 
 /** Everything about a recipe worth finding it by, besides the title. */
 export function buildSearchText(d: RecipeDraft): string {
@@ -71,8 +71,11 @@ const FILLER = new Set(
   "a an and any for from i in is it make makes me my of on or our recipe recipes some something that the thing to with want what we how do your".split(" "),
 );
 
-const singular = (w: string) =>
-  w.length > 3 && /[^s]s$/.test(w) ? (/(ies)$/.test(w) && w.length > 5 ? w.slice(0, -3) + "y" : w.slice(0, -1)) : w;
+// Only used to look words up, so "cookie", "cookies" and "cooky" just have to come out the same.
+const singular = (w: string) => {
+  if (w.length > 5 && /ies?$/.test(w)) return w.replace(/ies?$/, "y");
+  return w.length > 3 && /[^s]s$/.test(w) ? w.slice(0, -1) : w;
+};
 
 const LOOKUP = new Map<string, string[]>();
 for (const family of SAME) for (const word of family) LOOKUP.set(word.split(" ").map(singular).join(" "), family);

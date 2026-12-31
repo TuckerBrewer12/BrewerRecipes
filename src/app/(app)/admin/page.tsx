@@ -39,11 +39,11 @@ export default async function AdminPage() {
               <TableRow key={m.id}>
                 <TableCell className="py-2.5 font-medium">
                   {m.name}
-                  {m.is_admin && <span className="ml-2 text-sm font-normal text-muted-foreground">Admin</span>}
+                  {m.isAdmin && <span className="ml-2 text-sm font-normal text-muted-foreground">Admin</span>}
                 </TableCell>
                 <TableCell className="py-2.5 text-muted-foreground tabular-nums">{formatPhone(m.phone)}</TableCell>
                 <TableCell className="py-2.5">
-                  <LargeTextSwitch memberId={m.id} name={m.name} on={m.large_text} />
+                  <LargeTextSwitch memberId={m.id} name={m.name} on={m.largeText} />
                 </TableCell>
                 <TableCell className="py-2.5 text-right">
                   {m.id !== me.id && <RemoveMemberButton memberId={m.id} name={m.name} />}

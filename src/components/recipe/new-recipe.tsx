@@ -7,7 +7,7 @@ import { RecipeEditor } from "@/components/recipe/editor";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { emptyDraft, type RecipeDraft } from "@/lib/recipe/draft";
+import { emptyDraft, type RecipeDraft } from "@/lib/models";
 
 type Mode = "type" | "voice";
 

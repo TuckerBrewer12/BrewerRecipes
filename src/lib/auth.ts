@@ -3,16 +3,9 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
+import type { Member } from "@/lib/models";
 import { SESSION_COOKIE, verifySession } from "@/lib/session";
 import { db } from "@/lib/supabase";
-
-export type Member = {
-  id: string;
-  name: string;
-  phone: string;
-  is_admin: boolean;
-  large_text: boolean;
-};
 
 export const getCurrentMember = cache(async (): Promise<Member | null> => {
   const jar = await cookies();
@@ -24,7 +17,7 @@ export const getCurrentMember = cache(async (): Promise<Member | null> => {
     .eq("id", memberId)
     .is("removed_at", null)
     .maybeSingle();
-  return (data as Member | null) ?? null;
+  return data && { id: data.id, name: data.name, phone: data.phone, isAdmin: data.is_admin, largeText: data.large_text };
 });
 
 export async function requireMember(): Promise<Member> {
@@ -35,6 +28,6 @@ export async function requireMember(): Promise<Member> {
 
 export async function requireAdmin(): Promise<Member> {
   const member = await requireMember();
-  if (!member.is_admin) redirect("/");
+  if (!member.isAdmin) redirect("/");
   return member;
 }

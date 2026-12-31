@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import { emptyDraft } from "./draft";
+import { emptyDraft } from "../models";
 import { buildSearchText, searchGroups } from "./search";
 
 describe("searchGroups", () => {
   it("adds kitchen synonyms, including phrases and plurals", () => {
     expect(searchGroups("scallions soup")).toEqual([["scallions", "scallion", "green onion", "spring onion"], ["soup"]]);
     expect(searchGroups("ground beef")[0]).toContain("hamburger");
+  });
+  it("knows a cookie from its plural", () => {
+    for (const w of ["cookie", "cookies", "biscuits"]) expect(searchGroups(w)[0]).toEqual(expect.arrayContaining(["cookie", "biscuit"]));
   });
   it("drops filler words and possessives", () => {
     expect(searchGroups("that recipe with Grandma’s ham")).toEqual([expect.arrayContaining(["grandma"]), ["ham"]]);

@@ -12,7 +12,7 @@ import {
   XIcon,
 } from "lucide-react";
 
-import { deleteRecipe, saveRecipe, saveRecipeInPlace } from "@/app/actions/recipes";
+import { deleteRecipe, saveRecipe, saveRecipeInPlace, type SaveResult } from "@/app/actions/recipes";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -48,12 +48,14 @@ import {
   type IngredientDraft,
   type RecipeDraft,
   type StepDraft,
-} from "@/lib/recipe/draft";
+} from "@/lib/models";
+import type { Editing } from "@/lib/recipe/save";
 import { cn } from "@/lib/utils";
 
 type Props = {
   initial: RecipeDraft;
-  recipeId?: string;
+  /** Leave out for a new recipe. */
+  editing?: Editing;
   people: string[];
   canDelete?: boolean;
   cancelHref: string;
@@ -115,14 +117,16 @@ function RowMenu({
   );
 }
 
-export function RecipeEditor({ initial, recipeId, people, canDelete, cancelHref, notice, onSaved, onCancel }: Props) {
+export function RecipeEditor({ initial, editing, people, canDelete, cancelHref, notice, onSaved, onCancel }: Props) {
   const [draft, setDraft] = useState<RecipeDraft>(() => ({
     ...initial,
     ingredients: headingsOnce(initial.ingredients),
     steps: headingsOnce(initial.steps),
   }));
   const [tagsText, setTagsText] = useState(initial.tags.join(", "));
+  const recipeId = editing?.id;
   const [error, setError] = useState<string | null>(null);
+  const [newer, setNewer] = useState<SaveResult["newer"]>();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [pending, startTransition] = useTransition();
 
@@ -158,16 +162,19 @@ export function RecipeEditor({ initial, recipeId, people, canDelete, cancelHref,
     return n >= 0 ? `Step ${n + 1}` : null;
   };
 
-  const submit = () => {
+  const submit = (openedAt = editing?.openedAt) => {
     setError(null);
+    setNewer(undefined);
     const tags = tagsText
       .split(",")
       .map((t) => t.trim())
       .filter(Boolean);
     startTransition(async () => {
       const final = { ...draft, tags };
-      const result = onSaved ? await saveRecipeInPlace(final, recipeId) : await saveRecipe(final, recipeId);
-      if (result?.error) setError(result.error);
+      const over = editing && openedAt ? { id: editing.id, openedAt } : undefined;
+      const result = onSaved ? await saveRecipeInPlace(final, over) : await saveRecipe(final, over);
+      if (result?.newer) setNewer(result.newer);
+      else if (result?.error) setError(result.error);
       else if (result?.id) onSaved?.(result.id, final);
     });
   };
@@ -463,6 +470,20 @@ export function RecipeEditor({ initial, recipeId, people, canDelete, cancelHref,
         )}
         {error && (
           <Alert kind="error" title={error} />
+        )}
+        {newer && (
+          <Alert kind="warning" title={`${newer.by} changed this recipe while you were editing`}>
+            <p className="mb-3">
+              Yours isn’t saved yet.{" "}
+              <a href={`/recipes/${recipeId}`} target="_blank" className="underline underline-offset-2">
+                See their version
+              </a>{" "}
+              and add anything you want to keep, or save yours in its place.
+            </p>
+            <Button type="button" variant="outline" size="sm" disabled={pending} onClick={() => submit(newer.openedAt)}>
+              Save mine instead
+            </Button>
+          </Alert>
         )}
         <div className="ml-auto flex gap-2">
           {onCancel ? (

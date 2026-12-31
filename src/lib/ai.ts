@@ -5,7 +5,7 @@ import { generateText, Output, transcribe, type ModelMessage } from "ai";
 import { z } from "zod";
 
 import { crossCheck, type CrossCheck } from "@/lib/recipe/crosscheck";
-import { CATEGORIES, newKey, type RecipeDraft } from "@/lib/recipe/draft";
+import { CATEGORIES, newKey, type RecipeDraft } from "@/lib/models";
 
 const PARSE_MODEL = anthropic(process.env.SCAN_MODEL || "claude-sonnet-5-6");
 // A different model on purpose: two readers rarely misread the same word the same way.
@@ -75,6 +75,7 @@ export async function parseRecipe(input: {
   images?: { data: Uint8Array; mediaType: string }[];
   transcript?: string;
   knownPeople: string[];
+  signal?: AbortSignal;
 }): Promise<RecipeDraft> {
   const content: Extract<ModelMessage, { role: "user" }>["content"] = [];
   for (const img of input.images ?? []) {
@@ -92,6 +93,7 @@ export async function parseRecipe(input: {
     system: INSTRUCTIONS,
     messages: [{ role: "user", content }],
     output: Output.object({ schema: aiRecipeSchema }),
+    abortSignal: input.signal,
   });
 
   return toDraft(output);
@@ -103,20 +105,21 @@ const TRANSCRIBE_CARD = `Copy out every word on this recipe card or page, exactl
 It may be in cursive. Do not fix spelling, convert amounts, reorder, summarize or add anything.
 Write fractions like 1/2. Leave out words that are crossed out. If you cannot read a word, write [?].`;
 
-export async function transcribeCard(images: Photo[]): Promise<string> {
+export async function transcribeCard(images: Photo[], signal?: AbortSignal): Promise<string> {
   const { text } = await generateText({
     model: CHECK_MODEL,
     system: TRANSCRIBE_CARD,
     messages: [{ role: "user", content: images.map((i) => ({ type: "file" as const, mediaType: i.mediaType, data: i.data })) }],
+    abortSignal: signal,
   });
   return text;
 }
 
 /** Reads the photos twice, at the same time, with two models, and flags every disagreement. */
-export async function scanRecipe(images: Photo[], knownPeople: string[]): Promise<CrossCheck> {
+export async function scanRecipe(images: Photo[], knownPeople: string[], signal?: AbortSignal): Promise<CrossCheck> {
   const [draft, second] = await Promise.all([
-    parseRecipe({ images, knownPeople }),
-    transcribeCard(images).catch((err) => {
+    parseRecipe({ images, knownPeople, signal }),
+    transcribeCard(images, signal).catch((err) => {
       console.error("second reading failed", err);
       return null;
     }),
@@ -125,9 +128,9 @@ export async function scanRecipe(images: Photo[], knownPeople: string[]): Promis
   return crossCheck(draft, second);
 }
 
-/** Other words to search for when nothing matched, like "something cozy" → stew, soup. Empty if the AI is off or slow. */
+/** Other words to search for when nothing matched, like "something cozy" → stew, soup. Throws if the AI is off or slow. */
 export async function suggestSearchTerms(q: string): Promise<string[]> {
-  if (!process.env.ANTHROPIC_API_KEY) return [];
+  if (!process.env.ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY is not set");
   try {
     const { output } = await generateText({
       model: SEARCH_MODEL,
@@ -140,7 +143,7 @@ export async function suggestSearchTerms(q: string): Promise<string[]> {
     return output.terms.map((t) => t.toLowerCase().trim()).filter(Boolean).slice(0, 8);
   } catch (err) {
     console.error("search suggestions failed", err);
-    return [];
+    throw err;
   }
 }
 

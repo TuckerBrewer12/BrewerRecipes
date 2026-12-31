@@ -4,7 +4,7 @@ import { CameraIcon, PlusIcon } from "lucide-react";
 import { AccountMenu } from "@/components/account-menu";
 import { NavLinks } from "@/components/nav-links";
 import { Button } from "@/components/ui/button";
-import type { Member } from "@/lib/auth";
+import type { Member } from "@/lib/models";
 
 export function SiteHeader({ member }: { member: Member }) {
   return (

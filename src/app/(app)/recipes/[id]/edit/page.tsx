@@ -6,7 +6,7 @@ import { ChevronRightIcon } from "lucide-react";
 import { RecipeEditor } from "@/components/recipe/editor";
 import { requireMember } from "@/lib/auth";
 import { getRecipe, listPeople } from "@/lib/queries";
-import { recipeToDraft } from "@/lib/recipe/draft";
+import { recipeToDraft } from "@/lib/models";
 
 export const metadata: Metadata = { title: "Edit recipe" };
 
@@ -30,7 +30,7 @@ export default async function EditRecipePage(props: PageProps<"/recipes/[id]/edi
       <h1 className="mb-6 text-2xl font-semibold tracking-tight">Edit recipe</h1>
       <RecipeEditor
         initial={recipeToDraft(recipe)}
-        recipeId={id}
+        editing={{ id, openedAt: recipe.updatedAt }}
         people={people.map((p) => p.name)}
         canDelete={recipe.uploader.id === me.id}
         cancelHref={`/recipes/${id}`}

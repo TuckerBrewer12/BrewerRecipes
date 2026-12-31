@@ -83,7 +83,7 @@ export default async function RecipePage(props: PageProps<"/recipes/[id]">) {
               label="Made"
               value={
                 recipe.timesMade > 0
-                  ? `${recipe.timesMade} ${recipe.timesMade === 1 ? "time" : "times"}${recipe.lastMade ? ` · last ${shortDate(recipe.lastMade.on)}` : ""}`
+                  ? `${recipe.timesMade} ${recipe.timesMade === 1 ? "time" : "times"}${recipe.lastMade ? ` · last ${shortDate(recipe.lastMade)}` : ""}`
                   : "Not yet"
               }
             />
@@ -117,20 +117,20 @@ export default async function RecipePage(props: PageProps<"/recipes/[id]">) {
         aside={<OriginalCards title={recipe.title} images={recipe.originals} />}
         after={
           <>
-            {recipe.sideNotes && (
+            {recipe.notes && (
               <section className="border-t pt-6">
                 <SectionLabel>Side notes</SectionLabel>
-                <p className="leading-relaxed whitespace-pre-line">{recipe.sideNotes}</p>
+                <p className="leading-relaxed whitespace-pre-line">{recipe.notes}</p>
               </section>
             )}
-            {recipe.notes.length > 0 && (
+            {recipe.cookNotes.length > 0 && (
               <section className="border-t pt-6">
                 <SectionLabel>Cook notes</SectionLabel>
                 <ul className="flex flex-col gap-3">
-                  {recipe.notes.map((n) => (
+                  {recipe.cookNotes.map((n) => (
                     <li key={n.id} className="text-base leading-relaxed">
-                      <span className="font-medium">{n.by}</span>{" "}
-                      <span className="text-muted-foreground">· {shortDate(n.on)}</span>
+                      <span className="font-medium">{n.member.name}</span>{" "}
+                      <span className="text-muted-foreground">· {shortDate(n.cookedOn)}</span>
                       <p className="text-muted-foreground">{n.note}</p>
                     </li>
                   ))}

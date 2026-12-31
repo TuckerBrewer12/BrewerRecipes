@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 
 import { scanRecipe } from "@/lib/ai";
 import { getCurrentMember } from "@/lib/auth";
@@ -6,6 +7,8 @@ import { listPeople } from "@/lib/queries";
 import { signedUrls, uploadPhoto } from "@/lib/supabase";
 
 export const maxDuration = 60;
+// Stop reading before the host stops us, so the answer still says where the photos were kept.
+const READ_FOR = 45_000;
 
 const MAX_IMAGES = 6;
 // What Claude can read. The browser turns photos into small JPEGs first, so these are rarely hit.
@@ -28,14 +31,16 @@ export async function POST(request: Request) {
   }
   if (files.some((f) => f.size > MAX_BYTES)) return NextResponse.json({ error: "That photo is too big." }, { status: 413 });
 
-  const scanId = crypto.randomUUID();
+  // Trying again sends the same id, so the photos replace the first copy instead of piling up.
+  const asked = z.uuid().safeParse(form.get("scanId"));
+  const folder = `scans/${me.id}/${asked.success ? asked.data : crypto.randomUUID()}`;
   const images = await Promise.all(
     files.map(async (f) => ({ data: new Uint8Array(await f.arrayBuffer()), mediaType: f.type })),
   );
 
   let paths: string[];
   try {
-    paths = await Promise.all(files.map((f, i) => uploadPhoto(`scans/${scanId}/${i}.jpg`, f)));
+    paths = await Promise.all(files.map((f, i) => uploadPhoto(`${folder}/${i}.jpg`, f, { replace: true })));
   } catch (err) {
     console.error("scan upload failed", err);
     return NextResponse.json({ error: "Couldn’t save that photo. Try again." }, { status: 502 });
@@ -44,7 +49,7 @@ export async function POST(request: Request) {
   try {
     const people = await listPeople();
     const [{ draft, warnings }, urls] = await Promise.all([
-      scanRecipe(images, people.map((p) => p.name)),
+      scanRecipe(images, people.map((p) => p.name), AbortSignal.timeout(READ_FOR)),
       signedUrls(paths),
     ]);
     draft.originalImagePaths = paths;

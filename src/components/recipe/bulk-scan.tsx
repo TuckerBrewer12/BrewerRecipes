@@ -9,7 +9,7 @@ import { RecipeEditor } from "@/components/recipe/editor";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { needsALook } from "@/lib/recipe/crosscheck";
-import { emptyDraft, newKey, type RecipeDraft } from "@/lib/recipe/draft";
+import { emptyDraft, newKey, type RecipeDraft } from "@/lib/models";
 import { resizeImage } from "@/lib/resize-image";
 
 const AT_ONCE = 4;
@@ -18,6 +18,8 @@ const MAX_PAGES = 6;
 type Page = { url: string; file?: File };
 type Item = {
   id: string;
+  /** Names the folder its photos are kept in, so trying again replaces them. */
+  scanId?: string;
   pages: Page[];
   status: "waiting" | "reading" | "read" | "failed" | "saving" | "saved";
   draft?: RecipeDraft;
@@ -28,10 +30,16 @@ type Item = {
   savedPhotos?: string[];
 };
 
-// Vercel refuses requests over 4.5 MB. Shrink further only when several pages add up.
+// Vercel refuses requests over 4.5 MB, and /api/scan any photo over 3.5 MB. Shrink further only when needed.
 async function fitRequest(files: File[]) {
-  const total = files.reduce((sum, f) => sum + f.size, 0);
-  return total < 4_000_000 ? files : Promise.all(files.map((f) => resizeImage(f, 1600, 0.7)));
+  const fits = (fs: File[]) => fs.reduce((sum, f) => sum + f.size, 0) < 3_600_000;
+  let out = files;
+  for (const [side, quality] of [[1600, 0.7], [1300, 0.6]]) {
+    if (fits(out)) return out;
+    out = await Promise.all(files.map((f) => resizeImage(f, side, quality)));
+  }
+  if (!fits(out)) throw new Error("That photo is too big to send, and this browser couldn’t shrink it. Save it as a JPEG and add it again.");
+  return out;
 }
 
 const looks = (i: Item) => (i.draft ? needsALook(i.draft, i.warnings) : 0);
@@ -88,6 +96,7 @@ export function BulkScan({ people, storageKey }: { people: string[]; storageKey:
     let savedPhotos: string[] = [];
     try {
       const body = new FormData();
+      if (item.scanId) body.append("scanId", item.scanId);
       for (const file of await fitRequest(item.pages.flatMap((p) => p.file ?? []))) body.append("images", file);
       const res = await fetch("/api/scan", { method: "POST", body });
       const json = await res.json().catch(() => ({}));
@@ -120,7 +129,7 @@ export function BulkScan({ people, storageKey }: { people: string[]; storageKey:
     const files = [...(list ?? [])]; // copy now: clearing the input empties the live list
     for (const f of files) {
       const file = await resizeImage(f);
-      setItems((all) => [...all, { id: newKey(), pages: [{ file, url: URL.createObjectURL(file) }], status: "waiting", warnings: [] }]);
+      setItems((all) => [...all, { id: newKey(), scanId: crypto.randomUUID?.(), pages: [{ file, url: URL.createObjectURL(file) }], status: "waiting", warnings: [] }]);
     }
   }
 
@@ -260,13 +269,13 @@ export function BulkScan({ people, storageKey }: { people: string[]; storageKey:
                 </Button>
               )}
               {(item.status === "reading" || item.status === "saving") && <Loader2Icon className="m-2 size-5 animate-spin text-muted-foreground" />}
-              {item.status === "failed" && Boolean(item.savedPhotos?.length) && (
+              {item.status === "failed" && (
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
                   onClick={() => {
-                    patch(item.id, { status: "read", error: undefined, draft: { ...emptyDraft(), originalImagePaths: item.savedPhotos! } });
+                    patch(item.id, { status: "read", error: undefined, draft: { ...emptyDraft(), originalImagePaths: item.savedPhotos ?? [] } });
                     setOpen(item.id);
                   }}
                 >
