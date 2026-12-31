@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import type { Recipe } from "@/lib/models";
+
 export const CATEGORIES = [
   "Breakfast",
   "Main",
@@ -77,4 +79,31 @@ export function emptyDraft(ownerName = ""): RecipeDraft {
 
 export function ingredientLine(i: Pick<IngredientDraft, "quantity" | "unit" | "brand" | "name" | "note">) {
   return [i.quantity, i.unit, i.brand, i.name].filter(Boolean).join(" ") + (i.note ? `, ${i.note}` : "");
+}
+
+export function recipeToDraft(recipe: Recipe): RecipeDraft {
+  return {
+    title: recipe.title,
+    ownerName: recipe.owner?.name ?? "",
+    category: recipe.category,
+    tags: recipe.tags,
+    makes: recipe.makes ?? "",
+    prepTime: recipe.prepTime ?? "",
+    cookTime: recipe.cookTime ?? "",
+    source: recipe.source ?? "",
+    notes: recipe.sideNotes ?? "",
+    ingredients: recipe.ingredients.map((i) => ({
+      key: i.id,
+      section: i.section,
+      quantity: i.quantityText ?? "",
+      unit: i.unit ?? "",
+      name: i.name,
+      brand: i.brand ?? "",
+      note: i.note ?? "",
+      originalText: i.originalText,
+      linkedRecipeId: i.linkedRecipe?.id ?? null,
+    })),
+    steps: recipe.steps.map((s) => ({ key: s.id, section: s.section, text: s.text, uses: [...s.ingredientIds, ...s.stepIds] })),
+    originalImagePaths: [],
+  };
 }
