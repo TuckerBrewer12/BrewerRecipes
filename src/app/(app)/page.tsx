@@ -10,7 +10,7 @@ import { relativeTime } from "@/lib/utils";
 export default async function FeedPage() {
   const me = await requireMember();
   const [posts, recent, cooked] = await Promise.all([
-    getFeed(me.id),
+    getFeed(),
     recentRecipes(5),
     cookLog({ sinceDays: 7, limit: 6 }),
   ]);
@@ -31,7 +31,7 @@ export default async function FeedPage() {
             </Button>
           </div>
         ) : (
-          posts.map((post) => <PostCard key={post.id} post={post} />)
+          posts.map((post) => <PostCard key={post.id} post={post} meId={me.id} />)
         )}
       </div>
 
@@ -58,7 +58,7 @@ export default async function FeedPage() {
                 <Link href={`/recipes/${c.recipe.id}`} className="font-medium hover:underline">
                   {c.recipe.title}
                 </Link>{" "}
-                <span className="text-muted-foreground">· {relativeTime(`${c.on}T12:00:00`)}</span>
+                <span className="text-muted-foreground">· {relativeTime(`${c.cookedOn}T12:00:00`)}</span>
               </p>
             ))}
           </section>

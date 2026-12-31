@@ -4,28 +4,33 @@ import { useOptimistic, useTransition } from "react";
 import { MessageSquareIcon } from "lucide-react";
 
 import { toggleReaction } from "@/app/actions/posts";
-import type { Reaction } from "@/lib/models";
+import { REACTIONS, type Reaction } from "@/lib/models";
 import { cn } from "@/lib/utils";
 
 export function Reactions({
   postId,
+  meId,
   reactions,
   commentCount,
 }: {
   postId: string;
+  meId: string;
   reactions: Reaction[];
   commentCount: number;
 }) {
   const [, startTransition] = useTransition();
-  const [optimistic, toggle] = useOptimistic(reactions, (state, emoji: string) =>
-    state.map((r) =>
-      r.emoji === emoji ? { ...r, mine: !r.mine, count: r.count + (r.mine ? -1 : 1) } : r,
-    ),
-  );
+  const [optimistic, toggle] = useOptimistic(reactions, (state, emoji: Reaction["emoji"]) => {
+    const others = state.filter((r) => r.emoji !== emoji || r.memberId !== meId);
+    return others.length < state.length ? others : [...state, { emoji, memberId: meId }];
+  });
+  const tallies = REACTIONS.map((emoji) => {
+    const from = optimistic.filter((r) => r.emoji === emoji);
+    return { emoji, count: from.length, mine: from.some((r) => r.memberId === meId) };
+  });
 
   return (
     <div className="-mx-1 flex items-center gap-1 border-t pt-2.5">
-      {optimistic.map((r) => (
+      {tallies.map((r) => (
         <button
           key={r.emoji}
           type="button"

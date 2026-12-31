@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import type { RecipeDraft } from "@/lib/recipe/draft";
+import type { RecipeDraft } from "@/lib/models";
 import { applyAnswers, type DetailField, type MissingAnswers, type MissingInfo } from "@/lib/recipe/missing";
 
 const DETAILS: Record<DetailField, { label: string; placeholder: string }> = {

@@ -1,8 +1,7 @@
 import "server-only";
 
-import { type CookLogEntry, type FeedPost, type MemberRef, type PersonRef, REACTIONS, type Recipe, type RecipeCard } from "@/lib/models";
+import type { Category, Comment, CookLog, Member, MemberRef, PersonRef, Post, Reaction, Recipe, RecipeRef } from "@/lib/models";
 import { db, signedUrls } from "@/lib/supabase";
-import type { Category } from "@/lib/recipe/draft";
 
 type Row = Record<string, unknown>;
 const one = <T = Row,>(v: unknown): T | null => (Array.isArray(v) ? (v[0] ?? null) : (v ?? null)) as T | null;
@@ -46,6 +45,9 @@ async function statsFor(recipeIds: string[]) {
 
 const RECIPE_CARD_SELECT =
   "id, title, category, created_at, owner:people!recipes_owner_person_id_fkey(id, name), uploader:members!recipes_uploader_id_fkey(id, name)";
+
+export type RecipeCard = RecipeRef &
+  Pick<Recipe, "category" | "owner" | "uploader" | "createdAt"> & { timesMade: number; photoUrl: string | null };
 
 async function toCards(rows: Row[]): Promise<RecipeCard[]> {
   const ids = rows.map((r) => String(r.id));
@@ -107,16 +109,30 @@ export async function listPeople(): Promise<PersonRef[]> {
   return (data ?? []) as PersonRef[];
 }
 
-export async function listMembers() {
+export async function listMembers(): Promise<Member[]> {
   const { data } = await db()
     .from("members")
     .select("id, name, phone, is_admin, large_text, created_at")
     .is("removed_at", null)
     .order("created_at");
-  return (data ?? []) as { id: string; name: string; phone: string; is_admin: boolean; large_text: boolean }[];
+  return (data ?? []).map((m) => ({
+    id: m.id,
+    name: m.name,
+    phone: m.phone,
+    isAdmin: m.is_admin,
+    largeText: m.large_text,
+  }));
 }
 
-export async function getRecipe(id: string): Promise<Recipe | null> {
+export type RecipePage = Recipe & {
+  photoUrl: string | null;
+  timesMade: number;
+  lastMade: { on: string; by: string } | null;
+  cookNotes: { id: string; by: string; on: string; note: string }[];
+  comments: Comment[];
+};
+
+export async function getRecipe(id: string): Promise<RecipePage | null> {
   const { data: r, error } = await db()
     .from("recipes")
     .select(
@@ -177,7 +193,7 @@ export async function getRecipe(id: string): Promise<Recipe | null> {
     prepTime: (rr.prep_time as string) || null,
     cookTime: (rr.cook_time as string) || null,
     source: (rr.source as string) || null,
-    sideNotes: (rr.notes as string) || null,
+    notes: (rr.notes as string) || null,
     owner: one<PersonRef>(rr.owner),
     uploader: one<MemberRef>(rr.uploader)!,
     editor: one<MemberRef>(rr.editor),
@@ -214,7 +230,7 @@ export async function getRecipe(id: string): Promise<Recipe | null> {
     lastMade: logRows[0]
       ? { on: String(logRows[0].cooked_on), by: String(one<Row>(logRows[0].member)?.name ?? "") }
       : null,
-    notes: logRows
+    cookNotes: logRows
       .filter((l) => l.note)
       .slice(0, 10)
       .map((l) => ({
@@ -232,7 +248,7 @@ export async function getRecipe(id: string): Promise<Recipe | null> {
   };
 }
 
-export async function getFeed(meId: string, opts: { authorId?: string; limit?: number } = {}): Promise<FeedPost[]> {
+export async function getFeed(opts: { authorId?: string; limit?: number } = {}): Promise<Post[]> {
   let q = db()
     .from("posts")
     .select(
@@ -259,7 +275,6 @@ export async function getFeed(meId: string, opts: { authorId?: string; limit?: n
       .sort((a, b) => Number(a.position) - Number(b.position))
       .map((ph) => urls[String(ph.path)])
       .filter(Boolean);
-    const reactions = ((p.reactions as Row[]) ?? []) as { emoji: string; member_id: string }[];
     return {
       id: String(p.id),
       author: one<MemberRef>(p.author)!,
@@ -271,10 +286,9 @@ export async function getFeed(meId: string, opts: { authorId?: string; limit?: n
         .map((pr) => one<Row>(pr.recipe))
         .filter((r): r is Row => !!r && !r.deleted_at)
         .map((r) => ({ id: String(r.id), title: String(r.title) })),
-      reactions: REACTIONS.map((emoji) => ({
-        emoji,
-        count: reactions.filter((x) => x.emoji === emoji).length,
-        mine: reactions.some((x) => x.emoji === emoji && x.member_id === meId),
+      reactions: ((p.reactions as Row[]) ?? []).map((x) => ({
+        emoji: x.emoji as Reaction["emoji"],
+        memberId: String(x.member_id),
       })),
       comments: ((p.comments as Row[]) ?? [])
         .filter((c) => !c.deleted_at)
@@ -289,7 +303,7 @@ export async function getFeed(meId: string, opts: { authorId?: string; limit?: n
   });
 }
 
-export async function cookLog(opts: { memberId?: string; sinceDays?: number; limit?: number } = {}): Promise<CookLogEntry[]> {
+export async function cookLog(opts: { memberId?: string; sinceDays?: number; limit?: number } = {}): Promise<CookLog[]> {
   let q = db()
     .from("cook_logs")
     .select("id, cooked_on, note, member:members(id, name), recipe:recipes!inner(id, title, deleted_at)")
@@ -305,7 +319,7 @@ export async function cookLog(opts: { memberId?: string; sinceDays?: number; lim
   const { data } = await q;
   return ((data ?? []) as Row[]).map((l) => ({
     id: String(l.id),
-    on: String(l.cooked_on),
+    cookedOn: String(l.cooked_on),
     note: (l.note as string) ?? null,
     member: one<MemberRef>(l.member)!,
     recipe: { id: String(one<Row>(l.recipe)!.id), title: String(one<Row>(l.recipe)!.title) },
