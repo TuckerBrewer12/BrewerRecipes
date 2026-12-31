@@ -33,6 +33,8 @@ A private recipe book for the Brewer family. People will use it from different U
 | 2026-12-30 | Brand is its own field on each ingredient. Side notes are their own field on the recipe. | The family cares about both, and both should be searchable. |
 | 2026-12-30 | Sign-in stays a phone number on the family list, with no code sent. | Henry: phone sign-in is fine. |
 | 2026-12-30 | The design is the recipe tin for browsing plus cook mode for cooking. | Henry picked it from the three directions. |
+| 2026-12-30 | GitHub issues are for big pieces only, each assigned to a person, and their board column always shows the real state. Small jobs are a checklist in `task.md`. | Henry asked for it. |
+| 2026-12-30 | Anything we need from a person is written in `task.md`. | Henry: put whatever you need in task.md. |
 
 ## Known limits
 

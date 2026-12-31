@@ -24,7 +24,7 @@ export function RecipeGrid({ layout, ingredientLabels }: { layout: GridLayout; i
             <div
               key={s.stepId}
               role="row"
-              className="bg-background px-3 py-2.5 text-center text-sm"
+              className="bg-card px-3 py-2.5 text-center text-sm"
               style={{ gridColumn: `1 / span ${cols}`, gridRow: i + 1 }}
             >
               <span className="mr-2 text-xs text-muted-foreground">{s.number}</span>
@@ -35,7 +35,7 @@ export function RecipeGrid({ layout, ingredientLabels }: { layout: GridLayout; i
             <div
               key={`i${row}`}
               role="rowheader"
-              className="sticky left-0 z-10 bg-background px-3 py-2.5 text-sm leading-snug sm:static"
+              className="sticky left-0 z-10 bg-card px-3 py-2.5 text-sm leading-snug sm:static"
               style={{ gridColumn: 1, gridRow: firstRow + row }}
             >
               {label}
@@ -45,7 +45,7 @@ export function RecipeGrid({ layout, ingredientLabels }: { layout: GridLayout; i
             <div
               key={c.stepId}
               role="cell"
-              className="flex flex-col items-center justify-center gap-1 bg-background px-3 py-2.5 text-center text-sm leading-snug"
+              className="flex flex-col items-center justify-center gap-1 bg-card px-3 py-2.5 text-center text-sm leading-snug"
               style={{ gridColumn: c.col + 1, gridRow: `${firstRow + c.rowStart} / ${firstRow + c.rowEnd + 1}` }}
             >
               <span className="text-xs text-muted-foreground">{c.number}</span>
@@ -56,7 +56,7 @@ export function RecipeGrid({ layout, ingredientLabels }: { layout: GridLayout; i
             <div
               key={`b${b.col}-${b.row}`}
               aria-hidden
-              className="bg-zinc-50"
+              className="bg-muted"
               style={{ gridColumn: b.col + 1, gridRow: firstRow + b.row }}
             />
           ))}

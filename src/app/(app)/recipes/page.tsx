@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CameraIcon, ImageIcon, PlusIcon, SearchIcon } from "lucide-react";
+import { CameraIcon, PlusIcon, SearchIcon } from "lucide-react";
 
+import { RecipeTin } from "@/components/recipe/recipe-tin";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -32,7 +33,8 @@ export default async function RecipesPage(props: PageProps<"/recipes">) {
         <span className="text-sm text-muted-foreground">
           {recipes.length} {recipes.length === 1 ? "recipe" : "recipes"}
         </span>
-        <div className="ml-auto flex gap-2">
+        {/* On a computer the header already shows these. */}
+        <div className="ml-auto flex gap-2 sm:hidden">
           <Button asChild variant="outline">
             <Link href="/recipes/scan">
               <CameraIcon />
@@ -52,8 +54,12 @@ export default async function RecipesPage(props: PageProps<"/recipes">) {
         <label className="relative min-w-0 flex-[1_1_16rem]">
           <span className="sr-only">Search recipes</span>
           <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input name="q" defaultValue={filters.q} placeholder="Search anything: a dish, an ingredient, a brand, a person" className="pl-9" />
+          <Input name="q" defaultValue={filters.q} placeholder="Try “gooey chocolate thing”" className="pl-9" />
         </label>
+        <Button type="submit">Search</Button>
+        <details className="w-full" open={Boolean(filters.category || filters.owner || filters.uploader || filters.sort)}>
+          <summary className="w-fit cursor-pointer py-2 text-sm font-medium">Filter and sort</summary>
+          <div className="mt-1 flex flex-wrap items-center gap-2">
         <label>
           <span className="sr-only">Category</span>
           <NativeSelect name="category" defaultValue={filters.category ?? ""}>
@@ -88,15 +94,17 @@ export default async function RecipesPage(props: PageProps<"/recipes">) {
         <label>
           <span className="sr-only">Sort</span>
           <NativeSelect name="sort" defaultValue={filters.sort ?? ""}>
-            <option value="">Best match</option>
+            <option value="">{filters.q ? "Best match" : "By category"}</option>
             <option value="recent">Recently added</option>
             <option value="most-made">Most made</option>
             <option value="title">A to Z</option>
           </NativeSelect>
         </label>
-        <Button type="submit" variant="secondary">
-          Apply
-        </Button>
+            <Button type="submit" variant="secondary">
+              Apply
+            </Button>
+          </div>
+        </details>
         {filtered && (
           <Button asChild variant="ghost">
             <Link href="/recipes">Clear</Link>
@@ -109,28 +117,7 @@ export default async function RecipesPage(props: PageProps<"/recipes">) {
           {filtered ? "No recipes match that." : "No recipes yet. Scan a card or type one in to get started."}
         </div>
       ) : (
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-x-6 gap-y-8">
-          {recipes.map((r) => (
-            <li key={r.id}>
-              <Link href={`/recipes/${r.id}`} className="group flex flex-col gap-2.5">
-                {r.photoUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={r.photoUrl} alt="" className="aspect-[4/3] w-full rounded-lg bg-muted object-cover" loading="lazy" />
-                ) : (
-                  <div className="flex aspect-[4/3] items-center justify-center rounded-lg bg-muted text-muted-foreground">
-                    <ImageIcon className="size-6" />
-                  </div>
-                )}
-                <div>
-                  <h2 className="font-display text-lg leading-snug group-hover:underline">{r.title}</h2>
-                  <p className="mt-0.5 text-[0.8125rem] text-muted-foreground">
-                    {[r.owner?.name, r.category, r.timesMade > 0 ? `Made ${r.timesMade}×` : null].filter(Boolean).join(" · ")}
-                  </p>
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <RecipeTin recipes={recipes} grouped={!filters.q && !filters.sort} />
       )}
     </main>
   );

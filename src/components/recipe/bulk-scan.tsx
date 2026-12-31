@@ -8,7 +8,7 @@ import { saveRecipeInPlace } from "@/app/actions/recipes";
 import { RecipeEditor } from "@/components/recipe/editor";
 import { Button } from "@/components/ui/button";
 import { needsALook } from "@/lib/recipe/crosscheck";
-import { newKey, type RecipeDraft } from "@/lib/recipe/draft";
+import { emptyDraft, newKey, type RecipeDraft } from "@/lib/recipe/draft";
 import { resizeImage } from "@/lib/resize-image";
 
 const AT_ONCE = 4;
@@ -23,7 +23,15 @@ type Item = {
   warnings: string[];
   error?: string;
   savedId?: string;
+  /** Photos the server kept from a scan that could not be read. */
+  savedPhotos?: string[];
 };
+
+// Vercel refuses requests over 4.5 MB. Shrink further only when several pages add up.
+async function fitRequest(files: File[]) {
+  const total = files.reduce((sum, f) => sum + f.size, 0);
+  return total < 4_000_000 ? files : Promise.all(files.map((f) => resizeImage(f, 1600, 0.7)));
+}
 
 const looks = (i: Item) => (i.draft ? needsALook(i.draft, i.warnings) : 0);
 const isRecipe = (i: Item) => Boolean(i.draft?.ingredients.length || i.draft?.steps.length) && i.draft?.title !== "Not a recipe";
@@ -76,16 +84,20 @@ export function BulkScan({ people, storageKey }: { people: string[]; storageKey:
   async function read(item: Item) {
     patch(item.id, { status: "reading", error: undefined });
     let result: Partial<Item>;
+    let savedPhotos: string[] = [];
     try {
       const body = new FormData();
-      for (const p of item.pages) if (p.file) body.append("images", p.file);
+      for (const file of await fitRequest(item.pages.flatMap((p) => p.file ?? []))) body.append("images", file);
       const res = await fetch("/api/scan", { method: "POST", body });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error);
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        savedPhotos = json.originalImagePaths ?? [];
+        throw new Error(json.error);
+      }
       const pages = (json.photoUrls as string[]).map((url) => ({ url }));
       result = { status: "read", draft: json.draft, warnings: json.warnings ?? [], pages: pages.length ? pages : item.pages };
     } catch (e) {
-      result = { status: "failed", error: (e instanceof Error && e.message) || "Couldn’t read this one." };
+      result = { status: "failed", savedPhotos, error: (e instanceof Error && e.message) || "Couldn’t read this one." };
     }
     running.current.delete(item.id);
     patch(item.id, result);
@@ -245,6 +257,19 @@ export function BulkScan({ people, storageKey }: { people: string[]; storageKey:
                 </Button>
               )}
               {(item.status === "reading" || item.status === "saving") && <Loader2Icon className="m-2 size-5 animate-spin text-muted-foreground" />}
+              {item.status === "failed" && Boolean(item.savedPhotos?.length) && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    patch(item.id, { status: "read", error: undefined, draft: { ...emptyDraft(), originalImagePaths: item.savedPhotos! } });
+                    setOpen(item.id);
+                  }}
+                >
+                  Type it in
+                </Button>
+              )}
               {item.status === "failed" && (
                 <Button type="button" variant="outline" size="sm" onClick={() => patch(item.id, { status: "waiting" })}>
                   <RotateCwIcon />

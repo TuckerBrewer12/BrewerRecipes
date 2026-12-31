@@ -42,7 +42,7 @@ export default async function AdminPage() {
                   {m.name}
                   {m.is_admin && <Badge className="ml-2">Admin</Badge>}
                 </TableCell>
-                <TableCell className="py-2.5 text-zinc-700 tabular-nums">{formatPhone(m.phone)}</TableCell>
+                <TableCell className="py-2.5 text-foreground/85 tabular-nums">{formatPhone(m.phone)}</TableCell>
                 <TableCell className="py-2.5">
                   <LargeTextSwitch memberId={m.id} name={m.name} on={m.large_text} />
                 </TableCell>

@@ -5,27 +5,27 @@
 
 :root {
   --radius: 0.625rem;
-  --background: #ffffff;
-  --foreground: #18181b;
-  --card: #ffffff;
-  --card-foreground: #18181b;
-  --popover: #ffffff;
-  --popover-foreground: #18181b;
-  --primary: #172a4d;
+  --background: #dfe8e2;
+  --foreground: #22302b;
+  --card: #fffdf6;
+  --card-foreground: #22302b;
+  --popover: #fffdf6;
+  --popover-foreground: #22302b;
+  --primary: #2f5d50;
   --primary-foreground: #ffffff;
-  --secondary: #f4f4f5;
-  --secondary-foreground: #18181b;
-  --muted: #f4f4f5;
-  --muted-foreground: #6b6b74;
-  --accent: #f4f4f5;
-  --accent-foreground: #18181b;
-  --destructive: #dc2626;
-  --border: #e4e4e7;
-  --input: #e4e4e7;
-  --ring: #172a4d;
-  --butter: #f2c14e;
-  --butter-foreground: #172a4d;
-  --warning: #a16207;
+  --secondary: #cbd9d0;
+  --secondary-foreground: #22302b;
+  --muted: #d3dfd7;
+  --muted-foreground: #46564f;
+  --accent: #d3dfd7;
+  --accent-foreground: #22302b;
+  --destructive: #b3261e;
+  --border: #b9c8c0;
+  --input: #9fb1a7;
+  --ring: #2f5d50;
+  --butter: #f3d27a;
+  --butter-foreground: #22302b;
+  --warning: #8a3b22;
 }
 
 @theme inline {
@@ -50,8 +50,8 @@
   --color-butter: var(--butter);
   --color-butter-foreground: var(--butter-foreground);
   --color-warning: var(--warning);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Fraunces Variable", Georgia, serif;
+  --font-sans: "Bitter Variable", Georgia, serif;
+  --font-serif: "Bitter Variable", Georgia, serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -60,9 +60,22 @@
 
 @utility font-display {
   font-family: var(--font-serif);
-  font-weight: 500;
-  font-variation-settings: "SOFT" 100, "WONK" 0;
+  font-weight: 700;
   letter-spacing: -0.01em;
+}
+
+@utility recipe-card {
+  border-radius: 0.625rem;
+  background: var(--card);
+  padding: 1.375rem 1.25rem;
+  box-shadow: 0 2px 0 #b9c8c0, 0 5px 0 #cbd8d1;
+  @variant sm {
+    padding: 2rem 2.25rem;
+  }
+  @media print {
+    padding: 0;
+    box-shadow: none;
+  }
 }
 
 @layer base {
@@ -80,5 +93,8 @@
 @media print {
   html {
     font-size: 100%;
+  }
+  body {
+    background: #fff;
   }
 }

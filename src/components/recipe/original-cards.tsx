@@ -61,7 +61,7 @@ export function OriginalCards({ title, images }: { title: string; images: { path
               Close
             </Button>
           </div>
-          <div className="max-h-[70svh] overflow-auto bg-zinc-50">
+          <div className="max-h-[70svh] overflow-auto bg-muted">
             {current && (
               // eslint-disable-next-line @next/next/no-img-element
               <img

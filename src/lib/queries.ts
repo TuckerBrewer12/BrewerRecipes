@@ -16,7 +16,6 @@ export type RecipeCard = {
   owner: PersonRef | null;
   uploader: MemberRef;
   timesMade: number;
-  photoUrl: string | null;
   createdAt: string;
 };
 
@@ -109,8 +108,7 @@ const RECIPE_CARD_SELECT =
 
 async function toCards(rows: Row[]): Promise<RecipeCard[]> {
   const ids = rows.map((r) => String(r.id));
-  const [heroes, stats] = await Promise.all([heroPaths(ids), statsFor(ids)]);
-  const urls = await signedUrls(Object.values(heroes));
+  const stats = await statsFor(ids);
   return rows.map((r) => {
     const id = String(r.id);
     return {
@@ -120,7 +118,6 @@ async function toCards(rows: Row[]): Promise<RecipeCard[]> {
       owner: one<PersonRef>(r.owner) ?? null,
       uploader: one<MemberRef>(r.uploader)!,
       timesMade: stats[id] ?? 0,
-      photoUrl: heroes[id] ? (urls[heroes[id]] ?? null) : null,
       createdAt: String(r.created_at),
     };
   });

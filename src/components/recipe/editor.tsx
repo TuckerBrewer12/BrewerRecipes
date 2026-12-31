@@ -384,7 +384,7 @@ export function RecipeEditor({ initial, recipeId, people, canDelete, cancelHref,
                       <PopoverTrigger asChild>
                         <button
                           type="button"
-                          className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md border border-dashed border-zinc-300 px-2 text-xs text-muted-foreground hover:text-foreground"
+                          className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md border border-dashed border-input px-2 text-xs text-muted-foreground hover:text-foreground"
                         >
                           <PlusIcon className="size-3" />
                           Add

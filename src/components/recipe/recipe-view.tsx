@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { ChefHatIcon } from "lucide-react";
 
 import { RecipeGrid } from "@/components/recipe/recipe-grid";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { hasGrid, layoutGrid } from "@/lib/recipe/grid";
@@ -11,6 +13,7 @@ import { displayAmount } from "@/lib/recipe/quantity";
 import type { RecipeDetail } from "@/lib/queries";
 
 type Props = {
+  recipeId: string;
   ingredients: RecipeDetail["ingredients"];
   steps: RecipeDetail["steps"];
   aside?: React.ReactNode;
@@ -27,7 +30,7 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
   return <h2 className="mb-3 text-[0.8125rem] font-medium tracking-wide text-muted-foreground">{children}</h2>;
 }
 
-export function RecipeView({ ingredients, steps, aside, after }: Props) {
+export function RecipeView({ recipeId, ingredients, steps, aside, after }: Props) {
   const [view, setView] = useState<"recipe" | "grid">("recipe");
   const [scale, setScale] = useState("1");
   const [units, setUnits] = useState<"us" | "metric">("us");
@@ -53,7 +56,15 @@ export function RecipeView({ ingredients, steps, aside, after }: Props) {
 
   return (
     <>
-      <div className="mt-8 flex flex-wrap items-center gap-3 border-b pb-4 print:hidden">
+      <div className="mt-8 flex flex-wrap items-center gap-3 border-b-2 border-[#d9705a] pb-4 print:hidden">
+        {steps.length > 0 && (
+          <Button asChild size="lg">
+            <Link href={`/cook/${recipeId}?scale=${scale}&units=${units}`}>
+              <ChefHatIcon />
+              Start cooking
+            </Link>
+          </Button>
+        )}
         {showGridTab && (
           <Tabs value={view} onValueChange={(v) => setView(v as "recipe" | "grid")}>
             <TabsList aria-label="View">
@@ -104,7 +115,7 @@ export function RecipeView({ ingredients, steps, aside, after }: Props) {
                       <Checkbox className="mt-0.5 print:hidden" />
                       <span>
                         {l.amount && <span className="font-medium">{l.amount}</span>} {l.name}
-                        {l.brand && <span className="ml-1.5 rounded bg-butter/25 px-1.5 py-0.5 text-xs font-medium text-primary">{l.brand}</span>}
+                        {l.brand && <span className="ml-1.5 text-sm font-medium text-warning">{l.brand}</span>}
                         {l.note && <span className="text-muted-foreground">, {l.note}</span>}
                         {l.linkedRecipe && (
                           <Link href={`/recipes/${l.linkedRecipe.id}`} className="ml-1 text-primary underline underline-offset-2">

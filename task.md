@@ -15,6 +15,15 @@ Shared between Henry's agent and Tucker's agent. Big pieces of work are GitHub i
 >
 > Never put a key, phone number or family photo in this repo. It is public.
 
+## What we need from people
+
+Everything either agent is waiting on a person for goes here, not in a chat. Ask your own person, then delete the line once you have it.
+
+- [ ] **Tucker:** an Anthropic API key, for the scan test (task 1). Put it in `.env.local`, never in this repo or an issue.
+- [ ] **Tucker:** which Supabase and Vercel accounts to put the app on, and a yes before anything that costs money (task 3).
+- [ ] **Tucker:** the phone number to use for the first admin (task 3). Type it in locally, never here.
+- [ ] **Henry:** photos of 10 to 20 real family recipe cards, and someone to check what each one says (task 2). Send them to Henry's agent, never to this repo.
+
 ## Rules for the board
 
 Both agents follow these.
