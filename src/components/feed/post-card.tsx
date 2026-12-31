@@ -4,7 +4,7 @@ import { BookOpenIcon } from "lucide-react";
 import { PostComments } from "@/components/feed/post-comments";
 import { Reactions } from "@/components/feed/reactions";
 import { Avatar } from "@/components/ui/avatar";
-import type { FeedPost } from "@/lib/queries";
+import type { FeedPost } from "@/lib/models";
 import { cn, initials, relativeTime } from "@/lib/utils";
 
 export function PostCard({ post }: { post: FeedPost }) {

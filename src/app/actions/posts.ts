@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { requireMember } from "@/lib/auth";
-import { REACTIONS } from "@/lib/queries";
+import { REACTIONS } from "@/lib/models";
 import { db } from "@/lib/supabase";
 
 export async function toggleReaction(postId: string, emoji: string) {
