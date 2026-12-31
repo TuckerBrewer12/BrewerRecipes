@@ -37,6 +37,11 @@ async function heroPaths(recipeIds: string[]): Promise<Record<string, string>> {
   return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, v.path]));
 }
 
+export async function listPeople(): Promise<PersonRef[]> {
+  const { data } = await db().from("people").select("id, name").order("name");
+  return (data ?? []) as PersonRef[];
+}
+
 export type RecipePage = Recipe & {
   photoUrl: string | null;
   timesMade: number;
