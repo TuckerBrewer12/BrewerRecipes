@@ -72,7 +72,7 @@ export default async function MemberPage(props: PageProps<"/members/[id]">) {
 
       {tab === "posts" && (
         <div className="flex max-w-[40rem] flex-col gap-5">
-          {(await getFeed(me.id, { authorId: id })).map((p) => (
+          {(await getFeed({ authorId: id })).map((p) => (
             <PostCard key={p.id} post={p} meId={me.id} />
           ))}
         </div>

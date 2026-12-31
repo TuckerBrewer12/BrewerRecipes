@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { requireMember } from "@/lib/auth";
 import { listMembers, listPeople, listRecipes, type RecipeFilters } from "@/lib/queries";
-import { CATEGORIES } from "@/lib/recipe/draft";
+import { CATEGORIES } from "@/lib/models";
 
 export const metadata: Metadata = { title: "Recipes" };
 

@@ -1,10 +1,10 @@
 import Link from "next/link";
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import type { CookLogEntry } from "@/lib/models";
+import type { CookLog } from "@/lib/models";
 import { shortDate } from "@/lib/utils";
 
-export function CookLogTable({ entries, showMember = true }: { entries: CookLogEntry[]; showMember?: boolean }) {
+export function CookLogTable({ entries, showMember = true }: { entries: CookLog[]; showMember?: boolean }) {
   if (entries.length === 0) {
     return <p className="rounded-xl border border-dashed px-6 py-10 text-center text-sm text-muted-foreground">Nothing logged yet.</p>;
   }
@@ -21,7 +21,7 @@ export function CookLogTable({ entries, showMember = true }: { entries: CookLogE
       <TableBody>
         {entries.map((e) => (
           <TableRow key={e.id}>
-            <TableCell className="py-3 whitespace-nowrap text-muted-foreground">{shortDate(e.on)}</TableCell>
+            <TableCell className="py-3 whitespace-nowrap text-muted-foreground">{shortDate(e.cookedOn)}</TableCell>
             {showMember && (
               <TableCell className="py-3">
                 <Link href={`/members/${e.member.id}`} className="hover:underline">
