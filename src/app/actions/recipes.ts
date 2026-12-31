@@ -17,7 +17,7 @@ async function writeRecipe(draft: RecipeDraft, memberId: string, opts: { id?: st
         .filter((i) => i.name.trim())
         .map((i) => ({ ...i, amount: parseQuantity(i.quantity), originalText: i.originalText?.trim() || ingredientLine(i) })),
       steps: draft.steps.filter((s) => s.text.trim()),
-      searchText: draft.ingredients.map((i) => i.name).join(" "),
+      searchText: draft.ingredients.map((i) => [i.brand, i.name].filter(Boolean).join(" ")).join(" "),
     },
     p_member: memberId,
     p_id: opts.id ?? null,
@@ -50,7 +50,8 @@ export async function deleteRecipe(recipeId: string) {
   const me = await requireMember();
   const { data } = await db().from("recipes").select("uploader_id").eq("id", recipeId).maybeSingle();
   if (!data || data.uploader_id !== me.id) throw new Error("Only the person who added a recipe can delete it.");
-  await db().from("recipes").update({ deleted_at: new Date().toISOString() }).eq("id", recipeId);
+  const { error } = await db().from("recipes").update({ deleted_at: new Date().toISOString() }).eq("id", recipeId);
+  if (error) throw error;
   revalidatePath("/recipes");
   redirect("/recipes");
 }
@@ -76,12 +77,14 @@ export async function copyRecipe(recipeId: string) {
     prepTime: src.prep_time ?? "",
     cookTime: src.cook_time ?? "",
     source: src.source ?? "",
+    notes: src.notes ?? "",
     ingredients: ings.data.map((i) => ({
       key: i.id,
       section: i.section,
       quantity: i.quantity_text ?? "",
       unit: i.unit ?? "",
       name: i.name,
+      brand: i.brand ?? "",
       note: i.note ?? "",
       originalText: i.original_text,
       linkedRecipeId: i.linked_recipe_id,
