@@ -11,6 +11,7 @@ describe("parseQuantity", () => {
     ["1½", 1.5],
     ["¼", 0.25],
     ["0.5", 0.5],
+    ["1-1/2", 1.5],
   ])("%s → %d", (input, expected) => {
     expect(parseQuantity(input)).toBeCloseTo(expected);
   });
@@ -31,7 +32,9 @@ describe("formatQuantity", () => {
     [0.97, "1"],
     [1 / 6, "⅙"],
     [5 / 6, "⅚"],
+    [1 / 16, "1/16"],
     [1 / 32, "0.03"],
+    [0.01, "0.01"],
   ])("%d → %s", (n, s) => {
     expect(formatQuantity(n)).toBe(s);
   });
@@ -50,7 +53,16 @@ describe("displayAmount", () => {
     expect(displayAmount("1", 1, "t", 1, "metric").amount).toBe("5");
   });
   it("leaves unparseable amounts alone", () => {
-    expect(displayAmount("2-3", null, "cloves", 2, "metric")).toEqual({ amount: "2-3", unit: "cloves" });
+    expect(displayAmount("a pinch", null, null, 2, "metric")).toEqual({ amount: "a pinch", unit: "" });
+  });
+  it("scales and converts both ends of a range", () => {
+    expect(displayAmount("2-3", null, "cloves", 2, "metric")).toEqual({ amount: "4-6", unit: "cloves" });
+    expect(displayAmount("1 to 2", null, "cups", 0.5, "us")).toEqual({ amount: "½ to 1", unit: "cups" });
+    expect(displayAmount("1–2", null, "tbsp", 1, "metric")).toEqual({ amount: "15–30", unit: "ml" });
+    expect(displayAmount("3-5", null, "cups", 1, "metric")).toEqual({ amount: "3-5", unit: "cups" });
+  });
+  it("shows a kilo as 1 kg, not 1000 g", () => {
+    expect(displayAmount("35.2", 35.2, "oz", 1, "metric")).toEqual({ amount: "1", unit: "kg" });
   });
 });
 
@@ -78,6 +90,19 @@ describe("layoutGrid", () => {
     expect(byId.s5).toMatchObject({ col: 3, rowStart: 0, rowEnd: 4 });
     expect(byId.s6).toMatchObject({ col: 4, rowStart: 0, rowEnd: 8 });
     expect(byId.s7).toMatchObject({ col: 5, rowStart: 0, rowEnd: 8 });
+  });
+
+  it("draws a later step with no links after the steps before it", () => {
+    const g = layoutGrid({
+      ingredientIds: ["flour", "butter"],
+      steps: [
+        { id: "a", number: 1, text: "Mix", ingredientIds: ["flour", "butter"], stepIds: [] },
+        { id: "b", number: 2, text: "Bake 30 minutes", ingredientIds: [], stepIds: [] },
+        { id: "c", number: 3, text: "Cool", ingredientIds: [], stepIds: ["b"] },
+      ],
+    });
+    expect(g.setup).toEqual([]);
+    expect(g.cells.map((c) => [c.stepId, c.col, c.rowStart, c.rowEnd])).toEqual([["a", 1, 0, 1], ["b", 2, 0, 1], ["c", 3, 0, 1]]);
   });
 
   it("puts parallel branches side by side without overlapping", () => {
