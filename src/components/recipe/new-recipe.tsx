@@ -1,15 +1,23 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { CameraIcon, ImagePlusIcon, InfoIcon, Loader2Icon, MicIcon, SquareIcon, XIcon } from "lucide-react";
+import { useRef, useState } from "react";
+import { CameraIcon, InfoIcon, Loader2Icon, MicIcon, SquareIcon } from "lucide-react";
 
 import { RecipeEditor } from "@/components/recipe/editor";
+import { MissingInfoForm } from "@/components/recipe/missing-info";
+import { PhotoPicker, usePhotos } from "@/components/recipe/photo-picker";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { emptyDraft, type RecipeDraft } from "@/lib/recipe/draft";
-import { resizeImage } from "@/lib/resize-image";
+import { hasMissing, type MissingInfo } from "@/lib/recipe/missing";
 
 type Mode = "type" | "scan" | "voice";
+type Reading = { draft: RecipeDraft; missing: MissingInfo | null; transcript?: string; typed?: boolean };
+
+const SCAN_ERRORS: Record<string, string> = {
+  "not-a-recipe": "That doesn’t look like a recipe. Try a photo that shows the whole card.",
+  unreadable: "Couldn’t read that one. Try a clearer photo, or type it in.",
+};
 
 function Notice({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
@@ -25,41 +33,53 @@ function Notice({ title, children }: { title: string; children?: React.ReactNode
 
 export function NewRecipe({ initialMode, people, me }: { initialMode: Mode; people: string[]; me: string }) {
   const [mode, setMode] = useState<Mode>(initialMode);
-  const [draft, setDraft] = useState<RecipeDraft | null>(initialMode === "type" ? emptyDraft(me) : null);
-  const [photos, setPhotos] = useState<{ file: File; url: string }[]>([]);
+  const [typed] = useState(() => emptyDraft(me));
+  const [reading, setReading] = useState<Reading | null>(null);
+  const { photos, add, remove, upload } = usePhotos();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [transcript, setTranscript] = useState<string | null>(null);
   const [recording, setRecording] = useState(false);
   const recorder = useRef<MediaRecorder | null>(null);
   const chunks = useRef<Blob[]>([]);
-  const fileInput = useRef<HTMLInputElement>(null);
-  const cameraInput = useRef<HTMLInputElement>(null);
-
-  useEffect(() => () => photos.forEach((p) => URL.revokeObjectURL(p.url)), [photos]);
 
   const switchMode = (m: Mode) => {
     setMode(m);
     setError(null);
-    if (m === "type" && !draft) setDraft(emptyDraft(me));
   };
 
-  async function addPhotos(files: FileList | null) {
-    if (!files?.length) return;
-    const resized = await Promise.all([...files].map((f) => resizeImage(f)));
-    setPhotos((p) => [...p, ...resized.map((file) => ({ file, url: URL.createObjectURL(file) }))].slice(0, 6));
+  const finish = (json: { draft: RecipeDraft; missing: MissingInfo; transcript?: string }) =>
+    setReading({ ...json, missing: hasMissing(json.missing) ? json.missing : null });
+
+  async function addPhotos(files: File[]) {
+    setError(null);
+    setError(await add(files));
   }
 
   async function readPhotos() {
-    setBusy("Reading the recipe… this takes about 15 seconds.");
+    setBusy("Reading the recipe… this can take up to 30 seconds.");
     setError(null);
     try {
-      const body = new FormData();
-      photos.forEach((p) => body.append("images", p.file));
-      const res = await fetch("/api/scan", { method: "POST", body });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? "Something went wrong.");
-      setDraft({ ...json.draft, ownerName: json.draft.ownerName || "" });
+      const paths = await upload();
+      const res = await fetch("/api/scan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ paths }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(SCAN_ERRORS[json.reason] ?? json.error ?? SCAN_ERRORS.unreadable);
+      finish(json);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Something went wrong.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function typeFromPhotos() {
+    setBusy("Saving the photos…");
+    setError(null);
+    try {
+      setReading({ draft: { ...emptyDraft(), originalImagePaths: await upload() }, missing: null, typed: true });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong.");
     } finally {
@@ -84,8 +104,7 @@ export function NewRecipe({ initialMode, people, me }: { initialMode: Mode; peop
           const res = await fetch("/api/voice", { method: "POST", body });
           const json = await res.json();
           if (!res.ok) throw new Error(json.error ?? "Something went wrong.");
-          setTranscript(json.transcript);
-          setDraft({ ...json.draft, ownerName: json.draft.ownerName || me });
+          finish(json);
         } catch (e) {
           setError(e instanceof Error ? e.message : "Something went wrong.");
         } finally {
@@ -107,8 +126,8 @@ export function NewRecipe({ initialMode, people, me }: { initialMode: Mode; peop
 
   const header = (
     <div className="flex flex-wrap items-end gap-4">
-      <h1 className="flex-1 text-2xl font-semibold tracking-tight">{draft && mode === "scan" ? "Review recipe" : "Add a recipe"}</h1>
-      {!draft || mode === "type" ? (
+      <h1 className="flex-1 text-2xl font-semibold tracking-tight">{!reading ? "Add a recipe" : reading.missing ? "A few things are missing" : "Review recipe"}</h1>
+      {!reading ? (
         <Tabs value={mode} onValueChange={(v) => switchMode(v as Mode)}>
           <TabsList aria-label="How to add it">
             <TabsTrigger value="type">Type it</TabsTrigger>
@@ -126,17 +145,17 @@ export function NewRecipe({ initialMode, people, me }: { initialMode: Mode; peop
     </div>
   );
 
-  if (draft) {
+  if (reading) {
     const notice =
-      mode === "scan" && photos.length ? (
+      mode === "scan" && !reading.typed ? (
         <Notice title={`Read from ${photos.length} ${photos.length === 1 ? "photo" : "photos"}`}>
           Look it over before saving. Anything marked <span className="font-medium text-warning">Check</span> was hard to read.
         </Notice>
-      ) : mode === "voice" && transcript ? (
+      ) : mode === "voice" && reading.transcript ? (
         <Notice title="Here’s what we heard">
           <details>
             <summary className="cursor-pointer">Show transcript</summary>
-            <p className="mt-2 whitespace-pre-line">{transcript}</p>
+            <p className="mt-2 whitespace-pre-line">{reading.transcript}</p>
           </details>
         </Notice>
       ) : undefined;
@@ -149,12 +168,24 @@ export function NewRecipe({ initialMode, people, me }: { initialMode: Mode; peop
             <div className="flex min-w-0 flex-[1_1_16rem] flex-col gap-2 md:sticky md:top-4 md:max-w-xs">
               {photos.map((p, i) => (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={p.url} src={p.url} alt={`Recipe photo ${i + 1}`} className="w-full rounded-xl border" />
+                <img key={p.id} src={p.url} alt={`Recipe photo ${i + 1}`} className="w-full rounded-xl border" />
               ))}
             </div>
           )}
           <div className="min-w-0 flex-[999_1_30rem]">
-            <RecipeEditor initial={draft} people={people} cancelHref="/recipes" notice={notice} />
+            {reading.missing ? (
+              <MissingInfoForm
+                draft={reading.draft}
+                missing={reading.missing}
+                people={people}
+                onDone={(draft) => {
+                  setReading({ ...reading, draft, missing: null });
+                  window.scrollTo(0, 0);
+                }}
+              />
+            ) : (
+              <RecipeEditor initial={reading.draft} people={people} cancelHref="/recipes" notice={notice} />
+            )}
           </div>
         </div>
       </div>
@@ -170,51 +201,26 @@ export function NewRecipe({ initialMode, people, me }: { initialMode: Mode; peop
         </p>
       )}
 
+      <div hidden={mode !== "type"}>
+        <RecipeEditor initial={typed} people={people} cancelHref="/recipes" />
+      </div>
+
       {mode === "scan" && (
         <section className="flex flex-col gap-4">
           <p className="text-sm text-muted-foreground">
             Take a photo of the card. Add the back too if the recipe continues there. Lay it flat in good light.
           </p>
-          <input ref={cameraInput} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => addPhotos(e.target.files)} />
-          <input ref={fileInput} type="file" accept="image/*" multiple className="hidden" onChange={(e) => addPhotos(e.target.files)} />
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-2">
-            {photos.map((p, i) => (
-              <div key={p.url} className="relative">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p.url} alt={`Photo ${i + 1}`} className="aspect-square w-full rounded-md border object-cover" />
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="icon-sm"
-                  aria-label={`Remove photo ${i + 1}`}
-                  className="absolute top-1 right-1"
-                  onClick={() => setPhotos((ps) => ps.filter((_, j) => j !== i))}
-                >
-                  <XIcon />
-                </Button>
-              </div>
-            ))}
-            {photos.length < 6 && (
-              <button
-                type="button"
-                onClick={() => fileInput.current?.click()}
-                className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1.5 rounded-md border border-dashed border-zinc-300 text-sm text-muted-foreground hover:text-foreground"
-              >
-                <ImagePlusIcon className="size-5" />
-                {photos.length ? "Add another" : "Choose photos"}
-              </button>
-            )}
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="outline" onClick={() => cameraInput.current?.click()}>
-              <CameraIcon />
-              Take a photo
-            </Button>
+          <PhotoPicker photos={photos} disabled={!!busy} onAdd={addPhotos} onRemove={remove}>
             <Button type="button" disabled={photos.length === 0 || !!busy} onClick={readPhotos}>
               {busy ? <Loader2Icon className="animate-spin" /> : null}
               {busy ? "Reading…" : "Read recipe"}
             </Button>
-          </div>
+            {error && photos.length > 0 && (
+              <Button type="button" variant="ghost" disabled={!!busy} onClick={typeFromPhotos}>
+                Type it in
+              </Button>
+            )}
+          </PhotoPicker>
           {busy && <p className="text-sm text-muted-foreground">{busy}</p>}
         </section>
       )}
