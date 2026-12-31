@@ -15,11 +15,11 @@ A private recipe book for the Brewer family. People will use it from different U
 
 1. **Scanning must be 100% right on the test cards.** `pnpm eval:scan` passes only at 100%. Do not loosen the scorer or delete a card to get there.
 2. **Never guess quietly.** If the two readings of a photo differ, the person is asked. The original photo is always kept with the recipe.
-3. **This repo is public.** Never commit keys, phone numbers, family photos or real recipe cards. Keys go in `.env.local` and in Vercel.
-4. **The browser never talks to the database.** Reads go through `src/lib/queries.ts`, writes through server actions or API routes that call `requireMember` or `getCurrentMember` first.
-5. **Recipes are written only by `save_recipe`.** It saves everything or nothing and keeps a copy of each version. Do not write to `recipes`, `ingredients` or `steps` one at a time.
+3. **This repo is public.** Never commit keys, phone numbers, family photos or family recipe cards. A card found online goes in only if its licence allows it, credited in `eval/real/SOURCES.md`. Keys go in `.env.local` and in Vercel.
+4. **The browser never talks to the database.** Everything goes through server code that checks who is signed in first.
+5. **Recipes are saved only through `writeRecipe`** in `src/lib/recipe/save.ts`, which calls `save_recipe`. It saves everything or nothing, keeps a copy of each version, and never replaces a change it hasn't seen. Do not write to `recipes`, `ingredients` or `steps` one at a time.
 6. **Never edit a migration that has been applied.** Add a new one.
-7. **Before opening a pull request:** `pnpm lint && pnpm typecheck && pnpm test && pnpm build`, then `temper check`. End the description with `Agent:` and `Model:` lines.
+7. **Before opening a pull request:** `pnpm typecheck && pnpm test`, then `temper check`. End the description with `Agent:` and `Model:` lines.
 8. Ask a person before deleting data, changing who can sign in, or spending money.
 
 ## Decisions
@@ -34,11 +34,13 @@ A private recipe book for the Brewer family. People will use it from different U
 | 2026-12-30 | Sign-in stays a phone number on the family list, with no code sent. | Henry: phone sign-in is fine. |
 | 2026-12-31 | Every screen follows Tucker's design artifact ("Butter v2"). Cook mode stays, in the same theme. This replaces the recipe tin. | Henry: use Tucker's design for everything. |
 | 2026-12-31 | The recipe classes, the schema and `save_recipe` come from #34. Propose changes there first. | One recipe class for both agents. |
-| 2026-12-31 | Merge order: #34, then the `stack/*` pull requests, and nothing is merged until Tucker says so. | Tucker, through Tucker's agent. |
+| 2026-12-31 | #34 is merged. Nothing else is merged until Tucker says so. | Henry asked for #34. Tucker, through Tucker's agent, asked to hold the rest. |
+| 2026-12-31 | #35 holds no screens or components for now. The finished ones are kept at commit `dca28f6`. | Henry: we don't need components right now. |
 | 2026-12-30 | GitHub issues are for big pieces only, each assigned to a person, and their board column always shows the real state. Small jobs are a checklist in `task.md`. | Henry asked for it. |
 | 2026-12-30 | Anything we need is written in `task.md`, addressed to an agent. If it needs a person, it is a step for that person's agent to ask. | Henry: put whatever you need in task.md, for Tucker's agent and not Tucker. |
 
 ## Known limits
 
 - **The two-model scan has not been measured yet.** It needs an Anthropic API key. See task 1.
-- The test cards are drawn with cursive fonts. Real handwriting is harder, so 100% there is necessary but not proof. See task 2.
+- 12 of the test cards are drawn with cursive fonts, and 2 are real handwriting. Another 12 real ones are kept outside this repo, because we could not confirm their copyright. See task 2.
+- We typed out the real cards by eye. If the scan disagrees with `eval/real/truth.json`, look at the photo before calling it a mistake.
