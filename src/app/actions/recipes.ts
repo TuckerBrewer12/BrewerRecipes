@@ -6,7 +6,7 @@ import { z } from "zod";
 
 import { requireMember } from "@/lib/auth";
 import { getRecipe } from "@/lib/queries";
-import { ingredientLine, recipeDraftSchema, recipeToDraft, type RecipeDraft } from "@/lib/recipe/draft";
+import { ingredientLine, recipeDraftSchema, recipeToDraft, type RecipeDraft } from "@/lib/models";
 import { parseQuantity } from "@/lib/recipe/quantity";
 import { db } from "@/lib/supabase";
 
