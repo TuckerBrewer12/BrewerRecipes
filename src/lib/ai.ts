@@ -138,6 +138,7 @@ function toDraft(ai: z.infer<typeof aiRecipeSchema>, defaultOwner = ""): ParsedR
     prepTime: ai.prepTime,
     cookTime: ai.cookTime,
     source: ai.source,
+    notes: "",
     ingredients,
     steps,
     originalImagePaths: [],
