@@ -3,16 +3,9 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
+import type { Member } from "@/lib/models";
 import { SESSION_COOKIE, verifySession } from "@/lib/session";
 import { db } from "@/lib/supabase";
-
-export type Member = {
-  id: string;
-  name: string;
-  phone: string;
-  is_admin: boolean;
-  large_text: boolean;
-};
 
 export const getCurrentMember = cache(async (): Promise<Member | null> => {
   const jar = await cookies();
