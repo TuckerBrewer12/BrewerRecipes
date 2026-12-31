@@ -8,7 +8,7 @@ import { MissingInfoForm } from "@/components/recipe/missing-info";
 import { PhotoPicker, usePhotos } from "@/components/recipe/photo-picker";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { emptyDraft, type RecipeDraft } from "@/lib/recipe/draft";
+import { emptyDraft, type RecipeDraft } from "@/lib/models";
 import { hasMissing, type MissingInfo } from "@/lib/recipe/missing";
 
 type Mode = "type" | "scan" | "voice";

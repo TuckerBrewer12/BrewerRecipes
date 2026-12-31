@@ -1,4 +1,4 @@
-import type { IngredientDraft, RecipeDraft, StepDraft } from "./draft";
+import type { IngredientDraft, RecipeDraft, StepDraft } from "@/lib/models";
 
 export type DetailField = "title" | "ownerName" | "makes" | "prepTime" | "cookTime";
 
