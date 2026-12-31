@@ -63,8 +63,12 @@ export function layoutGrid(input: GridInput): GridLayout {
       minCol = Math.max(minCol, p.col + 1);
     }
     if (rows.size === 0) {
-      setup.push({ stepId: step.id, number: step.number, text: step.text });
-      continue;
+      if (cells.length === 0) {
+        setup.push({ stepId: step.id, number: step.number, text: step.text });
+        continue;
+      }
+      ingredientIds.forEach((_, r) => rows.add(r));
+      minCol = Math.max(...cells.map((c) => c.col)) + 1;
     }
     const rowStart = Math.min(...rows);
     const rowEnd = Math.max(...rows);
