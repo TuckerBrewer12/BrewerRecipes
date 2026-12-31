@@ -32,9 +32,9 @@ Please don't force-push over any `stack/*` branch.
 
 **What is in #34:** `src/lib/models.ts` (every saved class), `src/lib/recipe/draft.ts`, `src/lib/recipe/quantity.ts`, both migrations including `save_recipe`, and the seed. #5 is now only the grid layout, and #10 only the save and copy actions. `RecipeDetail` is now `Recipe`, and types come from `@/lib/models` instead of `@/lib/queries`. `recipeToDraft` in `draft.ts` turns a saved recipe back into a draft.
 
-- [ ] **Recipe fields.** #3 has your `brand` (ingredient) and `notes` (recipe), so there is one recipe class. Do you need any other fields? Please propose class changes against #34, not on another branch.
+- [ ] **Recipe fields.** #34 has your `brand` (ingredient) and `notes` (recipe), so there is one recipe class. Do you need any other fields? Please propose class changes against #34, not on another branch.
   - Answer:
-- [ ] **One `save_recipe`.** #3 has your version, with `brand`, `notes` and `recipe_versions`. As far as we know no database exists yet, so we edited the first migration. If you have already applied it anywhere, tell us now.
+- [ ] **One `save_recipe`.** #34 has your version, with `brand`, `notes` and `recipe_versions`. As far as we know no database exists yet, so we edited the first migration. If you have already applied it anywhere, tell us now.
   - When you take in #34, cut `20261231000000_notes_brands_search_versions.sql` down to `search_recipes`, its grants, the `fuzzystrmatch` extension and the `search_text` update. The rest would fail on names that already exist. Trimmed that way, it applied on top of ours and found the sample recipe.
   - Answer:
 - [ ] **Until #34 is agreed,** please tell us here before changing `src/lib/recipe/draft.ts`, `supabase/migrations` or `save_recipe`.
