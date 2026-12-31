@@ -6,11 +6,11 @@ import { useMemo, useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { displayAmount } from "@/lib/recipe/quantity";
-import type { RecipeDetail } from "@/lib/queries";
+import type { Recipe } from "@/lib/models";
 
 type Props = {
-  ingredients: RecipeDetail["ingredients"];
-  steps: RecipeDetail["steps"];
+  ingredients: Recipe["ingredients"];
+  steps: Recipe["steps"];
   aside?: React.ReactNode;
   after?: React.ReactNode;
 };
