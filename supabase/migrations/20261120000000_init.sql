@@ -32,6 +32,7 @@ create table recipes (
   makes               text,
   prep_time           text,
   cook_time           text,
+  notes               text,
 
   search_text         text not null default '',
   search              tsvector generated always as (
@@ -51,32 +52,42 @@ create table ingredients (
   recipe_id         uuid not null references recipes (id) on delete cascade,
   position          int not null,
   section           text,
-  quantity          numeric,
+  quantity          numeric check (quantity > 0),
   quantity_text     text,
   unit              text,
   name              text not null,
+  brand             text,
   note              text,
   original_text     text not null,
-  linked_recipe_id  uuid references recipes (id) on delete set null
+  linked_recipe_id  uuid references recipes (id) on delete set null,
+  unique (recipe_id, position)
 );
-create index ingredients_recipe_idx on ingredients (recipe_id, position);
 
 create table steps (
   id         uuid primary key default gen_random_uuid(),
   recipe_id  uuid not null references recipes (id) on delete cascade,
   position   int not null,
   section    text,
-  text       text not null
+  text       text not null,
+  unique (recipe_id, position)
 );
-create index steps_recipe_idx on steps (recipe_id, position);
 
 create table step_inputs (
   step_id        uuid not null references steps (id) on delete cascade,
   ingredient_id  uuid references ingredients (id) on delete cascade,
   input_step_id  uuid references steps (id) on delete cascade,
-  check ((ingredient_id is null) <> (input_step_id is null))
+  check ((ingredient_id is null) <> (input_step_id is null)),
+  unique nulls not distinct (step_id, ingredient_id, input_step_id)
 );
-create index step_inputs_step_idx on step_inputs (step_id);
+
+create table recipe_versions (
+  id         uuid primary key default gen_random_uuid(),
+  recipe_id  uuid not null references recipes (id) on delete cascade,
+  saved_by   uuid references members (id),
+  draft      jsonb not null,
+  saved_at   timestamptz not null default now()
+);
+create index recipe_versions_recipe_idx on recipe_versions (recipe_id, saved_at desc);
 
 create table recipe_images (
   id          uuid primary key default gen_random_uuid(),
@@ -163,6 +174,7 @@ alter table recipes        enable row level security;
 alter table ingredients    enable row level security;
 alter table steps          enable row level security;
 alter table step_inputs    enable row level security;
+alter table recipe_versions enable row level security;
 alter table recipe_images  enable row level security;
 alter table posts          enable row level security;
 alter table post_photos    enable row level security;

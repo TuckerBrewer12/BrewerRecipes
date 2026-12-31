@@ -36,7 +36,7 @@ export function RecipeView({ ingredients, steps, aside, after }: Props) {
     () =>
       ingredients.map((i) => {
         const a = displayAmount(i.quantityText, i.quantity, i.unit, Number(scale), units);
-        return { ...i, amount: [a.amount, a.unit].filter(Boolean).join(" ") };
+        return { ...i, name: [i.brand, i.name].filter(Boolean).join(" "), amount: [a.amount, a.unit].filter(Boolean).join(" ") };
       }),
     [ingredients, scale, units],
   );
