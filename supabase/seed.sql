@@ -16,7 +16,7 @@ begin
 
   insert into recipes (title, owner_person_id, uploader_id, category, tags, makes, prep_time, cook_time, search_text)
   values ('Espresso Brownies', grandma, tucker, 'Dessert', '{chocolate,coffee}', 'One 8×8 pan', '15 min', '30–40 min',
-          'unsalted butter sugar vanilla extract espresso eggs all-purpose flour cocoa powder baking soda table salt')
+          'Grandma Brewer Dessert chocolate coffee unsalted butter sugar vanilla extract espresso strong coffee eggs all-purpose flour Hershey''s cocoa powder baking soda table salt')
   returning id into r;
 
   insert into ingredients (recipe_id, position, quantity, quantity_text, unit, name, note, original_text) values
@@ -31,8 +31,8 @@ begin
     (r, 4, 2,    '2',   'large', 'eggs',                   null, '2 large (100 g) eggs') returning id into i_eggs;
   insert into ingredients (recipe_id, position, quantity, quantity_text, unit, name, note, original_text) values
     (r, 5, 0.5,  '1/2', 'cup',   'all-purpose flour',      null, '1/2 cup (80 g) all-purpose flour') returning id into i_flour;
-  insert into ingredients (recipe_id, position, quantity, quantity_text, unit, name, note, original_text) values
-    (r, 6, 0.333333, '1/3', 'cup', 'Hershey''s cocoa powder', null, '1/3 cup (80 g) Hershey''s cocoa powder') returning id into i_cocoa;
+  insert into ingredients (recipe_id, position, quantity, quantity_text, unit, name, brand, note, original_text) values
+    (r, 6, 0.333333, '1/3', 'cup', 'cocoa powder', 'Hershey''s', null, '1/3 cup (80 g) Hershey''s cocoa powder') returning id into i_cocoa;
   insert into ingredients (recipe_id, position, quantity, quantity_text, unit, name, note, original_text) values
     (r, 7, 0.25, '1/4', 'tsp',   'baking soda',            null, '1/4 tsp. (1.3 g) baking soda') returning id into i_soda;
   insert into ingredients (recipe_id, position, quantity, quantity_text, unit, name, note, original_text) values
