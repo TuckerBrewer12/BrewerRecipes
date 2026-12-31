@@ -29,6 +29,9 @@ describe("formatQuantity", () => {
     [2 / 3, "⅔"],
     [2, "2"],
     [0.97, "1"],
+    [1 / 6, "⅙"],
+    [5 / 6, "⅚"],
+    [1 / 32, "0.03"],
   ])("%d → %s", (n, s) => {
     expect(formatQuantity(n)).toBe(s);
   });
@@ -66,6 +69,7 @@ describe("layoutGrid", () => {
         { id: "s7", number: 7, text: "Bake", ingredientIds: [], stepIds: ["s6"] },
       ],
     });
+    expect(g.ingredientIds).toEqual(ing);
     expect(g.setup.map((s) => s.stepId)).toEqual(["s1", "s2"]);
     expect(g.columns).toBe(5);
     const byId = Object.fromEntries(g.cells.map((c) => [c.stepId, c]));
@@ -90,5 +94,21 @@ describe("layoutGrid", () => {
     expect(byId.y.col).toBe(1);
     expect(byId.z).toMatchObject({ col: 2, rowStart: 0, rowEnd: 3 });
     expect(g.blanks).toEqual([]);
+  });
+
+  it("moves rows together so a step never spans an ingredient it doesn't use", () => {
+    const g = layoutGrid({
+      ingredientIds: ["flour", "butter", "eggs", "sugar", "sprinkles"],
+      steps: [
+        { id: "cream", number: 1, text: "Cream", ingredientIds: ["butter", "sugar"], stepIds: [] },
+        { id: "beat", number: 2, text: "Beat in", ingredientIds: ["eggs"], stepIds: ["cream"] },
+        { id: "fold", number: 3, text: "Fold in", ingredientIds: ["flour"], stepIds: ["beat"] },
+      ],
+    });
+    expect(g.ingredientIds).toEqual(["flour", "butter", "sugar", "eggs", "sprinkles"]);
+    const byId = Object.fromEntries(g.cells.map((c) => [c.stepId, c]));
+    expect(byId.cream).toMatchObject({ rowStart: 1, rowEnd: 2 });
+    expect(byId.beat).toMatchObject({ rowStart: 1, rowEnd: 3 });
+    expect(byId.fold).toMatchObject({ rowStart: 0, rowEnd: 3 });
   });
 });
