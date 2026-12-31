@@ -1,8 +1,7 @@
 import { z } from "zod";
 
-import { CATEGORIES, type Category, type Recipe } from "../models";
-
-export { CATEGORIES, type Category };
+import { CATEGORIES } from "./category";
+import type { Recipe } from "./recipe";
 
 export const ingredientDraftSchema = z.object({
   key: z.string(),
@@ -118,7 +117,7 @@ export function recipeToDraft(recipe: Recipe): RecipeDraft {
     prepTime: recipe.prepTime ?? "",
     cookTime: recipe.cookTime ?? "",
     source: recipe.source ?? "",
-    notes: recipe.sideNotes ?? "",
+    notes: recipe.notes ?? "",
     ingredients: recipe.ingredients.map((i) => ({
       key: i.id,
       section: i.section,
