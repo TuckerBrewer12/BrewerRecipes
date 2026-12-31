@@ -13,12 +13,13 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   const phone = normalizePhone(String(formData.get("phone") ?? ""));
   if (!phone) return { error: "Enter a 10-digit phone number." };
 
-  const { data: member } = await db()
+  const { data: member, error } = await db()
     .from("members")
     .select("id")
     .eq("phone", phone)
     .is("removed_at", null)
     .maybeSingle();
+  if (error) return { error: "Couldn’t check that number. Try again." };
 
   if (!member) return { error: "That number isn’t on the family list. Text Tucker to get added." };
 
