@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BookOpenIcon } from "lucide-react";
 
 import { PostComments } from "@/components/feed/post-comments";
+import { PostMenu } from "@/components/feed/post-menu";
 import { Reactions } from "@/components/feed/reactions";
 import { Avatar } from "@/components/ui/avatar";
 import type { Post } from "@/lib/models";
@@ -22,6 +23,7 @@ export function PostCard({ post, meId }: { post: Post; meId: string }) {
             {post.editedAt && " · edited"}
           </span>
         </div>
+        {post.author.id === meId && <PostMenu postId={post.id} caption={post.caption} />}
       </div>
 
       {photos.length > 0 && (
