@@ -18,12 +18,13 @@ export const getCurrentMember = cache(async (): Promise<Member | null> => {
   const jar = await cookies();
   const memberId = await verifySession(jar.get(SESSION_COOKIE)?.value);
   if (!memberId) return null;
-  const { data } = await db()
+  const { data, error } = await db()
     .from("members")
     .select("id, name, phone, is_admin, large_text")
     .eq("id", memberId)
     .is("removed_at", null)
     .maybeSingle();
+  if (error) throw error;
   return (data as Member | null) ?? null;
 });
 

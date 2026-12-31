@@ -23,11 +23,12 @@ export function parseQuantity(input: string | null | undefined): number | null {
 }
 
 const NICE_FRACTIONS: [number, string][] = [
-  [0, ""], [1 / 8, "⅛"], [1 / 4, "¼"], [1 / 3, "⅓"], [3 / 8, "⅜"], [1 / 2, "½"],
-  [5 / 8, "⅝"], [2 / 3, "⅔"], [3 / 4, "¾"], [7 / 8, "⅞"], [1, ""],
+  [0, ""], [1 / 8, "⅛"], [1 / 6, "⅙"], [1 / 4, "¼"], [1 / 3, "⅓"], [3 / 8, "⅜"], [1 / 2, "½"],
+  [5 / 8, "⅝"], [2 / 3, "⅔"], [3 / 4, "¾"], [5 / 6, "⅚"], [7 / 8, "⅞"], [1, ""],
 ];
 
 export function formatQuantity(n: number): string {
+  if (n > 0 && n < 0.1) return String(Number(n.toPrecision(1)));
   const whole = Math.floor(n + 1e-9);
   const frac = n - whole;
   let best = NICE_FRACTIONS[0];
