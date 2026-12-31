@@ -152,18 +152,20 @@ export async function listMembers() {
 }
 
 export async function getRecipe(id: string): Promise<RecipeDetail | null> {
-  const { data: r } = await db()
+  const { data: r, error } = await db()
     .from("recipes")
     .select(
       `id, title, category, tags, makes, prep_time, cook_time, source, created_at, updated_at,
        owner:people!recipes_owner_person_id_fkey(id, name),
        uploader:members!recipes_uploader_id_fkey(id, name),
        editor:members!recipes_last_edited_by_fkey(id, name),
-       based_on:recipes!recipes_based_on_recipe_id_fkey(id, title, owner:people!recipes_owner_person_id_fkey(name))`,
+       based_on:based_on_recipe_id(id, title, owner:people!recipes_owner_person_id_fkey(name))`,
     )
     .eq("id", id)
     .is("deleted_at", null)
     .maybeSingle();
+  const invalidId = error?.code === "22P02";
+  if (error && !invalidId) throw error;
   if (!r) return null;
 
   const [ingredients, steps, images, logs, comments, heroes] = await Promise.all([
