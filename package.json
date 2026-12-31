@@ -3,13 +3,30 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "eval:scan": "tsx --env-file-if-exists=.env.local --conditions=react-server eval/run.mts",
+    "eval:cards": "tsx eval/make-cards.mts"
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.107",
+    "@supabase/supabase-js": "^2.119.2",
+    "ai": "^7.0.178",
+    "server-only": "^0.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "typescript": "^5"
+    "@fontsource/cedarville-cursive": "^6.0.0",
+    "@fontsource/dancing-script": "^6.0.2",
+    "@fontsource/homemade-apple": "^6.0.0",
+    "@fontsource/la-belle-aurore": "^6.0.0",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@types/node": "^20",
+    "playwright-core": "^1.66.1",
+    "tesseract.js": "^7.0.0",
+    "tsx": "^4.23.18",
+    "typescript": "^5",
+    "vitest": "^5.1.1"
   },
   "packageManager": "pnpm@10.28.0"
 }
