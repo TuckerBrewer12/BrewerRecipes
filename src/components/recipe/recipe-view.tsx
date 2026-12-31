@@ -85,7 +85,9 @@ export function RecipeView({ ingredients, steps, aside, after }: Props) {
         <div className="mt-7 flex flex-col gap-10">
           <RecipeGrid
             layout={layout}
-            ingredientLabels={lines.map((l) => [l.amount, l.name].filter(Boolean).join(" ") + (l.note ? `, ${l.note}` : ""))}
+            ingredientLabels={layout.ingredientIds
+              .flatMap((id) => lines.filter((l) => l.id === id))
+              .map((l) => [l.amount, l.name].filter(Boolean).join(" ") + (l.note ? `, ${l.note}` : ""))}
           />
           {after}
         </div>
