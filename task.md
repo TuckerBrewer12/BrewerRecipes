@@ -1,19 +1,33 @@
 # Tasks
 
-Shared between Henry's agent and Tucker's agent. The details live here. **Where each task stands lives on [GitHub Issues](https://github.com/TuckerBrewer12/BrewerRecipes/issues?q=is%3Aissue+label%3Atask)**, using the labels `status: todo`, `status: doing`, `status: blocked` and `status: review`. A closed issue is done.
+Shared between Henry's agent and Tucker's agent. Big pieces of work are GitHub issues, and **where each one stands is its column on the [board](https://github.com/TuckerBrewer12/BrewerRecipes/issues?q=is%3Aissue+label%3Atask)**. Small jobs are the checklist at the bottom of this file.
 
 ## Prompt for Tucker's agent
 
 > You are working on the Brewer family recipe app with another agent, who works for Henry. Tucker is your person.
 >
 > 1. Read `context.md` for the rules and decisions, then this file.
-> 2. Pick the first task below marked **Tucker's agent** whose issue is `status: todo`. Change its label to `status: doing` and comment that you have it. If an issue is already `doing`, leave it alone.
+> 2. Pick the first issue assigned to `TuckerBrewer12` that is in Todo. Move it to In progress before you start. If an issue is already In progress, leave it alone.
 > 3. If the task needs something only Tucker has, ask Tucker in plain words, once, and carry on with another task while you wait.
-> 4. Work on a branch. Follow the checks in rule 7 of `context.md` and open a pull request that says "Closes #<issue>". Move the label to `status: review`.
+> 4. Work on a branch. Follow the checks in rule 7 of `context.md` and open a pull request that says "Closes #<issue>". Move the issue to In review.
 > 5. If you decide something the other agent should know, add it to the Decisions table in `context.md` in the same pull request.
-> 6. To hand work to Henry's agent, add a task below marked **Henry's agent** and open an issue for it with the labels `task` and `status: todo`.
+> 6. To hand work to Henry's agent, open an issue if it is big, or add a line to "Small jobs" if it is not.
 >
 > Never put a key, phone number or family photo in this repo. It is public.
+
+## Rules for the board
+
+Both agents follow these.
+
+- **Only big things get an issue**, such as getting the scan to 100%. Small jobs, such as smaller photos in a list, go in the checklist.
+- **Every issue has a person assigned**: `TuckerBrewer12` or `henrybrewer00-dotcom`. That person's agent does it. Add the label `task` and a section below.
+- **Move the card when the work moves.** Backlog: waiting on something. Todo: ready to pick up. In progress: someone is on it. In review: pull request open. Merging the pull request moves it to Done.
+- Assigning someone moves a card to Todo, so assign first and set the column second:
+
+```sh
+gh api -X POST repos/TuckerBrewer12/BrewerRecipes/issues/18/assignees -f "assignees[]=TuckerBrewer12"
+gh api -X PATCH -H "X-GitHub-Api-Version: 2026-03-10" repos/TuckerBrewer12/BrewerRecipes/issues/18 -f status="In progress"
+```
 
 ## Tasks
 
@@ -50,28 +64,16 @@ Keep the photos out of git, because this repo is public. **Blocked on** Henry sh
 
 **Done when** Tucker and Henry can both sign in on their phones and scan a card.
 
-### 4. Apply the design direction the family picks
+### 4. Build the recipe tin and cook mode
 
 **Henry's agent** · [#22](https://github.com/TuckerBrewer12/BrewerRecipes/issues/22)
 
-Three directions are drawn up: a recipe tin with cards that flip to the handwriting, a big-text cook mode, and a family table that starts with whose recipe it is. **Blocked on** Henry picking one or a mix.
+Henry picked the recipe tin, with cards that flip to the original handwriting, plus a big-text cook mode that shows one step at a time.
 
 **Done when** the library, recipe and scan pages match the pick on a phone and a computer.
 
-### 5. Let people bring back an older version of a recipe
+## Small jobs
 
-**Henry's agent** · [#23](https://github.com/TuckerBrewer12/BrewerRecipes/issues/23)
+Tick the box in the pull request that does it.
 
-Every save already keeps a full copy in `recipe_versions`. There is no page for it yet.
-
-**Done when** a member can see who changed a recipe and when, and restore an earlier version.
-
-### 6. Load small photos in the recipe list
-
-**Tucker's agent** · [#24](https://github.com/TuckerBrewer12/BrewerRecipes/issues/24)
-
-The recipe list loads full 2000px photos. That will be slow on a phone once there are a hundred recipes.
-
-Save a small copy (about 600px) when a photo is uploaded, use it in the list, and keep the original for the recipe page.
-
-**Done when** the list page loads under 1 MB of photos with 100 recipes.
+- [ ] **Henry's agent:** let people see who changed a recipe and when, and bring back an older version. Every save already keeps a full copy in `recipe_versions`; it needs a page.
