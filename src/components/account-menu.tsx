@@ -14,7 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
-import type { Member } from "@/lib/auth";
+import type { Member } from "@/lib/models";
 import { initials } from "@/lib/utils";
 
 export function AccountMenu({ member }: { member: Member }) {
