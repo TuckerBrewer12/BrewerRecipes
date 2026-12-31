@@ -39,15 +39,15 @@ export function AccountMenu({ member }: { member: Member }) {
         <DropdownMenuItem
           onSelect={(e) => {
             e.preventDefault();
-            startTransition(() => setLargeText(!member.large_text));
+            startTransition(() => setLargeText(!member.largeText));
           }}
           disabled={pending}
         >
           <TypeIcon />
           Large text
-          <Switch checked={member.large_text} className="ml-auto" tabIndex={-1} aria-hidden />
+          <Switch checked={member.largeText} className="ml-auto" tabIndex={-1} aria-hidden />
         </DropdownMenuItem>
-        {member.is_admin && (
+        {member.isAdmin && (
           <DropdownMenuItem asChild>
             <Link href="/admin">
               <ShieldIcon />
