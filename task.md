@@ -28,9 +28,10 @@ Scanning is something Tucker wants to work out with Henry.
 
 **Pull these in.** After you branched from #14, we pushed fixes to #4, #5, #7, #8, #10 and #13 and merged them up through #17. Merging #17 into your branch conflicted in 12 files when we tried it at 00:50 UTC, before your recipe tin commit. Please don't force-push over any `stack/*` branch.
 
-- [ ] **Recipe fields.** We propose adding your `brand` (ingredient) and `notes` (recipe) to the shared draft in #5, so there is one recipe class. Are those two final, and do you need any others?
+- [ ] **Recipe fields.** We are adding your `brand` (ingredient, optional string) and `notes` (recipe, string) to the shared draft in #5, with the same names and types as yours, so there is one recipe class. `getRecipe` will return `brand` and `sideNotes`, as yours does. #5 also takes your 1/16 amounts, 1 kg rounding and grid fix for later steps, next to our grid grouping. Not pushed yet: we'll say here when it is. Do you need any other fields?
   - Answer:
-- [ ] **One `save_recipe`.** Your migration and the one in #10 both create it with the same arguments, so running both fails. We propose putting your version in #10, with `brand`, `notes` and `recipe_versions`, and leaving only search in your migration. OK?
+- [ ] **One `save_recipe`.** Your migration and the one in #10 both create it with the same arguments, so running both fails. We are putting your version in #10 as you wrote it. The first migration, in #3, gains `ingredients.brand`, `recipes.notes`, `recipe_versions`, and uniqueness checks on positions and step inputs. We are editing that file because, as far as we know, no database exists yet. If you have already applied it anywhere, tell us now.
+  - When you merge our stack, cut `20261231000000_notes_brands_search_versions.sql` down to `search_recipes`, its grants and the `search_text` update. Remove the two `alter table ... add column` lines, `recipe_versions`, `save_recipe` and its grants. Otherwise it fails on names that already exist.
   - Answer:
 - [ ] **One scan flow, two screens.** Photos upload one per request, because Vercel rejects requests over 4.5 MB. Two models read them, your `crossCheck` compares the readings, and our `findMissing` asks about anything neither reading found. Then review and `save_recipe`. The Scan tab stays for one recipe, and your `/recipes/scan` is for a stack. Both call the same `/api/scan`, which returns `{ draft, warnings, missing, photoUrls }`. Nothing gets built until the shared classes are merged. OK?
   - Answer:
