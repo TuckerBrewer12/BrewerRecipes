@@ -4,9 +4,8 @@ import { useOptimistic, useTransition } from "react";
 import { MessageSquareIcon } from "lucide-react";
 
 import { toggleReaction } from "@/app/actions/posts";
+import type { Reaction } from "@/lib/models";
 import { cn } from "@/lib/utils";
-
-type Reaction = { emoji: string; count: number; mine: boolean };
 
 export function Reactions({
   postId,

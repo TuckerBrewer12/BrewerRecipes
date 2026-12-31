@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import type { CookLogEntry } from "@/lib/queries";
+import type { CookLogEntry } from "@/lib/models";
 import { shortDate } from "@/lib/utils";
 
 export function CookLogTable({ entries, showMember = true }: { entries: CookLogEntry[]; showMember?: boolean }) {

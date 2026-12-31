@@ -4,9 +4,7 @@ import { useState } from "react";
 
 import { addPostComment } from "@/app/actions/posts";
 import { CommentForm } from "@/components/comment-form";
-import type { MemberRef } from "@/lib/queries";
-
-type Comment = { id: string; author: MemberRef; body: string; createdAt: string };
+import type { Comment } from "@/lib/models";
 
 export function PostComments({ postId, comments }: { postId: string; comments: Comment[] }) {
   const [expanded, setExpanded] = useState(false);

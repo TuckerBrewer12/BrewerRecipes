@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { requireMember } from "@/lib/auth";
-import { REACTIONS } from "@/lib/queries";
+import { REACTIONS } from "@/lib/models";
 import { db, uploadPhoto } from "@/lib/supabase";
 
 const MAX_PHOTOS = 10;
