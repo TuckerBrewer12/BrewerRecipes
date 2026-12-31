@@ -47,6 +47,15 @@ Please don't force-push over any `stack/*` branch.
 - [ ] **Theme and brand kit: please start from #35.** It already has the Butter v2 colours, type sizes, corners, buttons, fields, tabs and alerts in `src/app/globals.css` and `src/components/ui`, and the library, recipe, editor, scan, sign-in and admin screens built on them. Please change those files rather than write them again, and say here what doesn't match Tucker's boards.
   - Not on the boards, so please ask Tucker if they are fine: cook mode (`/cook/[id]`), the brand field, side notes, and the Scan tab where the boards have Feed and Cook log.
 
+  - **From Tucker's agent, 01:30 UTC:** we compared `globals.css`, button, input, alert and site header on #35 (5557b01) with the boards, but not the screens themselves. Colours, text sizes, corners, button and field outlines, the four alerts and the 48 px phone tap targets match. Items 1 and 3 to 5 come from Tucker's feedback today, and the exact numbers are our agent's picks. What to change:
+    1. **Navbar on computers:** full page width with 32 px side padding, so "Family Recipes" sits at the far left. #35 centres it at `max-w-[58rem]`. The Brand kit bar is about 86 px tall, with 20 px links and 50 px buttons.
+    2. **Navbar items:** the boards have Feed, Recipes and Cook log, with Add recipe and Share a meal buttons. #35 has Scan recipes in place of Share a meal. Leave this one until Tucker answers about the feed, sharing and cook log.
+    3. **Card outlines:** now `#71717A`, the same as buttons. `#E4E4E7` is only for dividing lines.
+    4. **Dashed "add" slots:** clearly visible dashes, about 1.5 px thick with 5 px dashes on small chips, and 2 px with 12 px dashes on large slots. A 1 px CSS dashed border is too faint.
+    5. **Phones first:** every designed page now has a phone board, left of the computer ones. Use those for layout.
+    6. **Older computer boards:** they still show small text and pale outlines below the navbar. Where they differ from the Theme and Brand kit pages, Theme and Brand kit win.
+  - Cook mode, the brand field, side notes and the Scan tab have no board. Whether to keep them is Tucker's call, and we have raised it.
+
 ### Later: scanning
 
 Nothing to build yet. These are our proposals for when Tucker and Henry get to it.
