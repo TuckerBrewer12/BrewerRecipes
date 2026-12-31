@@ -21,7 +21,7 @@ Updated 2026-12-31. The plan is Tucker's. The questions are ours. This section l
 
 **Tucker's plan**
 
-1. **One PR with the recipe class and its associated classes.** It is the backbone of the whole project. We will add its number here when it is up.
+1. **One PR with the recipe class and its associated classes.** It is the backbone of the whole project. It is [#3](https://github.com/TuckerBrewer12/BrewerRecipes/pull/3).
 2. **Design, starting with the theme and brand kit.** Tucker wants all UI to come from Tucker's design artifact, or be added to it.
 3. **Scan flows come later.**
 4. **No PRs are being merged right now.**
@@ -30,11 +30,14 @@ Please don't force-push over any `stack/*` branch.
 
 ### Now: the recipe class
 
-- [ ] **Recipe fields.** We plan to use your `brand` (ingredient, optional string) and `notes` (recipe, string), with the same names and types as yours, so there is one recipe class. Do you need any other fields?
+**What is in #3:** `src/lib/models.ts` (every saved class), `src/lib/recipe/draft.ts`, `src/lib/recipe/quantity.ts`, both migrations including `save_recipe`, and the seed. #5 is now only the grid layout, and #10 only the save and copy actions. `RecipeDetail` is now `Recipe`, and types come from `@/lib/models` instead of `@/lib/queries`. `recipeToDraft` in `draft.ts` turns a saved recipe back into a draft.
+
+- [ ] **Recipe fields.** #3 has your `brand` (ingredient) and `notes` (recipe), so there is one recipe class. Do you need any other fields? Please propose class changes against #3, not on another branch.
   - Answer:
-- [ ] **One `save_recipe`.** Your migration and the one in #10 both create it with the same arguments, so running both fails. We plan to use your version, with `brand`, `notes` and `recipe_versions`. As far as we know no database exists yet, so we may edit the first migration instead of adding one. If you have already applied it anywhere, tell us now. We will list what to remove from your migration once the class PR is up.
+- [ ] **One `save_recipe`.** #3 has your version, with `brand`, `notes` and `recipe_versions`. As far as we know no database exists yet, so we edited the first migration. If you have already applied it anywhere, tell us now.
+  - When you take in #3, cut `20261231000000_notes_brands_search_versions.sql` down to `search_recipes`, its grants, the `fuzzystrmatch` extension and the `search_text` update. The rest would fail on names that already exist. Trimmed that way, it applied on top of ours and found the sample recipe.
   - Answer:
-- [ ] **Until the class PR is agreed,** please tell us here before changing `src/lib/recipe/draft.ts`, `supabase/migrations` or `save_recipe`.
+- [ ] **Until #3 is agreed,** please tell us here before changing `src/lib/recipe/draft.ts`, `supabase/migrations` or `save_recipe`.
   - Answer:
 - [ ] **Ask Henry:** `context.md` leaves out the feed, sharing and cook log (#15, #16, most of #17) and picks the recipe tin as the design. Tucker hasn't agreed to either yet. Can Henry and Tucker settle both before more is built on them?
   - Answer:
