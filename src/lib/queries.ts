@@ -1,59 +1,8 @@
 import "server-only";
 
+import type { MemberRef, PersonRef, Recipe, RecipeCard } from "@/lib/models";
 import { db, signedUrls } from "@/lib/supabase";
 import type { Category } from "@/lib/recipe/draft";
-
-export type PersonRef = { id: string; name: string };
-
-export type MemberRef = { id: string; name: string };
-
-export type RecipeCard = {
-  id: string;
-  title: string;
-  category: Category;
-  owner: PersonRef | null;
-  uploader: MemberRef;
-  timesMade: number;
-  photoUrl: string | null;
-  createdAt: string;
-};
-
-export type RecipeDetail = {
-  id: string;
-  title: string;
-  category: Category;
-  tags: string[];
-  makes: string | null;
-  prepTime: string | null;
-  cookTime: string | null;
-  source: string | null;
-  sideNotes: string | null;
-  owner: PersonRef | null;
-  uploader: MemberRef;
-  editor: MemberRef | null;
-  basedOn: { id: string; title: string; ownerName: string | null } | null;
-  createdAt: string;
-  updatedAt: string;
-  ingredients: {
-    id: string;
-    section: string | null;
-    quantity: number | null;
-    quantityText: string | null;
-    unit: string | null;
-    name: string;
-    brand: string | null;
-    note: string | null;
-    originalText: string;
-    linkedRecipe: { id: string; title: string } | null;
-  }[];
-  steps: { id: string; section: string | null; text: string; ingredientIds: string[]; stepIds: string[] }[];
-  originals: { path: string; url: string }[];
-  photoUrl: string | null;
-  timesMade: number;
-  lastMade: { on: string; by: string } | null;
-  notes: { id: string; by: string; on: string; note: string }[];
-  comments: { id: string; author: MemberRef; body: string; createdAt: string }[];
-};
 
 type Row = Record<string, unknown>;
 const one = <T = Row,>(v: unknown): T | null => (Array.isArray(v) ? (v[0] ?? null) : (v ?? null)) as T | null;
@@ -153,7 +102,7 @@ export async function listMembers() {
   return (data ?? []) as { id: string; name: string; phone: string; is_admin: boolean; large_text: boolean }[];
 }
 
-export async function getRecipe(id: string): Promise<RecipeDetail | null> {
+export async function getRecipe(id: string): Promise<Recipe | null> {
   const { data: r, error } = await db()
     .from("recipes")
     .select(
