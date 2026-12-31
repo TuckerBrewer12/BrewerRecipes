@@ -1,26 +1,15 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { InfoIcon, Loader2Icon, MicIcon, SquareIcon } from "lucide-react";
+import { Loader2Icon, MicIcon, SquareIcon } from "lucide-react";
 
 import { RecipeEditor } from "@/components/recipe/editor";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { emptyDraft, type RecipeDraft } from "@/lib/recipe/draft";
 
 type Mode = "type" | "voice";
-
-function Notice({ title, children }: { title: string; children?: React.ReactNode }) {
-  return (
-    <div role="status" className="flex gap-3 rounded-xl border px-4 py-3.5 text-sm leading-relaxed">
-      <InfoIcon className="mt-0.5 size-4 shrink-0" />
-      <div>
-        <p className="font-medium">{title}</p>
-        {children && <div className="text-muted-foreground">{children}</div>}
-      </div>
-    </div>
-  );
-}
 
 export function NewRecipe({ initialMode, people, me }: { initialMode: Mode; people: string[]; me: string }) {
   const [mode, setMode] = useState<Mode>(initialMode);
@@ -96,12 +85,12 @@ export function NewRecipe({ initialMode, people, me }: { initialMode: Mode; peop
   if (draft) {
     const notice =
       mode === "voice" && transcript ? (
-        <Notice title="Here’s what we heard">
+        <Alert title="Here’s what we heard">
           <details>
             <summary className="cursor-pointer">Show transcript</summary>
             <p className="mt-2 whitespace-pre-line">{transcript}</p>
           </details>
-        </Notice>
+        </Alert>
       ) : undefined;
 
     return (
@@ -120,14 +109,12 @@ export function NewRecipe({ initialMode, people, me }: { initialMode: Mode; peop
     <div className="flex flex-col gap-6">
       {header}
       {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
+        <Alert kind="error" title={error} />
       )}
 
       {mode === "voice" && (
         <section className="flex flex-col items-start gap-4">
-          <p className="max-w-prose text-sm text-muted-foreground">
+          <p className="max-w-prose text-base text-muted-foreground">
             Read the recipe out loud: the name, the ingredients with amounts, then the steps. Pauses are fine.
           </p>
           {recording ? (
@@ -141,8 +128,8 @@ export function NewRecipe({ initialMode, people, me }: { initialMode: Mode; peop
               {busy ? "Working…" : "Start recording"}
             </Button>
           )}
-          {recording && <p className="text-sm text-muted-foreground">Listening. Press stop when you’re done.</p>}
-          {busy && <p className="text-sm text-muted-foreground">{busy}</p>}
+          {recording && <p className="text-base text-muted-foreground">Listening. Press stop when you’re done.</p>}
+          {busy && <p className="text-base text-muted-foreground">{busy}</p>}
         </section>
       )}
     </div>

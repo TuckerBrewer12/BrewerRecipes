@@ -1,16 +1,17 @@
 import "server-only";
 
 import { db, signedUrls } from "@/lib/supabase";
-import type { MemberRef, PersonRef, Recipe, RecipeCard as FullCard } from "@/lib/models";
+import type { MemberRef, PersonRef, Recipe, RecipeCard } from "@/lib/models";
 import type { Category } from "@/lib/recipe/draft";
 import { suggestSearchTerms } from "@/lib/ai";
 import { searchGroups } from "@/lib/recipe/search";
 
-export type { Comment, Ingredient, MemberRef, PersonRef, Step } from "@/lib/models";
+export type { Comment, Ingredient, MemberRef, PersonRef, RecipeCard, Step } from "@/lib/models";
 
-/** The list shows no photos, so it never loads them. */
-export type RecipeCard = Omit<FullCard, "photoUrl">;
 export type RecipePage = Recipe & { hasDishPhoto: boolean };
+
+/** A list-sized copy. The address never changes, so a phone downloads each one once. */
+const smallPhotoUrl = (path: string) => `/api/small-photo?path=${encodeURIComponent(path)}`;
 
 type Row = Record<string, unknown>;
 const one = <T = Row,>(v: unknown): T | null => (Array.isArray(v) ? (v[0] ?? null) : (v ?? null)) as T | null;
@@ -68,7 +69,7 @@ const RECIPE_CARD_SELECT =
 
 async function toCards(rows: Row[]): Promise<RecipeCard[]> {
   const ids = rows.map((r) => String(r.id));
-  const stats = await statsFor(ids);
+  const [stats, heroes] = await Promise.all([statsFor(ids), heroPaths(ids)]);
   return rows.map((r) => {
     const id = String(r.id);
     return {
@@ -78,6 +79,7 @@ async function toCards(rows: Row[]): Promise<RecipeCard[]> {
       owner: one<PersonRef>(r.owner) ?? null,
       uploader: one<MemberRef>(r.uploader)!,
       timesMade: stats[id] ?? 0,
+      photoUrl: heroes[id] ? smallPhotoUrl(heroes[id]) : null,
       createdAt: String(r.created_at),
     };
   });

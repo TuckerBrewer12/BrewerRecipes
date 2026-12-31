@@ -26,7 +26,7 @@ export function LoginForm() {
           aria-describedby={state.error ? "phone-error" : undefined}
         />
         {state.error && (
-          <p id="phone-error" className="text-sm text-destructive">
+          <p id="phone-error" className="text-base text-destructive">
             {state.error}
           </p>
         )}

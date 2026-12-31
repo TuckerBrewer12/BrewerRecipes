@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { CameraIcon } from "lucide-react";
 
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { resizeImage } from "@/lib/resize-image";
 
@@ -40,9 +41,7 @@ export function AddDishPhoto({ recipeId, hasPhoto }: { recipeId: string; hasPhot
         {busy ? "Saving photo…" : hasPhoto ? "New photo" : "Add photo"}
       </Button>
       {error && (
-        <p role="alert" className="w-full text-sm text-destructive">
-          {error}
-        </p>
+        <Alert kind="error" title={error} />
       )}
     </>
   );

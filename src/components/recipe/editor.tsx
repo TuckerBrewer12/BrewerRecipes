@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { deleteRecipe, saveRecipe, saveRecipeInPlace } from "@/app/actions/recipes";
+import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -64,7 +65,9 @@ type Props = {
 
 function Check({ reason }: { reason?: string | null }) {
   if (!reason) return null;
-  return <p className="text-[0.8125rem] text-warning">Check: {reason}</p>;
+  return <p className="text-sm text-warning">
+      <span className="font-semibold">Check</span> · {reason}
+    </p>;
 }
 
 function RowMenu({
@@ -188,7 +191,7 @@ export function RecipeEditor({ initial, recipeId, people, canDelete, cancelHref,
       {notice}
 
       <section className="flex flex-col gap-4">
-        <h2 className="font-semibold">Details</h2>
+        <h2 className="text-lg font-semibold">Details</h2>
         <div className="grid gap-2">
           <Label htmlFor="title">Title</Label>
           <Input id="title" value={draft.title} onChange={(e) => set("title", e.target.value)} required />
@@ -209,7 +212,7 @@ export function RecipeEditor({ initial, recipeId, people, canDelete, cancelHref,
                 <option key={p} value={p} />
               ))}
             </datalist>
-            <p className="text-[0.8125rem] text-muted-foreground">Pick someone or type a new name.</p>
+            <p className="text-sm text-muted-foreground">Pick someone or type a new name.</p>
           </div>
           <div className="grid min-w-0 flex-[1_1_12rem] content-start gap-2">
             <Label htmlFor="category">Category</Label>
@@ -256,17 +259,17 @@ export function RecipeEditor({ initial, recipeId, people, canDelete, cancelHref,
         </div>
       </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="font-semibold">Ingredients</h2>
-        <div className="hidden gap-2 pr-12 text-xs text-muted-foreground sm:flex">
+      <section className="@container flex flex-col gap-2">
+        <h2 className="text-lg font-semibold">Ingredients</h2>
+        <div className="hidden gap-2 pr-12 text-sm text-muted-foreground @2xl:flex">
           <span className="w-16">Amount</span>
           <span className="w-24">Unit</span>
-          <span className="flex-[2_1_8rem]">Ingredient</span>
-          <span className="flex-[1_1_6rem]">Brand</span>
-          <span className="flex-[1_1_8rem]">Note</span>
+          <span className="flex-[2_1_10rem]">Ingredient</span>
+          <span className="flex-1 basis-24">Brand</span>
+          <span className="flex-1 basis-32">Note</span>
         </div>
         {draft.ingredients.map((ing, idx) => (
-          <div key={ing.key} className="flex flex-col gap-1.5">
+          <div key={ing.key} className="flex flex-col gap-1.5 @max-2xl:border-t @max-2xl:py-3">
             {ing.section != null && (
               <Input
                 aria-label="Section heading"
@@ -276,41 +279,41 @@ export function RecipeEditor({ initial, recipeId, people, canDelete, cancelHref,
                 className="mt-2 font-semibold"
               />
             )}
-            <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+            <div className="flex flex-wrap items-center gap-2 @2xl:flex-nowrap">
               <Input
                 aria-label="Amount"
                 value={ing.quantity}
                 onChange={(e) => setIngredient(ing.key, { quantity: e.target.value })}
                 placeholder="1/2"
-                className={cn("w-16 shrink-0", ing.uncertain && "border-warning")}
+                className={cn("min-w-0 flex-1 @md:w-16 @md:flex-none", ing.uncertain && "border-2 border-warning")}
               />
               <Input
                 aria-label="Unit"
                 value={ing.unit}
                 onChange={(e) => setIngredient(ing.key, { unit: e.target.value })}
                 placeholder="cup"
-                className={cn("w-24 shrink-0", ing.uncertain && "border-warning")}
+                className={cn("min-w-0 flex-1 @md:w-24 @md:flex-none", ing.uncertain && "border-2 border-warning")}
               />
               <Input
                 aria-label="Ingredient"
                 value={ing.name}
                 onChange={(e) => setIngredient(ing.key, { name: e.target.value })}
                 placeholder="flour"
-                className={cn("min-w-0 flex-[2_1_8rem]", ing.uncertain && "border-warning")}
+                className={cn("min-w-0 @max-md:order-1 @max-md:basis-full @md:flex-[2_1_10rem]", ing.uncertain && "border-2 border-warning")}
               />
               <Input
                 aria-label="Brand"
                 value={ing.brand ?? ""}
                 onChange={(e) => setIngredient(ing.key, { brand: e.target.value })}
                 placeholder="Brand"
-                className="min-w-0 flex-[1_1_6rem]"
+                className="min-w-0 flex-1 basis-[45%] @max-2xl:order-1 @2xl:basis-24"
               />
               <Input
                 aria-label="Note"
                 value={ing.note}
                 onChange={(e) => setIngredient(ing.key, { note: e.target.value })}
                 placeholder="Note"
-                className="min-w-0 flex-[1_1_8rem]"
+                className="min-w-0 flex-1 basis-[45%] @max-2xl:order-1 @2xl:basis-32"
               />
               <RowMenu
                 label={`Ingredient ${idx + 1}`}
@@ -339,8 +342,8 @@ export function RecipeEditor({ initial, recipeId, people, canDelete, cancelHref,
 
       <section className="flex flex-col">
         <div className="mb-2 flex flex-wrap items-baseline gap-x-3">
-          <h2 className="font-semibold">Steps</h2>
-          <span className="text-[0.8125rem] text-muted-foreground">“Uses” builds the grid view. Leave it empty for prep like preheating.</span>
+          <h2 className="text-lg font-semibold">Steps</h2>
+          <span className="text-sm text-muted-foreground">“Uses” builds the grid view. Leave it empty for prep like preheating.</span>
         </div>
         {draft.steps.map((step, idx) => {
           const options = [
@@ -359,31 +362,31 @@ export function RecipeEditor({ initial, recipeId, people, canDelete, cancelHref,
                 />
               )}
               <div className="flex gap-3">
-                <span className="w-5 shrink-0 pt-2.5 text-sm text-muted-foreground tabular-nums">{idx + 1}</span>
+                <span className="w-5 shrink-0 pt-2.5 text-base text-muted-foreground tabular-nums">{idx + 1}</span>
                 <div className="flex min-w-0 flex-1 flex-col gap-2">
                   <Textarea
                     aria-label={`Step ${idx + 1}`}
                     value={step.text}
                     onChange={(e) => setStep(step.key, { text: e.target.value })}
-                    className={cn("min-h-10", step.uncertain && "border-warning")}
+                    className={cn("min-h-10", step.uncertain && "border-2 border-warning")}
                     rows={1}
                   />
                   <Check reason={step.uncertain} />
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="mr-1 text-xs text-muted-foreground">Uses</span>
+                    <span className="mr-1 text-sm text-muted-foreground">Uses</span>
                     {step.uses.map((key) => {
                       const label = labelFor(key);
                       if (!label) return null;
                       return (
-                        <Badge key={key} className="gap-1 pr-1">
+                        <Badge key={key} className="h-8 gap-1 border-input pr-1 pl-2.5 max-sm:h-12">
                           {label}
                           <button
                             type="button"
                             aria-label={`Remove ${label}`}
                             onClick={() => setStep(step.key, { uses: step.uses.filter((u) => u !== key) })}
-                            className="cursor-pointer rounded-sm text-muted-foreground hover:text-foreground"
+                            className="flex h-full min-w-7 cursor-pointer items-center justify-center rounded-sm text-muted-foreground hover:text-foreground max-sm:min-w-10"
                           >
-                            <XIcon className="size-3" />
+                            <XIcon className="size-4" />
                           </button>
                         </Badge>
                       );
@@ -392,7 +395,7 @@ export function RecipeEditor({ initial, recipeId, people, canDelete, cancelHref,
                       <PopoverTrigger asChild>
                         <button
                           type="button"
-                          className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md border border-dashed border-input px-2 text-xs text-muted-foreground hover:text-foreground"
+                          className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-md border-2 border-dashed border-input px-3 max-sm:min-h-12 text-sm text-muted-foreground hover:text-foreground"
                         >
                           <PlusIcon className="size-3" />
                           Add
@@ -400,7 +403,7 @@ export function RecipeEditor({ initial, recipeId, people, canDelete, cancelHref,
                       </PopoverTrigger>
                       <PopoverContent className="max-h-80 w-64 overflow-y-auto p-2">
                         {options.length === 0 ? (
-                          <p className="p-2 text-sm text-muted-foreground">Add ingredients first.</p>
+                          <p className="p-2 text-base text-muted-foreground">Add ingredients first.</p>
                         ) : (
                           options.map((o) => (
                             <Label key={o.key} className="cursor-pointer rounded-sm px-2 py-2 font-normal hover:bg-accent">
@@ -459,9 +462,7 @@ export function RecipeEditor({ initial, recipeId, people, canDelete, cancelHref,
           </Button>
         )}
         {error && (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
+          <Alert kind="error" title={error} />
         )}
         <div className="ml-auto flex gap-2">
           {onCancel ? (
@@ -489,9 +490,7 @@ export function RecipeEditor({ initial, recipeId, people, canDelete, cancelHref,
               </DialogDescription>
             </DialogHeader>
             {error && (
-              <p role="alert" className="text-sm text-destructive">
-                {error}
-              </p>
+              <Alert kind="error" title={error} />
             )}
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setConfirmDelete(false)}>

@@ -6,6 +6,7 @@ import { CameraIcon, CheckIcon, ImagesIcon, Link2Icon, Loader2Icon, RotateCwIcon
 
 import { saveRecipeInPlace } from "@/app/actions/recipes";
 import { RecipeEditor } from "@/components/recipe/editor";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { needsALook } from "@/lib/recipe/crosscheck";
 import { emptyDraft, newKey, type RecipeDraft } from "@/lib/recipe/draft";
@@ -165,11 +166,13 @@ export function BulkScan({ people, storageKey }: { people: string[]; storageKey:
             }}
             notice={
               reviewing.warnings.length ? (
-                <ul role="status" className="flex flex-col gap-1 rounded-xl border border-warning px-4 py-3 text-sm text-warning">
+                <Alert kind="warning" title="Look at these first">
+                  <ul className="flex flex-col gap-1">
                   {reviewing.warnings.map((w) => (
                     <li key={w}>{w}</li>
                   ))}
                 </ul>
+                </Alert>
               ) : undefined
             }
           />
@@ -186,7 +189,7 @@ export function BulkScan({ people, storageKey }: { people: string[]; storageKey:
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold tracking-tight">Scan recipes</h1>
-        <p className="max-w-prose text-sm text-muted-foreground">
+        <p className="max-w-prose text-base text-muted-foreground">
           Photograph as many as you like, one recipe per photo. Every photo is read twice, and anything the two readings disagree on is marked for you to check.
         </p>
       </div>
@@ -208,7 +211,7 @@ export function BulkScan({ people, storageKey }: { people: string[]; storageKey:
           </Button>
         )}
         {clean > 0 && (
-          <Button type="button" size="lg" variant="butter" onClick={saveClean}>
+          <Button type="button" size="lg" className="h-auto shrink whitespace-normal" onClick={saveClean}>
             <CheckIcon />
             Save the {clean} with nothing to check
           </Button>
@@ -216,7 +219,7 @@ export function BulkScan({ people, storageKey }: { people: string[]; storageKey:
       </div>
 
       {items.length > 0 && (
-        <p role="status" className="text-sm text-muted-foreground">
+        <p role="status" className="text-base text-muted-foreground">
           {busy ? `Reading ${count("reading")}, ${count("waiting")} waiting. ` : ""}
           {count("read")} ready to look over, {count("saved")} saved.
         </p>
@@ -231,9 +234,9 @@ export function BulkScan({ people, storageKey }: { people: string[]; storageKey:
                 <img key={p.url} src={p.url} alt="" className="size-16 rounded-md border bg-muted object-cover" />
               ))}
             </div>
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-[1_1_9rem]">
               <p className="truncate font-display text-lg">{item.draft?.title || `Photo ${n + 1}`}</p>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-base text-muted-foreground">
                 {item.status === "waiting" && (started ? "Waiting its turn" : "Ready to read")}
                 {item.status === "reading" && "Reading…"}
                 {item.status === "saving" && "Saving…"}
@@ -249,7 +252,7 @@ export function BulkScan({ people, storageKey }: { people: string[]; storageKey:
                 {item.error && <span className="text-destructive">{item.error}</span>}
               </p>
             </div>
-            <div className="flex gap-1">
+            <div className="flex flex-wrap gap-1">
               {item.status === "waiting" && !started && n > 0 && items[n - 1].status === "waiting" && (
                 <Button type="button" variant="ghost" size="sm" onClick={() => joinToPrevious(item.id)}>
                   <Link2Icon />

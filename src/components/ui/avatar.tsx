@@ -8,7 +8,7 @@ function Avatar({ className, children, ...props }: React.ComponentProps<"span">)
       data-slot="avatar"
       aria-hidden="true"
       className={cn(
-        "inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium text-foreground select-none",
+        "inline-flex size-[2.4em] shrink-0 items-center justify-center rounded-full bg-muted text-base font-medium text-foreground select-none",
         className,
       )}
       {...props}

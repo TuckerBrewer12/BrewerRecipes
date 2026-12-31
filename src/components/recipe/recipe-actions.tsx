@@ -17,18 +17,19 @@ export function RecipeActions({ recipeId }: { recipeId: string }) {
           Edit
         </Link>
       </Button>
-      <Button variant="outline" size="icon" aria-label="Print" onClick={() => window.print()}>
+      <Button variant="outline" className="sm:w-10 sm:px-0" onClick={() => window.print()}>
         <PrinterIcon />
+        <span className="sm:sr-only">Print</span>
       </Button>
       <Button
         variant="outline"
-        size="icon"
-        aria-label="Make a copy"
+        className="sm:w-10 sm:px-0"
         title="Make a copy"
         disabled={pending}
         onClick={() => startTransition(() => copyRecipe(recipeId))}
       >
         <CopyIcon />
+        <span className="sm:sr-only">Make a copy</span>
       </Button>
     </>
   );

@@ -23,7 +23,7 @@ export function AccountMenu({ member }: { member: Member }) {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label="Account menu"
-        className="ml-1 flex size-9 cursor-pointer items-center justify-center rounded-full bg-muted text-xs font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="ml-1 flex size-10 max-sm:size-[48px] cursor-pointer items-center justify-center rounded-full bg-muted text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
       >
         {initials(member.name)}
       </DropdownMenuTrigger>

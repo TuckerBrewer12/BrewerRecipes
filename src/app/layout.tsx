@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/bitter/wght.css";
+import { GeistSans } from "geist/font/sans";
+import "@fontsource-variable/fraunces/full.css";
 import "./globals.css";
 
 import { getCurrentMember } from "@/lib/auth";
@@ -11,13 +12,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#dfe8e2",
+  themeColor: "#ffffff",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const member = await getCurrentMember();
   return (
-    <html lang="en" data-text={member?.large_text ? "large" : undefined} className="h-full">
+    <html lang="en" data-text={member?.large_text ? "large" : undefined} className={`${GeistSans.variable} h-full`}>
       <body className="min-h-full font-sans">{children}</body>
     </html>
   );

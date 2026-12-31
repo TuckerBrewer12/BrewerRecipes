@@ -27,7 +27,7 @@ const SCALES = [
 ];
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
-  return <h2 className="mb-3 text-[0.8125rem] font-medium tracking-wide text-muted-foreground">{children}</h2>;
+  return <h2 className="mb-3 text-lg font-semibold">{children}</h2>;
 }
 
 export function RecipeView({ recipeId, ingredients, steps, aside, after }: Props) {
@@ -56,9 +56,9 @@ export function RecipeView({ recipeId, ingredients, steps, aside, after }: Props
 
   return (
     <>
-      <div className="mt-8 flex flex-wrap items-center gap-3 border-b-2 border-[#d9705a] pb-4 print:hidden">
+      <div className="mt-8 flex flex-wrap items-center gap-3 border-b pb-4 print:hidden">
         {steps.length > 0 && (
-          <Button asChild size="lg">
+          <Button asChild className="max-sm:w-full">
             <Link href={`/cook/${recipeId}?scale=${scale}&units=${units}`}>
               <ChefHatIcon />
               Start cooking
@@ -66,14 +66,14 @@ export function RecipeView({ recipeId, ingredients, steps, aside, after }: Props
           </Button>
         )}
         {showGridTab && (
-          <Tabs value={view} onValueChange={(v) => setView(v as "recipe" | "grid")}>
+          <Tabs className="max-sm:w-full" value={view} onValueChange={(v) => setView(v as "recipe" | "grid")}>
             <TabsList aria-label="View">
               <TabsTrigger value="recipe">Recipe</TabsTrigger>
               <TabsTrigger value="grid">Grid</TabsTrigger>
             </TabsList>
           </Tabs>
         )}
-        <div className="ml-auto flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:*:flex-auto sm:ml-auto">
           <Tabs value={scale} onValueChange={setScale}>
             <TabsList aria-label="Scale">
               {SCALES.map((s) => (
@@ -101,21 +101,20 @@ export function RecipeView({ recipeId, ingredients, steps, aside, after }: Props
           {after}
         </div>
       ) : (
-        <div className="mt-7 flex flex-wrap gap-12">
-          <div className="flex min-w-0 flex-[1_1_17rem] flex-col gap-8">
+        <div className="mt-7 flex gap-12 max-sm:flex-col max-sm:gap-8">
+          <div className="flex min-w-0 flex-[1_1_17rem] flex-col gap-8 max-sm:contents">
             <section>
               <SectionLabel>Ingredients</SectionLabel>
               <ul className="flex flex-col">
                 {lines.map((l, idx) => (
                   <li key={l.id}>
                     {l.section && l.section !== lines[idx - 1]?.section && (
-                      <h3 className="mt-3 mb-1 text-sm font-semibold first:mt-0">{l.section}</h3>
+                      <h3 className="mt-3 mb-1 text-base font-semibold first:mt-0">{l.section}</h3>
                     )}
-                    <label className="flex cursor-pointer items-start gap-3 py-2 text-[0.9375rem] leading-snug has-[:checked]:text-muted-foreground has-[:checked]:line-through">
-                      <Checkbox className="mt-0.5 print:hidden" />
+                    <label className="flex cursor-pointer items-start gap-3 py-2 text-lg has-[:checked]:text-muted-foreground has-[:checked]:line-through">
+                      <Checkbox className="mt-[0.15em] print:hidden" />
                       <span>
-                        {l.amount && <span className="font-medium">{l.amount}</span>} {l.name}
-                        {l.brand && <span className="ml-1.5 text-sm font-medium text-warning">{l.brand}</span>}
+                        {l.amount && <span className="font-medium">{l.amount}</span>} {[l.brand, l.name].filter(Boolean).join(" ")}
                         {l.note && <span className="text-muted-foreground">, {l.note}</span>}
                         {l.linkedRecipe && (
                           <Link href={`/recipes/${l.linkedRecipe.id}`} className="ml-1 text-primary underline underline-offset-2">
@@ -128,20 +127,20 @@ export function RecipeView({ recipeId, ingredients, steps, aside, after }: Props
                 ))}
               </ul>
             </section>
-            {aside}
+            <div className="empty:hidden max-sm:order-1 max-sm:border-t max-sm:pt-6">{aside}</div>
           </div>
 
-          <div className="flex min-w-0 flex-[999_1_26rem] flex-col gap-10">
+          <div className="flex min-w-0 flex-[2_1_26rem] flex-col gap-10 max-sm:contents">
             <section>
               <SectionLabel>Steps</SectionLabel>
-              <ol className="flex flex-col gap-4">
+              <ol className="flex flex-col gap-4 text-lg">
                 {steps.map((s, idx) => (
                   <li key={s.id}>
                     {s.section && s.section !== steps[idx - 1]?.section && (
-                      <h3 className="mb-2 text-sm font-semibold">{s.section}</h3>
+                      <h3 className="mb-2 font-semibold">{s.section}</h3>
                     )}
                     <div className="flex gap-4 leading-relaxed">
-                      <span aria-hidden className="w-5 shrink-0 pt-px text-[0.9375rem] text-muted-foreground tabular-nums">
+                      <span aria-hidden className="w-5 shrink-0 text-muted-foreground tabular-nums">
                         {idx + 1}
                       </span>
                       <span>{s.text}</span>
@@ -150,7 +149,7 @@ export function RecipeView({ recipeId, ingredients, steps, aside, after }: Props
                 ))}
               </ol>
             </section>
-            {after}
+            <div className="flex flex-col gap-8 max-sm:order-2">{after}</div>
           </div>
         </div>
       )}

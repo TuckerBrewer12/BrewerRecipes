@@ -25,8 +25,8 @@ export function AddMemberForm() {
           Add member
         </Button>
       </div>
-      {state.error && <p className="text-sm text-destructive">{state.error}</p>}
-      {state.ok && <p className="text-sm text-muted-foreground">{state.ok}</p>}
+      {state.error && <p className="text-base text-destructive">{state.error}</p>}
+      {state.ok && <p className="text-base text-muted-foreground">{state.ok}</p>}
     </form>
   );
 }
