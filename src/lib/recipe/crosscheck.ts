@@ -59,6 +59,9 @@ function overlap(a: string[], b: string[]) {
   return a.filter((t) => pool.has(t)).length / a.length;
 }
 
+/** "3. Bake" is step three, not an amount. "3. cups" would be. */
+const withoutListNumber = (raw: string) => raw.replace(/^\(?\d{1,2}[.)]\s+(?=[A-Z][a-z])/, "");
+
 export type CrossCheck = { draft: RecipeDraft; warnings: string[] };
 
 /** Flags anything in the draft that the second reading does not back up. */
@@ -67,7 +70,7 @@ export function crossCheck(draft: RecipeDraft, secondReading: string): CrossChec
     .split(/\r?\n/)
     .map((raw) => raw.trim())
     .filter(Boolean)
-    .map((raw) => ({ raw, tokens: tokens(raw), used: false }));
+    .map((raw) => ({ raw, tokens: tokens(withoutListNumber(raw)), used: false }));
   const everything = lines.flatMap((l) => l.tokens);
 
   const ingredients = draft.ingredients.map((ing) => {
@@ -101,20 +104,28 @@ export function crossCheck(draft: RecipeDraft, secondReading: string): CrossChec
     return step;
   });
 
-  // Lines that look like an ingredient ("2 cups …") and landed nowhere in the draft.
-  const draftWords = new Set(
-    tokens(
-      [
-        draft.title, draft.makes, draft.prepTime, draft.cookTime, draft.source, draft.notes,
-        ...draft.steps.map((s) => s.text),
-        ...draft.ingredients.map((i) => `${i.brand ?? ""} ${i.name} ${i.note}`),
-      ].join(" "),
-    ),
-  );
-  const warnings = lines
-    .filter((l) => !l.used && isNumber(l.tokens[0] ?? "") && unitsIn(l.tokens).length > 0)
-    .filter((l) => wordsIn(l.tokens).some((w) => !draftWords.has(w)))
-    .map((l) => `A second reading saw a line that isn’t here: “${l.raw}”`);
+  const warnings: string[] = [];
+
+  // The title, yield and times have no line of their own in the draft to mark, so they become warnings.
+  const details = [["title", draft.title], ["yield", draft.makes], ["prep time", draft.prepTime], ["cook time", draft.cookTime]] as const;
+  for (const [label, value] of details) {
+    if (tokens(value).some((t) => !everything.includes(t))) warnings.push(`A second reading didn’t see the ${label} “${value}”`);
+  }
+
+  // Anything only the second reading saw: an ingredient line, or a number such as an oven temperature.
+  const elsewhere = [draft.title, draft.makes, draft.prepTime, draft.cookTime, draft.source, draft.notes, ...draft.steps.map((s) => s.text)].join(" \n ");
+  const draftWords = new Set([...tokens(elsewhere), ...draft.ingredients.flatMap((i) => tokens(`${i.brand ?? ""} ${i.name} ${i.note}`))]);
+  const numbersLeft = numbersIn(tokens(elsewhere));
+  for (const line of lines.filter((l) => !l.used)) {
+    const unseen = numbersIn(line.tokens).filter((n) => {
+      const at = numbersLeft.indexOf(n);
+      if (at >= 0) numbersLeft.splice(at, 1);
+      return at < 0;
+    });
+    const ingredientLeftOut =
+      isNumber(line.tokens[0] ?? "") && unitsIn(line.tokens).length > 0 && wordsIn(line.tokens).some((w) => !draftWords.has(w));
+    if (unseen.length || ingredientLeftOut) warnings.push(`A second reading saw something that isn’t here: “${line.raw}”`);
+  }
 
   return { draft: { ...draft, ingredients, steps }, warnings };
 }

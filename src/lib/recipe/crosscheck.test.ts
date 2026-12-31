@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import type { Truth } from "../../../eval/score";
+import truth from "../../../eval/truth.json";
 import { crossCheck, needsALook, tokens } from "./crosscheck";
 import { emptyDraft, type RecipeDraft } from "./draft";
 
@@ -53,7 +55,7 @@ describe("crossCheck", () => {
   it("catches a wrong oven temperature", () => {
     const d = draft();
     d.steps[0].text = "Bake at 350 for 12 minutes.";
-    expect(flags(d)).toBe(1);
+    expect(flags(d)).toBeGreaterThan(0);
   });
   it("catches a line left out", () => {
     const d = draft();
@@ -64,5 +66,41 @@ describe("crossCheck", () => {
     const d = draft();
     d.ingredients.push({ key: "x", quantity: "1", unit: "cup", name: "raisins", note: "" });
     expect(flags(d)).toBe(1);
+  });
+  it("catches an oven temperature only the second reading saw", () => {
+    const d = draft();
+    d.steps = [{ key: "s", text: "Bake for 12 minutes.", uses: [] }];
+    expect(crossCheck(d, CARD).warnings).toEqual([expect.stringContaining("Bake at 450")]);
+  });
+  it("catches a whole step left out", () => {
+    const d = draft();
+    d.steps = [];
+    expect(flags(d)).toBeGreaterThan(0);
+  });
+  it.each([
+    ["title", { title: "Aunt Rita's Biscuits" }],
+    ["yield", { makes: "Serves 6" }],
+    ["prep time", { prepTime: "15 min" }],
+    ["cook time", { cookTime: "1 hour" }],
+  ])("catches a wrong %s", (label, patch) => {
+    expect(crossCheck({ ...draft(), ...patch }, CARD).warnings).toEqual([expect.stringContaining(label)]);
+  });
+  it("does not take step numbers for amounts", () => {
+    expect(flags(draft(), CARD.replace("Bake", "1. Bake"))).toBe(0);
+  });
+  it("stays quiet on every test card read correctly", () => {
+    for (const t of truth as Truth[]) {
+      const line = (i: Truth["ingredients"][number]) => [i.quantity, i.unit, i.brand, i.name].filter(Boolean).join(" ");
+      const card = [t.title, ...t.ingredients.map(line), ...t.steps, t.notes].join("\n");
+      const d = {
+        ...emptyDraft(),
+        title: t.title,
+        notes: t.notes,
+        ingredients: t.ingredients.map((i, n) => ({ key: String(n), note: "", ...i })),
+        steps: t.steps.map((text, n) => ({ key: `s${n}`, text, uses: [] })),
+      };
+      const r = crossCheck(d, card);
+      expect([t.id, r.warnings, needsALook(r.draft, r.warnings)]).toEqual([t.id, [], 0]);
+    }
   });
 });

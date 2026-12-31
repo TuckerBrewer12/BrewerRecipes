@@ -10,12 +10,12 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { hasGrid, layoutGrid } from "@/lib/recipe/grid";
 import { displayAmount } from "@/lib/recipe/quantity";
-import type { RecipeDetail } from "@/lib/queries";
+import type { Ingredient, Step } from "@/lib/models";
 
 type Props = {
   recipeId: string;
-  ingredients: RecipeDetail["ingredients"];
-  steps: RecipeDetail["steps"];
+  ingredients: Ingredient[];
+  steps: Step[];
   aside?: React.ReactNode;
   after?: React.ReactNode;
 };

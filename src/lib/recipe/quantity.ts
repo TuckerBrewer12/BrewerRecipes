@@ -8,7 +8,7 @@ export function parseQuantity(input: string | null | undefined): number | null {
   if (!input) return null;
   let s = input.trim();
   if (!s) return null;
-  s = s.replace(/(\d)([¼½¾⅓⅔⅛⅜⅝⅞⅕⅙])/g, "$1 $2");
+  s = s.replace(/^(\d+)-(\d+\/\d+)$/, "$1 $2").replace(/(\d)([¼½¾⅓⅔⅛⅜⅝⅞⅕⅙])/g, "$1 $2");
   let total = 0;
   for (const part of s.split(/\s+/)) {
     if (part in UNICODE_FRACTIONS) total += UNICODE_FRACTIONS[part];
@@ -23,10 +23,8 @@ export function parseQuantity(input: string | null | undefined): number | null {
 }
 
 const NICE_FRACTIONS: [number, string][] = [
-  [0, ""], [1 / 16, "1/16"],
-  [1 / 8, "⅛"],
-  [1 / 6, "⅙"], [1 / 4, "¼"], [1 / 3, "⅓"], [3 / 8, "⅜"], [1 / 2, "½"],
-  [5 / 8, "⅝"], [2 / 3, "⅔"], [3 / 4, "¾"], [7 / 8, "⅞"], [1, ""],
+  [0, ""], [1 / 16, "1/16"], [1 / 8, "⅛"], [1 / 6, "⅙"], [1 / 4, "¼"], [1 / 3, "⅓"], [3 / 8, "⅜"], [1 / 2, "½"],
+  [5 / 8, "⅝"], [2 / 3, "⅔"], [3 / 4, "¾"], [5 / 6, "⅚"], [7 / 8, "⅞"], [1, ""],
 ];
 
 export function formatQuantity(n: number): string {
@@ -34,14 +32,14 @@ export function formatQuantity(n: number): string {
   const frac = n - whole;
   let best = NICE_FRACTIONS[0];
   for (const f of NICE_FRACTIONS) if (Math.abs(f[0] - frac) < Math.abs(best[0] - frac)) best = f;
-  // Never call a real amount "0".
   if (n > 0 && whole === 0 && best[0] === 0) return String(Number(n.toPrecision(1)));
   if (Math.abs(best[0] - frac) > 0.04) {
     return String(Math.round(n * 10) / 10);
   }
   const w = best[0] === 1 ? whole + 1 : whole;
   if (!best[1]) return String(w);
-  return w > 0 ? `${w}${best[1]}` : best[1];
+  if (w === 0) return best[1];
+  return best[1].includes("/") ? `${w} ${best[1]}` : `${w}${best[1]}`;
 }
 
 type MetricUnit = { to: "ml" | "g"; factor: number };
@@ -81,7 +79,16 @@ export function displayAmount(
   system: "us" | "metric",
 ): DisplayIngredient {
   const u = unit ?? "";
-  if (quantity == null) return { amount: quantityText ?? "", unit: u };
+  if (quantity == null) {
+    const [, low, dash, high] = quantityText?.match(/^(.+?)(\s*[-–]\s*|\s+to\s+)(.+)$/) ?? [];
+    const from = parseQuantity(low);
+    const to = parseQuantity(high);
+    if (from == null || to == null || from >= to) return { amount: quantityText ?? "", unit: u };
+    const a = displayAmount(null, from, u, scale, system);
+    const b = displayAmount(null, to, u, scale, system);
+    if (a.unit === b.unit) return { amount: a.amount + dash + b.amount, unit: a.unit };
+    return displayAmount(quantityText, null, u, scale, "us");
+  }
   const scaled = quantity * scale;
   if (system === "metric") {
     const m = lookupMetric(u);

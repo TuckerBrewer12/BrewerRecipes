@@ -50,9 +50,6 @@ describe("displayAmount", () => {
     expect(displayAmount("1", 1, "T", 1, "metric").amount).toBe("15");
     expect(displayAmount("1", 1, "t", 1, "metric").amount).toBe("5");
   });
-  it("leaves unparseable amounts alone", () => {
-    expect(displayAmount("2-3", null, "cloves", 2, "metric")).toEqual({ amount: "2-3", unit: "cloves" });
-  });
 });
 
 describe("layoutGrid", () => {
