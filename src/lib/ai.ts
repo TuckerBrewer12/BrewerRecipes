@@ -4,7 +4,7 @@ import { openai } from "@ai-sdk/openai";
 import { generateText, Output, transcribe, type ModelMessage } from "ai";
 import { z } from "zod";
 
-import { CATEGORIES, newKey, type RecipeDraft } from "@/lib/recipe/draft";
+import { CATEGORIES, newKey, type RecipeDraft } from "@/lib/models";
 import { findMissing, type MissingInfo } from "@/lib/recipe/missing";
 
 const PARSE_MODEL = anthropic("claude-sonnet-5-5");

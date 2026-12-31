@@ -6,7 +6,7 @@ import { ChevronRightIcon } from "lucide-react";
 import { RecipeEditor } from "@/components/recipe/editor";
 import { requireMember } from "@/lib/auth";
 import { getRecipe, listPeople } from "@/lib/queries";
-import { recipeToDraft } from "@/lib/recipe/draft";
+import { recipeToDraft } from "@/lib/models";
 
 export const metadata: Metadata = { title: "Edit recipe" };
 

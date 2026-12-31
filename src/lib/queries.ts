@@ -1,8 +1,7 @@
 import "server-only";
 
-import type { MemberRef, PersonRef, Recipe, RecipeCard } from "@/lib/models";
+import type { Category, Comment, Member, MemberRef, PersonRef, Recipe, RecipeRef } from "@/lib/models";
 import { db, signedUrls } from "@/lib/supabase";
-import type { Category } from "@/lib/recipe/draft";
 
 type Row = Record<string, unknown>;
 const one = <T = Row,>(v: unknown): T | null => (Array.isArray(v) ? (v[0] ?? null) : (v ?? null)) as T | null;
@@ -46,6 +45,9 @@ async function statsFor(recipeIds: string[]) {
 
 const RECIPE_CARD_SELECT =
   "id, title, category, created_at, owner:people!recipes_owner_person_id_fkey(id, name), uploader:members!recipes_uploader_id_fkey(id, name)";
+
+export type RecipeCard = RecipeRef &
+  Pick<Recipe, "category" | "owner" | "uploader" | "createdAt"> & { timesMade: number; photoUrl: string | null };
 
 async function toCards(rows: Row[]): Promise<RecipeCard[]> {
   const ids = rows.map((r) => String(r.id));
@@ -93,16 +95,30 @@ export async function listPeople(): Promise<PersonRef[]> {
   return (data ?? []) as PersonRef[];
 }
 
-export async function listMembers() {
+export async function listMembers(): Promise<Member[]> {
   const { data } = await db()
     .from("members")
     .select("id, name, phone, is_admin, large_text, created_at")
     .is("removed_at", null)
     .order("created_at");
-  return (data ?? []) as { id: string; name: string; phone: string; is_admin: boolean; large_text: boolean }[];
+  return (data ?? []).map((m) => ({
+    id: m.id,
+    name: m.name,
+    phone: m.phone,
+    isAdmin: m.is_admin,
+    largeText: m.large_text,
+  }));
 }
 
-export async function getRecipe(id: string): Promise<Recipe | null> {
+export type RecipePage = Recipe & {
+  photoUrl: string | null;
+  timesMade: number;
+  lastMade: { on: string; by: string } | null;
+  cookNotes: { id: string; by: string; on: string; note: string }[];
+  comments: Comment[];
+};
+
+export async function getRecipe(id: string): Promise<RecipePage | null> {
   const { data: r, error } = await db()
     .from("recipes")
     .select(
@@ -163,7 +179,7 @@ export async function getRecipe(id: string): Promise<Recipe | null> {
     prepTime: (rr.prep_time as string) || null,
     cookTime: (rr.cook_time as string) || null,
     source: (rr.source as string) || null,
-    sideNotes: (rr.notes as string) || null,
+    notes: (rr.notes as string) || null,
     owner: one<PersonRef>(rr.owner),
     uploader: one<MemberRef>(rr.uploader)!,
     editor: one<MemberRef>(rr.editor),
@@ -200,7 +216,7 @@ export async function getRecipe(id: string): Promise<Recipe | null> {
     lastMade: logRows[0]
       ? { on: String(logRows[0].cooked_on), by: String(one<Row>(logRows[0].member)?.name ?? "") }
       : null,
-    notes: logRows
+    cookNotes: logRows
       .filter((l) => l.note)
       .slice(0, 10)
       .map((l) => ({
