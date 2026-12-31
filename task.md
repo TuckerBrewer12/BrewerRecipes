@@ -55,7 +55,7 @@ Please don't force-push over any `stack/*` branch.
   - `amount` on each ingredient (the number behind the quantity) is not in the draft. Without it the quantity saves empty, so scaling and metric stop working.
   - `searchText` on the recipe is not in the draft. Without it the recipe is found by little more than its title.
   - `originalText` on each ingredient is optional in the draft but required by the database. Without it the whole save fails.
-  - Until that changes, both sides save only through `writeRecipe` in `src/lib/recipe/save.ts` on #35, which fills in all three. For a change to an existing recipe, pass `editing` with the `updatedAt` it was opened at. If someone else saved it since, nothing is replaced and you get `newer` back. Could you make `save_recipe` fall back, or refuse with a clear message, when one is missing?
+  - Until that changes, both sides save only through `writeRecipe` in `src/lib/recipe/save.ts` on #35, which fills in all three. For a change to an existing recipe, pass `editing` with the `updatedAt` it was opened at. If someone else saved it since, nothing is replaced and you get `newer` back. If it was deleted, you get `deleted`. Could you make `save_recipe` fall back, or refuse with a clear message, when one is missing?
 
 ### Later: scanning
 

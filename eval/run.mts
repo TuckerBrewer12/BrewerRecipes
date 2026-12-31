@@ -46,9 +46,10 @@ if (free) {
     console.error("Set ANTHROPIC_API_KEY first (see .env.example). Nothing was tested.");
     process.exit(2);
   }
-  const { scanRecipe } = await import("../src/lib/ai");
+  const { scanRecipe, READ_ONCE } = await import("../src/lib/ai");
   read = async (truth, image) => {
     const { draft, warnings } = await scanRecipe([{ data: new Uint8Array(image), mediaType: "image/jpeg" }], []);
+    if (warnings.includes(READ_ONCE)) throw new Error("only one of the two models read it, so this card was not really tested");
     return "card" in truth ? scoreRealCard(truth, draft, warnings) : scoreDraft(truth, draft, warnings);
   };
 }

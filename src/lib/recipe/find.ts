@@ -30,6 +30,7 @@ export async function findRecipes(q: string): Promise<Map<string, number>> {
   const groups = searchGroups(q);
   if (groups.length === 0) return new Map(); // only punctuation, or words like "the"
   let ids = await matchIds(groups);
+  // The ideas are alternatives, so matching any one of them is enough.
   if (ids.length === 0) ids = await matchIds([await ideasFor(groups.map((g) => g[0]).join(" "))].filter((g) => g.length));
   return new Map(ids.map((id, i) => [id, i]));
 }

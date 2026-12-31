@@ -91,6 +91,9 @@ describe("crossCheck", () => {
   it("catches a word dropped from an ingredient line", () => {
     expect(flags(draft(), CARD.replace("buttermilk", "cold buttermilk"))).toBe(1);
   });
+  it("catches a made-up note", () => {
+    expect(flags(change(3, { note: "softened" }))).toBe(1);
+  });
   it("catches a wrong amount written as a word", () => {
     expect(flags(change(0, { quantity: "Two" }))).toBe(0);
     expect(flags(change(0, { quantity: "Three" }))).toBe(1);

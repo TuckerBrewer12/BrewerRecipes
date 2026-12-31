@@ -109,8 +109,10 @@ async function transcribeCard(images: Photo[], signal?: AbortSignal): Promise<st
   return text;
 }
 
+export const READ_ONCE = "This one was only read once, so check it closely against the photo.";
+
 /** Reads the photos twice, at the same time, with two models, and flags every disagreement. */
-export async function scanRecipe(images: Photo[], knownPeople: string[], signal?: AbortSignal): Promise<CrossCheck> {
+export async function scanRecipe(images: Photo[], knownPeople: string[], signal: AbortSignal = AbortSignal.timeout(45_000)): Promise<CrossCheck> {
   const [draft, second] = await Promise.all([
     parseRecipe({ images, knownPeople, signal }),
     transcribeCard(images, signal).catch((err) => {
@@ -118,7 +120,7 @@ export async function scanRecipe(images: Photo[], knownPeople: string[], signal?
       return null;
     }),
   ]);
-  if (second === null) return { draft, warnings: ["This one was only read once, so check it closely against the photo."] };
+  if (second === null) return { draft, warnings: [READ_ONCE] };
   return crossCheck(draft, second);
 }
 
