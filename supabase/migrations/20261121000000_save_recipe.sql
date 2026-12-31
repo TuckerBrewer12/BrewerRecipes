@@ -39,6 +39,7 @@ begin
     prep_time       = nullif(btrim(p_draft->>'prepTime'), ''),
     cook_time       = nullif(btrim(p_draft->>'cookTime'), ''),
     source          = nullif(btrim(p_draft->>'source'), ''),
+    notes           = nullif(btrim(p_draft->>'notes'), ''),
     search_text     = coalesce(p_draft->>'searchText', ''),
     updated_at      = now()
   where id = v_id;
@@ -48,7 +49,7 @@ begin
 
   v_pos := 0;
   for v_item in select value from jsonb_array_elements(p_draft->'ingredients') with ordinality order by ordinality loop
-    insert into ingredients (recipe_id, position, section, quantity, quantity_text, unit, name, note, original_text, linked_recipe_id)
+    insert into ingredients (recipe_id, position, section, quantity, quantity_text, unit, name, brand, note, original_text, linked_recipe_id)
     values (
       v_id, v_pos,
       nullif(btrim(v_item->>'section'), ''),
@@ -56,6 +57,7 @@ begin
       nullif(btrim(v_item->>'quantity'), ''),
       nullif(btrim(v_item->>'unit'), ''),
       btrim(v_item->>'name'),
+      nullif(btrim(v_item->>'brand'), ''),
       nullif(btrim(v_item->>'note'), ''),
       v_item->>'originalText',
       nullif(v_item->>'linkedRecipeId', '')::uuid
@@ -86,6 +88,7 @@ begin
   from jsonb_array_elements_text(p_draft->'originalImagePaths') with ordinality as p(path, n)
   where not exists (select 1 from recipe_images i where i.recipe_id = v_id and i.path = p.path);
 
+  insert into recipe_versions (recipe_id, saved_by, draft) values (v_id, p_member, p_draft);
   return v_id;
 end $$;
 
