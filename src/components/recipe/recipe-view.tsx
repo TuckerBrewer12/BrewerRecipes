@@ -85,7 +85,7 @@ export function RecipeView({ ingredients, steps, aside, after }: Props) {
         <div className="mt-7 flex flex-col gap-10">
           <RecipeGrid
             layout={layout}
-            ingredientLabels={lines.map((l) => [l.amount, l.name].filter(Boolean).join(" ") + (l.note ? `, ${l.note}` : ""))}
+            ingredientLabels={lines.map((l) => [l.amount, l.brand, l.name].filter(Boolean).join(" ") + (l.note ? `, ${l.note}` : ""))}
           />
           {after}
         </div>
@@ -104,6 +104,7 @@ export function RecipeView({ ingredients, steps, aside, after }: Props) {
                       <Checkbox className="mt-0.5 print:hidden" />
                       <span>
                         {l.amount && <span className="font-medium">{l.amount}</span>} {l.name}
+                        {l.brand && <span className="ml-1.5 rounded bg-butter/25 px-1.5 py-0.5 text-xs font-medium text-primary">{l.brand}</span>}
                         {l.note && <span className="text-muted-foreground">, {l.note}</span>}
                         {l.linkedRecipe && (
                           <Link href={`/recipes/${l.linkedRecipe.id}`} className="ml-1 text-primary underline underline-offset-2">

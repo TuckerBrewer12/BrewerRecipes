@@ -20,6 +20,7 @@ export const ingredientDraftSchema = z.object({
   quantity: z.string(),
   unit: z.string(),
   name: z.string(),
+  brand: z.string().optional(),
   note: z.string(),
   originalText: z.string().nullish(),
   linkedRecipeId: z.string().nullish(),
@@ -43,6 +44,7 @@ export const recipeDraftSchema = z.object({
   prepTime: z.string(),
   cookTime: z.string(),
   source: z.string(),
+  notes: z.string(),
   ingredients: z.array(ingredientDraftSchema),
   steps: z.array(stepDraftSchema),
   originalImagePaths: z.array(z.string()),
@@ -66,12 +68,13 @@ export function emptyDraft(ownerName = ""): RecipeDraft {
     prepTime: "",
     cookTime: "",
     source: "",
+    notes: "",
     ingredients: [{ key: newKey(), quantity: "", unit: "", name: "", note: "" }],
     steps: [{ key: newKey(), text: "", uses: [] }],
     originalImagePaths: [],
   };
 }
 
-export function ingredientLine(i: Pick<IngredientDraft, "quantity" | "unit" | "name" | "note">) {
-  return [i.quantity, i.unit, i.name].filter(Boolean).join(" ") + (i.note ? `, ${i.note}` : "");
+export function ingredientLine(i: Pick<IngredientDraft, "quantity" | "unit" | "name" | "note" | "brand">) {
+  return [i.quantity, i.unit, i.brand, i.name].filter(Boolean).join(" ") + (i.note ? `, ${i.note}` : "");
 }

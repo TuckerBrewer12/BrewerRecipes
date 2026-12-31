@@ -4,9 +4,13 @@ import { openai } from "@ai-sdk/openai";
 import { generateText, Output, transcribe, type ModelMessage } from "ai";
 import { z } from "zod";
 
+import { crossCheck, type CrossCheck } from "@/lib/recipe/crosscheck";
 import { CATEGORIES, newKey, type RecipeDraft } from "@/lib/recipe/draft";
 
-const PARSE_MODEL = anthropic("claude-sonnet-5-5");
+const PARSE_MODEL = anthropic(process.env.SCAN_MODEL || "claude-sonnet-5-6");
+// A different model on purpose: two readers rarely misread the same word the same way.
+const CHECK_MODEL = anthropic(process.env.SCAN_CHECK_MODEL || "claude-opus-5-6");
+const SEARCH_MODEL = anthropic("claude-haiku-5-5");
 const TRANSCRIBE_MODEL = openai.transcription("gpt-4o-mini-transcribe");
 
 const aiRecipeSchema = z.object({
@@ -20,12 +24,16 @@ const aiRecipeSchema = z.object({
   prepTime: z.string().describe("Empty if not given."),
   cookTime: z.string().describe("Empty if not given."),
   source: z.string().describe("Cookbook, website or person credited on the card. Empty if none."),
+  notes: z
+    .string()
+    .describe("Side notes on the card that are not steps: tips, swaps, where to buy something, who it came from, memories. Copy them as written. Empty if none."),
   ingredients: z.array(
     z.object({
       section: z.string().nullable().describe("Section heading this ingredient sits under, e.g. 'For the crust'. Null if none."),
       quantity: z.string().describe("Amount exactly as written: '1/4', '1 1/2', '2-3'. Empty if none."),
       unit: z.string().describe("Unit as written: 'cup', 'tsp', 'T', 'oz', 'large'. Empty if none."),
-      name: z.string(),
+      name: z.string().describe("The ingredient without its brand: 'cocoa powder', not 'Hershey's cocoa powder'."),
+      brand: z.string().nullable().describe("Brand named on the line, e.g. 'Hershey's' or 'Crisco'. Null if none."),
       note: z.string().describe("Anything else on the line: 'softened', 'or very strong coffee'. Empty if none."),
       originalText: z.string().describe("The whole ingredient line exactly as written."),
       uncertain: z
@@ -56,6 +64,8 @@ Rules:
 - Keep the family's wording for step text, but split long paragraphs into one action per step.
 - Steps that only prepare equipment ("Preheat the oven", "Grease a pan") use no ingredients and no earlier steps.
 - For every other step, list which ingredients it adds and which earlier step's result it continues with. This builds a diagram of the recipe, so be precise: an ingredient belongs to the step where it first goes in.
+- The card may be in cursive. Read fractions, "T" (tablespoon) against "t" (teaspoon), and 1 against 7 with extra care, and use the rest of the recipe to settle a word.
+- Keep words that are crossed out on the card out of the recipe. Include corrections written over or beside them.
 - If something is unreadable or ambiguous, make your best guess and explain briefly in "uncertain". Never invent ingredients that aren't there.
 - If the photos are not a recipe, return a title of "Not a recipe" and empty lists.`;
 
@@ -87,6 +97,53 @@ export async function parseRecipe(input: {
   return toDraft(output);
 }
 
+type Photo = { data: Uint8Array; mediaType: string };
+
+const TRANSCRIBE_CARD = `Copy out every word on this recipe card or page, exactly as written, one written line per line.
+It may be in cursive. Do not fix spelling, convert amounts, reorder, summarize or add anything.
+Write fractions like 1/2. Leave out words that are crossed out. If you cannot read a word, write [?].`;
+
+export async function transcribeCard(images: Photo[]): Promise<string> {
+  const { text } = await generateText({
+    model: CHECK_MODEL,
+    system: TRANSCRIBE_CARD,
+    messages: [{ role: "user", content: images.map((i) => ({ type: "file" as const, mediaType: i.mediaType, data: i.data })) }],
+  });
+  return text;
+}
+
+/** Reads the photos twice, at the same time, with two models, and flags every disagreement. */
+export async function scanRecipe(images: Photo[], knownPeople: string[]): Promise<CrossCheck> {
+  const [draft, second] = await Promise.all([
+    parseRecipe({ images, knownPeople }),
+    transcribeCard(images).catch((err) => {
+      console.error("second reading failed", err);
+      return null;
+    }),
+  ]);
+  if (second === null) return { draft, warnings: ["This one was only read once, so check it closely against the photo."] };
+  return crossCheck(draft, second);
+}
+
+/** Other words to search for when nothing matched, like "something cozy" → stew, soup. Empty if the AI is off or slow. */
+export async function suggestSearchTerms(q: string): Promise<string[]> {
+  if (!process.env.ANTHROPIC_API_KEY) return [];
+  try {
+    const { output } = await generateText({
+      model: SEARCH_MODEL,
+      system:
+        "Someone searched their family's recipe book and nothing matched. Give up to 8 single words or short phrases likely to appear in the titles or ingredients of recipes they would be happy to find. Most likely first.",
+      messages: [{ role: "user", content: q.slice(0, 200) }],
+      output: Output.object({ schema: z.object({ terms: z.array(z.string()) }) }),
+      abortSignal: AbortSignal.timeout(4000),
+    });
+    return output.terms.map((t) => t.toLowerCase().trim()).filter(Boolean).slice(0, 8);
+  } catch (err) {
+    console.error("search suggestions failed", err);
+    return [];
+  }
+}
+
 export async function transcribeAudio(audio: Uint8Array): Promise<string> {
   const { text } = await transcribe({ model: TRANSCRIBE_MODEL, audio });
   return text;
@@ -99,6 +156,7 @@ function toDraft(ai: z.infer<typeof aiRecipeSchema>): RecipeDraft {
     quantity: i.quantity,
     unit: i.unit,
     name: i.name,
+    brand: i.brand ?? "",
     note: i.note,
     originalText: i.originalText,
     uncertain: i.uncertain,
@@ -122,6 +180,7 @@ function toDraft(ai: z.infer<typeof aiRecipeSchema>): RecipeDraft {
     prepTime: ai.prepTime,
     cookTime: ai.cookTime,
     source: ai.source,
+    notes: ai.notes,
     ingredients,
     steps,
     originalImagePaths: [],

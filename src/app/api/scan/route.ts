@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 
-import { parseRecipe } from "@/lib/ai";
+import { scanRecipe } from "@/lib/ai";
 import { getCurrentMember } from "@/lib/auth";
 import { listPeople } from "@/lib/queries";
-import { uploadPhoto } from "@/lib/supabase";
+import { signedUrls, uploadPhoto } from "@/lib/supabase";
 
 export const maxDuration = 60;
 
@@ -33,9 +33,12 @@ export async function POST(request: Request) {
   ]);
 
   try {
-    const draft = await parseRecipe({ images, knownPeople: people.map((p) => p.name) });
+    const [{ draft, warnings }, urls] = await Promise.all([
+      scanRecipe(images, people.map((p) => p.name)),
+      signedUrls(paths),
+    ]);
     draft.originalImagePaths = paths;
-    return NextResponse.json({ draft });
+    return NextResponse.json({ draft, warnings, photoUrls: paths.map((p) => urls[p]).filter(Boolean) });
   } catch (err) {
     console.error("scan parse failed", err);
     return NextResponse.json(

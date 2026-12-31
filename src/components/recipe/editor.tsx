@@ -12,7 +12,7 @@ import {
   XIcon,
 } from "lucide-react";
 
-import { deleteRecipe, saveRecipe } from "@/app/actions/recipes";
+import { deleteRecipe, saveRecipe, saveRecipeInPlace } from "@/app/actions/recipes";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -53,6 +53,9 @@ type Props = {
   canDelete?: boolean;
   cancelHref: string;
   notice?: React.ReactNode;
+  /** When given, saving stays on this page and reports back instead of opening the recipe. */
+  onSaved?: (id: string, draft: RecipeDraft) => void;
+  onCancel?: () => void;
 };
 
 function move<T>(list: T[], from: number, to: number) {
@@ -113,7 +116,7 @@ function RowMenu({
   );
 }
 
-export function RecipeEditor({ initial, recipeId, people, canDelete, cancelHref, notice }: Props) {
+export function RecipeEditor({ initial, recipeId, people, canDelete, cancelHref, notice, onSaved, onCancel }: Props) {
   const [draft, setDraft] = useState<RecipeDraft>(initial);
   const [tagsText, setTagsText] = useState(initial.tags.join(", "));
   const [error, setError] = useState<string | null>(null);
@@ -159,8 +162,10 @@ export function RecipeEditor({ initial, recipeId, people, canDelete, cancelHref,
       .map((t) => t.trim())
       .filter(Boolean);
     startTransition(async () => {
-      const result = await saveRecipe({ ...draft, tags }, recipeId);
+      const final = { ...draft, tags };
+      const result = onSaved ? await saveRecipeInPlace(final, recipeId) : await saveRecipe(final, recipeId);
       if (result?.error) setError(result.error);
+      else if (result?.id) onSaved?.(result.id, final);
     });
   };
 
@@ -231,6 +236,16 @@ export function RecipeEditor({ initial, recipeId, people, canDelete, cancelHref,
             <Input id="source" value={draft.source} onChange={(e) => set("source", e.target.value)} placeholder="Joy of Cooking, p. 210" />
           </div>
         </div>
+        <div className="grid gap-2">
+          <Label htmlFor="notes">Side notes</Label>
+          <Textarea
+            id="notes"
+            value={draft.notes}
+            onChange={(e) => set("notes", e.target.value)}
+            rows={2}
+            placeholder="Tips, swaps, where to buy something, the story behind it"
+          />
+        </div>
       </section>
 
       <section className="flex flex-col gap-2">
@@ -238,8 +253,9 @@ export function RecipeEditor({ initial, recipeId, people, canDelete, cancelHref,
         <div className="hidden gap-2 pr-12 text-xs text-muted-foreground sm:flex">
           <span className="w-16">Amount</span>
           <span className="w-24">Unit</span>
-          <span className="flex-1">Ingredient</span>
-          <span className="flex-1">Note</span>
+          <span className="flex-[2_1_8rem]">Ingredient</span>
+          <span className="flex-[1_1_6rem]">Brand</span>
+          <span className="flex-[1_1_8rem]">Note</span>
         </div>
         {draft.ingredients.map((ing, idx) => (
           <div key={ing.key} className="flex flex-col gap-1.5">
@@ -272,7 +288,14 @@ export function RecipeEditor({ initial, recipeId, people, canDelete, cancelHref,
                 value={ing.name}
                 onChange={(e) => setIngredient(ing.key, { name: e.target.value })}
                 placeholder="flour"
-                className={cn("min-w-0 flex-[1_1_8rem]", ing.uncertain && "border-warning")}
+                className={cn("min-w-0 flex-[2_1_8rem]", ing.uncertain && "border-warning")}
+              />
+              <Input
+                aria-label="Brand"
+                value={ing.brand ?? ""}
+                onChange={(e) => setIngredient(ing.key, { brand: e.target.value })}
+                placeholder="Brand"
+                className="min-w-0 flex-[1_1_6rem]"
               />
               <Input
                 aria-label="Note"
@@ -430,9 +453,15 @@ export function RecipeEditor({ initial, recipeId, people, canDelete, cancelHref,
           </p>
         )}
         <div className="ml-auto flex gap-2">
-          <Button asChild variant="ghost">
-            <Link href={cancelHref}>Cancel</Link>
-          </Button>
+          {onCancel ? (
+            <Button type="button" variant="ghost" onClick={onCancel}>
+              Back to the list
+            </Button>
+          ) : (
+            <Button asChild variant="ghost">
+              <Link href={cancelHref}>Cancel</Link>
+            </Button>
+          )}
           <Button type="submit" disabled={pending}>
             {pending ? "Saving…" : "Save recipe"}
           </Button>
@@ -445,7 +474,7 @@ export function RecipeEditor({ initial, recipeId, people, canDelete, cancelHref,
             <DialogHeader>
               <DialogTitle>Delete {draft.title || "this recipe"}?</DialogTitle>
               <DialogDescription>
-                It disappears from the site. Tucker can bring it back from the admin page if you change your mind.
+                It disappears from the site. An admin can bring it back from the admin page if you change your mind.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>

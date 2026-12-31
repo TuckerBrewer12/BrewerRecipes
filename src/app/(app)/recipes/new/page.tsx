@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ChevronRightIcon } from "lucide-react";
 
 import { NewRecipe } from "@/components/recipe/new-recipe";
@@ -11,7 +12,8 @@ export const metadata: Metadata = { title: "Add a recipe" };
 export default async function NewRecipePage(props: PageProps<"/recipes/new">) {
   const me = await requireMember();
   const { mode } = await props.searchParams;
-  const initialMode = mode === "scan" || mode === "voice" ? mode : "type";
+  if (mode === "scan") redirect("/recipes/scan");
+  const initialMode = mode === "voice" ? mode : "type";
   const people = await listPeople();
 
   return (

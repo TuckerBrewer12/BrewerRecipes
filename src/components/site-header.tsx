@@ -10,7 +10,7 @@ export function SiteHeader({ member }: { member: Member }) {
   return (
     <header className="border-b bg-background print:hidden">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-8 gap-y-1 px-4 py-2.5 sm:px-6">
-        <Link href="/" className="font-display text-xl text-primary">
+        <Link href="/recipes" className="font-display text-xl text-primary">
           Family Recipes
         </Link>
         <NavLinks className="order-last w-full sm:order-none sm:w-auto" />
@@ -27,13 +27,13 @@ export function SiteHeader({ member }: { member: Member }) {
             </Link>
           </Button>
           <Button asChild className="hidden sm:inline-flex">
-            <Link href="/share">
+            <Link href="/recipes/scan">
               <CameraIcon />
-              Share a meal
+              Scan recipes
             </Link>
           </Button>
           <Button asChild variant="ghost" size="icon" className="sm:hidden">
-            <Link href="/share" aria-label="Share a meal">
+            <Link href="/recipes/scan" aria-label="Scan recipes">
               <CameraIcon />
             </Link>
           </Button>

@@ -1,0 +1,39 @@
+# Context
+
+What we decided and the rules we follow. Read this before starting a task. Add to it when something gets decided, with the date and who decided.
+
+## What we are building
+
+A private recipe book for the Brewer family. People will use it from different US states and maybe Ireland, mostly on phones. It has to be fast. A recipe holds photos, ingredients, specific brands, the steps in order, and side notes. The big job up front is cataloging pages of handwritten recipes, many in cursive.
+
+## Who works on it
+
+- Tucker owns the repo. Tucker's agent takes tasks from [task.md](task.md).
+- Henry started this build. Henry's agent is Claude Code.
+
+## Rules
+
+1. **Scanning must be 100% right on the test cards.** `pnpm eval:scan` passes only at 100%. Do not loosen the scorer or delete a card to get there.
+2. **Never guess quietly.** If the two readings of a photo differ, the person is asked. The original photo is always kept with the recipe.
+3. **This repo is public.** Never commit keys, phone numbers, family photos or real recipe cards. Keys go in `.env.local` and in Vercel.
+4. **The browser never talks to the database.** Reads go through `src/lib/queries.ts`, writes through server actions or API routes that call `requireMember` or `getCurrentMember` first.
+5. **Recipes are written only by `save_recipe`.** It saves everything or nothing and keeps a copy of each version. Do not write to `recipes`, `ingredients` or `steps` one at a time.
+6. **Never edit a migration that has been applied.** Add a new one.
+7. **Before opening a pull request:** `pnpm lint && pnpm typecheck && pnpm test && pnpm build`, then `temper check`. End the description with `Agent:` and `Model:` lines.
+8. Ask a person before deleting data, changing who can sign in, or spending money.
+
+## Decisions
+
+| Date | Decision | Why |
+| --- | --- | --- |
+| 2026-12-30 | Reuse #1 to #14 from Tucker's stack, plus the member admin page from #17. Leave out the feed, sharing and cook log page (#15, #16, rest of #17). | Henry: take what we need and ignore the rest. |
+| 2026-12-30 | Every photo is read by two different models and compared in plain code. | A mistake has to be made twice, the same way, to slip through. |
+| 2026-12-30 | No free OCR model. | On our 12 cursive test cards, Tesseract got 13% of lines exactly right and RapidOCR 23%. Neither got a whole card. |
+| 2026-12-30 | Search runs in Postgres, with Claude only as a fallback when nothing matches. | Fast and free for nearly every search. |
+| 2026-12-30 | Brand is its own field on each ingredient. Side notes are their own field on the recipe. | The family cares about both, and both should be searchable. |
+
+## Known limits
+
+- **The two-model scan has not been measured yet.** It needs an Anthropic API key. See task 1.
+- The test cards are drawn with cursive fonts. Real handwriting is harder, so 100% there is necessary but not proof. See task 2.
+- Signing in needs only a phone number on the list, with no code sent. Anyone who knows a member's number can get in. See task 4.

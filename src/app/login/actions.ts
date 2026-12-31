@@ -11,7 +11,7 @@ export type LoginState = { error?: string };
 
 export async function login(_prev: LoginState, formData: FormData): Promise<LoginState> {
   const phone = normalizePhone(String(formData.get("phone") ?? ""));
-  if (!phone) return { error: "Enter a 10-digit phone number." };
+  if (!phone) return { error: "Enter your full phone number. Outside the US, start with + and the country code." };
 
   const { data: member } = await db()
     .from("members")
@@ -20,7 +20,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     .is("removed_at", null)
     .maybeSingle();
 
-  if (!member) return { error: "That number isn’t on the family list. Text Tucker to get added." };
+  if (!member) return { error: "That number isn’t on the family list. Ask whoever runs the site to add you." };
 
   const jar = await cookies();
   const remember = formData.get("remember") === "on";

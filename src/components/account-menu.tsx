@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTransition } from "react";
-import { LogOutIcon, ShieldIcon, TypeIcon, UserIcon } from "lucide-react";
+import { LogOutIcon, ShieldIcon, TypeIcon } from "lucide-react";
 
 import { logout, setLargeText } from "@/app/actions/account";
 import {
@@ -30,12 +30,6 @@ export function AccountMenu({ member }: { member: Member }) {
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuLabel>{member.name}</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link href={`/members/${member.id}`}>
-            <UserIcon />
-            My cook log
-          </Link>
-        </DropdownMenuItem>
         <DropdownMenuItem
           onSelect={(e) => {
             e.preventDefault();

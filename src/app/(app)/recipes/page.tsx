@@ -20,7 +20,7 @@ export default async function RecipesPage(props: PageProps<"/recipes">) {
     category: str("category"),
     owner: str("owner"),
     uploader: str("uploader"),
-    sort: (str("sort") as RecipeFilters["sort"]) ?? "recent",
+    sort: str("sort") as RecipeFilters["sort"],
   };
   const [recipes, people, members] = await Promise.all([listRecipes(filters), listPeople(), listMembers()]);
   const filtered = Boolean(filters.q || filters.category || filters.owner || filters.uploader);
@@ -34,9 +34,9 @@ export default async function RecipesPage(props: PageProps<"/recipes">) {
         </span>
         <div className="ml-auto flex gap-2">
           <Button asChild variant="outline">
-            <Link href="/recipes/new?mode=scan">
+            <Link href="/recipes/scan">
               <CameraIcon />
-              Scan a recipe
+              Scan recipes
             </Link>
           </Button>
           <Button asChild>
@@ -52,7 +52,7 @@ export default async function RecipesPage(props: PageProps<"/recipes">) {
         <label className="relative min-w-0 flex-[1_1_16rem]">
           <span className="sr-only">Search recipes</span>
           <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input name="q" defaultValue={filters.q} placeholder="Search by name or ingredient" className="pl-9" />
+          <Input name="q" defaultValue={filters.q} placeholder="Search anything: a dish, an ingredient, a brand, a person" className="pl-9" />
         </label>
         <label>
           <span className="sr-only">Category</span>
@@ -87,7 +87,8 @@ export default async function RecipesPage(props: PageProps<"/recipes">) {
         </label>
         <label>
           <span className="sr-only">Sort</span>
-          <NativeSelect name="sort" defaultValue={filters.sort}>
+          <NativeSelect name="sort" defaultValue={filters.sort ?? ""}>
+            <option value="">Best match</option>
             <option value="recent">Recently added</option>
             <option value="most-made">Most made</option>
             <option value="title">A to Z</option>

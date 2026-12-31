@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRightIcon } from "lucide-react";
 
+import { AddDishPhoto } from "@/components/recipe/add-dish-photo";
 import { MadeThis } from "@/components/recipe/made-this";
 import { OriginalCards } from "@/components/recipe/original-cards";
 import { RecipeActions } from "@/components/recipe/recipe-actions";
@@ -90,6 +91,7 @@ export default async function RecipePage(props: PageProps<"/recipes/[id]">) {
           {recipe.tags.length > 0 && <p className="text-[0.8125rem] text-muted-foreground">{recipe.tags.join(", ")}</p>}
           <div className="mt-3 flex flex-wrap gap-2 print:hidden">
             <MadeThis recipeId={recipe.id} title={recipe.title} />
+            <AddDishPhoto recipeId={recipe.id} hasPhoto={recipe.hasDishPhoto} />
             <RecipeActions recipeId={recipe.id} />
           </div>
         </div>
@@ -109,6 +111,12 @@ export default async function RecipePage(props: PageProps<"/recipes/[id]">) {
         aside={<OriginalCards title={recipe.title} images={recipe.originals} />}
         after={
           <>
+            {recipe.sideNotes && (
+              <section className="border-t pt-6">
+                <SectionLabel>Side notes</SectionLabel>
+                <p className="leading-relaxed whitespace-pre-line">{recipe.sideNotes}</p>
+              </section>
+            )}
             {recipe.notes.length > 0 && (
               <section className="border-t pt-6">
                 <SectionLabel>Cook notes</SectionLabel>
