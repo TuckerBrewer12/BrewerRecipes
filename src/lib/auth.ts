@@ -18,7 +18,8 @@ export const getCurrentMember = cache(async (): Promise<Member | null> => {
     .is("removed_at", null)
     .maybeSingle();
   if (error) throw error;
-  return (data as Member | null) ?? null;
+  if (!data) return null;
+  return { id: data.id, name: data.name, phone: data.phone, isAdmin: data.is_admin, largeText: data.large_text };
 });
 
 export async function requireMember(): Promise<Member> {
@@ -29,6 +30,6 @@ export async function requireMember(): Promise<Member> {
 
 export async function requireAdmin(): Promise<Member> {
   const member = await requireMember();
-  if (!member.is_admin) redirect("/");
+  if (!member.isAdmin) redirect("/");
   return member;
 }

@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 
-import { REACTIONS, type Recipe } from "../models";
-import { CATEGORIES, emptyDraft, ingredientLine, recipeDraftSchema, recipeToDraft } from "./draft";
+import { CATEGORIES, REACTIONS, type Recipe } from "..";
+import { emptyDraft, ingredientLine, recipeDraftSchema, recipeToDraft } from "./draft";
 
 const schema = readFileSync("supabase/migrations/20261120000000_init.sql", "utf8");
 const allowed = (column: string) =>
@@ -27,8 +27,8 @@ it("writes an ingredient line with its brand and note", () => {
 it("turns a saved recipe back into a draft without losing anything the editor saves", () => {
   const recipe: Recipe = {
     id: "r", title: "Fudge", category: "Dessert", tags: ["chocolate"], makes: "One pan", prepTime: "5 min", cookTime: null,
-    source: "Joy of Cooking", sideNotes: "Best in winter", owner: { id: "p", name: "Grandma Brewer" }, uploader: { id: "m", name: "Tucker" },
-    editor: null, basedOn: null, createdAt: "", updatedAt: "", originals: [], photoUrl: null, timesMade: 0, lastMade: null, notes: [], comments: [],
+    source: "Joy of Cooking", notes: "Best in winter", owner: { id: "p", name: "Grandma Brewer" }, uploader: { id: "m", name: "Tucker" },
+    editor: null, basedOn: null, createdAt: "", updatedAt: "", originals: [],
     ingredients: [
       { id: "i", section: "For the fudge", quantity: 2, quantityText: "2", unit: "cups", name: "chips", brand: "Nestle", note: "dark", originalText: "2 c chips", linkedRecipe: { id: "x", title: "Chips" } },
     ],

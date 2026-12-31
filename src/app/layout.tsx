@@ -18,7 +18,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const member = await getCurrentMember();
   return (
-    <html lang="en" data-text={member?.large_text ? "large" : undefined} className={`${GeistSans.variable} h-full`}>
+    <html lang="en" data-text={member?.largeText ? "large" : undefined} className={`${GeistSans.variable} h-full`}>
       <body className="min-h-full font-sans">{children}</body>
     </html>
   );
