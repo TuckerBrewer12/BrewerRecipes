@@ -1,10 +1,73 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { requireMember } from "@/lib/auth";
+import { getRecipe } from "@/lib/queries";
+import { ingredientLine, recipeDraftSchema, recipeToDraft, type RecipeDraft } from "@/lib/models";
+import { parseQuantity } from "@/lib/recipe/quantity";
 import { db } from "@/lib/supabase";
+
+async function writeRecipe(draft: RecipeDraft, memberId: string, opts: { id?: string; basedOn?: string } = {}): Promise<string> {
+  const { data, error } = await db().rpc("save_recipe", {
+    p_draft: {
+      ...draft,
+      ingredients: draft.ingredients
+        .filter((i) => i.name.trim())
+        .map((i) => ({ ...i, amount: parseQuantity(i.quantity), originalText: i.originalText?.trim() || ingredientLine(i) })),
+      steps: draft.steps.filter((s) => s.text.trim()),
+      searchText: draft.ingredients.map((i) => [i.brand, i.name].filter(Boolean).join(" ")).join(" "),
+    },
+    p_member: memberId,
+    p_id: opts.id ?? null,
+    p_based_on: opts.basedOn ?? null,
+  });
+  if (error) throw error;
+  return data as string;
+}
+
+export type SaveResult = { error?: string };
+
+export async function saveRecipe(input: RecipeDraft, recipeId?: string): Promise<SaveResult> {
+  const me = await requireMember();
+  const parsed = recipeDraftSchema.safeParse(input);
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Something in the form isn’t right." };
+
+  let id: string;
+  try {
+    id = await writeRecipe(parsed.data, me.id, { id: recipeId });
+  } catch (err) {
+    console.error("save failed", err);
+    return { error: "Couldn’t save. Try again." };
+  }
+  revalidatePath("/recipes");
+  revalidatePath(`/recipes/${id}`);
+  redirect(`/recipes/${id}`);
+}
+
+export async function deleteRecipe(recipeId: string) {
+  const me = await requireMember();
+  const { data } = await db().from("recipes").select("uploader_id").eq("id", recipeId).maybeSingle();
+  if (!data || data.uploader_id !== me.id) throw new Error("Only the person who added a recipe can delete it.");
+  const { error } = await db().from("recipes").update({ deleted_at: new Date().toISOString() }).eq("id", recipeId);
+  if (error) throw error;
+  revalidatePath("/recipes");
+  redirect("/recipes");
+}
+
+export async function copyRecipe(recipeId: string) {
+  const me = await requireMember();
+  const source = await getRecipe(recipeId);
+  if (!source) throw new Error("Recipe not found.");
+  const { data: mine } = await db().from("people").select("name").eq("member_id", me.id).maybeSingle();
+
+  const draft = { ...recipeToDraft(source), ownerName: mine?.name ?? me.name };
+  const id = await writeRecipe(draft, me.id, { basedOn: source.id });
+  revalidatePath("/recipes");
+  redirect(`/recipes/${id}/edit`);
+}
 
 const cookSchema = z.object({
   recipeId: z.string().uuid(),
