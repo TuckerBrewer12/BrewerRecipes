@@ -62,13 +62,14 @@ as $$
   order by 2 desc, 3 desc
 $$;
 
--- Recipes saved before this migration only had ingredient names to search.
+-- Recipes saved before this migration get the same words buildSearchText (src/lib/recipe/search.ts) would give them.
 update recipes r set search_text = concat_ws(' ',
   (select name from people where id = r.owner_person_id),
   r.category,
   array_to_string(r.tags, ' '),
-  (select string_agg(concat_ws(' ', i.name, i.note), ' ' order by i.position) from ingredients i where i.recipe_id = r.id),
+  (select string_agg(concat_ws(' ', i.brand, i.name, i.note), ' ' order by i.position) from ingredients i where i.recipe_id = r.id),
   r.source,
+  r.notes,
   (select string_agg(s.text, ' ' order by s.position) from steps s where s.recipe_id = r.id)
 );
 

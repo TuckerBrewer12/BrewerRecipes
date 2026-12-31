@@ -1,20 +1,39 @@
-// Reads every card in eval/cards and compares it with eval/truth.json.
+// Reads every test card and compares it with what the card really says:
+// the ones we drew (eval/cards, eval/truth.json) and real handwriting (eval/real).
 //   pnpm eval:scan             the app's own two-reader scan (needs ANTHROPIC_API_KEY)
 //   pnpm eval:scan --tesseract the free Tesseract OCR model, for comparison
+//   pnpm eval:scan orange      only cards with "orange" in the name
+//   pnpm eval:scan --cards=DIR a folder of real cards kept out of this repo, laid out like eval/real
 // Passes only at 100%. "Silent" misses are the ones the app would not have asked about.
 import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 
-import { scoreDraft, scoreText, type Score, type Truth } from "./score";
+import { scoreDraft, scoreRealCard, scoreText, type RealTruth, type Score, type Truth } from "./score";
 
-const dir = join(import.meta.dirname, "cards");
-const truths: Truth[] = JSON.parse(readFileSync(join(import.meta.dirname, "truth.json"), "utf8"));
+type AnyTruth = Truth | RealTruth;
+const load = (dir: string, truthFile: string) => {
+  const truths: AnyTruth[] = JSON.parse(readFileSync(truthFile, "utf8"));
+  const files = readdirSync(dir).filter((f) => /\.(jpe?g|png)$/.test(f));
+  const unread = truths.filter((t) => !files.some((f) => f.startsWith(t.id + ".")));
+  if (unread.length) throw new Error(`No picture in ${dir} for: ${unread.map((t) => t.id).join(", ")}`);
+  return files.map((file) => {
+    const truth = truths.find((t) => file.startsWith(t.id + "."));
+    if (!truth) throw new Error(`Nothing in ${truthFile} for ${file}`);
+    return { file, path: join(dir, file), truth };
+  });
+};
+const here = import.meta.dirname;
 const only = process.argv.slice(2).find((a) => !a.startsWith("--"));
-const cards = readdirSync(dir).filter((f) => /\.(jpe?g|png)$/.test(f) && (!only || f.includes(only)));
+const folder = process.argv.find((a) => a.startsWith("--cards="))?.slice("--cards=".length);
+const cards = (
+  folder
+    ? load(folder, join(folder, "truth.json"))
+    : [...load(join(here, "cards"), join(here, "truth.json")), ...load(join(here, "real"), join(here, "real", "truth.json"))]
+).filter((c) => !only || c.file.includes(only));
 const free = process.argv.includes("--tesseract");
 
-let read: (truth: Truth, image: Buffer) => Promise<Score>;
+let read: (truth: AnyTruth, image: Buffer) => Promise<Score>;
 let done = async () => {};
 if (free) {
   const { createWorker } = await import("tesseract.js");
@@ -27,10 +46,11 @@ if (free) {
     console.error("Set ANTHROPIC_API_KEY first (see .env.example). Nothing was tested.");
     process.exit(2);
   }
-  const { scanRecipe } = await import("../src/lib/ai");
+  const { scanRecipe, READ_ONCE } = await import("../src/lib/ai");
   read = async (truth, image) => {
     const { draft, warnings } = await scanRecipe([{ data: new Uint8Array(image), mediaType: "image/jpeg" }], []);
-    return scoreDraft(truth, draft, warnings);
+    if (warnings.includes(READ_ONCE)) throw new Error("only one of the two models read it, so this card was not really tested");
+    return "card" in truth ? scoreRealCard(truth, draft, warnings) : scoreDraft(truth, draft, warnings);
   };
 }
 
@@ -40,22 +60,20 @@ const queue = [...cards];
 await Promise.all(
   Array.from({ length: free ? 1 : 4 }, async () => {
     for (let card = queue.shift(); card; card = queue.shift()) {
-      const truth = truths.find((t) => card!.startsWith(t.id + "."));
-      if (!truth) throw new Error(`No entry in truth.json for ${card}`);
       const start = performance.now();
       try {
-        const s = await read(truth, readFileSync(join(dir, card)));
+        const s = await read(card.truth, readFileSync(card.path));
         const secs = (performance.now() - start) / 1000;
         times.push(secs);
         right += s.right;
         total += s.total;
         if (s.misses.length === 0) perfect++;
         silent += s.misses.filter((m) => !m.flagged).length;
-        console.log(`${s.misses.length ? "MISS" : "ok  "} ${card}  ${s.right}/${s.total}  ${secs.toFixed(1)}s`);
+        console.log(`${s.misses.length ? "MISS" : "ok  "} ${card.file}  ${s.right}/${s.total}  ${secs.toFixed(1)}s`);
         if (!free) for (const m of s.misses) console.log(`       ${m.flagged ? "flagged" : "SILENT "}  wanted “${m.wanted}”  got “${m.got}”`);
       } catch (err) {
         failed++;
-        console.log(`FAIL ${card}  ${err instanceof Error ? err.message : err}`);
+        console.log(`FAIL ${card.file}  ${err instanceof Error ? err.message : err}`);
       }
     }
   }),

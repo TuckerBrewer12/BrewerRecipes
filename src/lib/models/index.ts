@@ -1,11 +1,14 @@
-export * from "./category";
-export * from "./comment";
-export * from "./cook-log";
-export * from "./ingredient";
-export * from "./member";
-export * from "./person";
-export * from "./post";
-export * from "./reaction";
-export * from "./recipe";
-export * from "./recipe-image";
-export * from "./step";
+export * from "./people/member";
+export * from "./people/person";
+
+export * from "./recipe/category";
+export * from "./recipe/draft";
+export * from "./recipe/ingredient";
+export * from "./recipe/recipe";
+export * from "./recipe/recipe-ref";
+export * from "./recipe/step";
+
+export * from "./activity/comment";
+export * from "./activity/cook-log";
+export * from "./activity/post";
+export * from "./activity/reaction";

@@ -1,17 +1,15 @@
 import "server-only";
 import { anthropic } from "@ai-sdk/anthropic";
-import { openai } from "@ai-sdk/openai";
-import { generateText, Output, transcribe, type ModelMessage } from "ai";
+import { generateText, Output, type ModelMessage } from "ai";
 import { z } from "zod";
 
 import { crossCheck, type CrossCheck } from "@/lib/recipe/crosscheck";
-import { CATEGORIES, newKey, type RecipeDraft } from "@/lib/recipe/draft";
+import { CATEGORIES, newKey, type RecipeDraft } from "@/lib/models";
 
 const PARSE_MODEL = anthropic(process.env.SCAN_MODEL || "claude-sonnet-5-6");
 // A different model on purpose: two readers rarely misread the same word the same way.
 const CHECK_MODEL = anthropic(process.env.SCAN_CHECK_MODEL || "claude-opus-5-6");
 const SEARCH_MODEL = anthropic("claude-haiku-5-5");
-const TRANSCRIBE_MODEL = openai.transcription("gpt-4o-mini-transcribe");
 
 const aiRecipeSchema = z.object({
   title: z.string().describe("Recipe title. Make a short sensible one if the card has none."),
@@ -57,7 +55,7 @@ const aiRecipeSchema = z.object({
 });
 
 const INSTRUCTIONS = `You turn family recipes into structured data for a family recipe website.
-The input is a photo of a recipe card or cookbook page (possibly handwritten, possibly several photos of one recipe), or a transcript of someone reading a recipe aloud.
+The input is a photo of a recipe card or cookbook page (possibly handwritten, possibly several photos of one recipe).
 
 Rules:
 - Copy quantities and units exactly as written. Do not convert or round.
@@ -69,21 +67,18 @@ Rules:
 - If something is unreadable or ambiguous, make your best guess and explain briefly in "uncertain". Never invent ingredients that aren't there.
 - If the photos are not a recipe, return a title of "Not a recipe" and empty lists.`;
 
-export type ParsedRecipe = { draft: RecipeDraft; transcript?: string };
-
-export async function parseRecipe(input: {
-  images?: { data: Uint8Array; mediaType: string }[];
-  transcript?: string;
+async function parseRecipe(input: {
+  images: { data: Uint8Array; mediaType: string }[];
   knownPeople: string[];
+  signal?: AbortSignal;
 }): Promise<RecipeDraft> {
   const content: Extract<ModelMessage, { role: "user" }>["content"] = [];
-  for (const img of input.images ?? []) {
+  for (const img of input.images) {
     content.push({ type: "file", mediaType: img.mediaType, data: img.data });
   }
   content.push({
     type: "text",
     text:
-      (input.transcript ? `Transcript:\n${input.transcript}\n\n` : "") +
       `People already in the family list (use the same spelling if the card names one of them): ${input.knownPeople.join(", ") || "none yet"}.`,
   });
 
@@ -92,6 +87,7 @@ export async function parseRecipe(input: {
     system: INSTRUCTIONS,
     messages: [{ role: "user", content }],
     output: Output.object({ schema: aiRecipeSchema }),
+    abortSignal: input.signal,
   });
 
   return toDraft(output);
@@ -103,31 +99,34 @@ const TRANSCRIBE_CARD = `Copy out every word on this recipe card or page, exactl
 It may be in cursive. Do not fix spelling, convert amounts, reorder, summarize or add anything.
 Write fractions like 1/2. Leave out words that are crossed out. If you cannot read a word, write [?].`;
 
-export async function transcribeCard(images: Photo[]): Promise<string> {
+async function transcribeCard(images: Photo[], signal?: AbortSignal): Promise<string> {
   const { text } = await generateText({
     model: CHECK_MODEL,
     system: TRANSCRIBE_CARD,
     messages: [{ role: "user", content: images.map((i) => ({ type: "file" as const, mediaType: i.mediaType, data: i.data })) }],
+    abortSignal: signal,
   });
   return text;
 }
 
+export const READ_ONCE = "This one was only read once, so check it closely against the photo.";
+
 /** Reads the photos twice, at the same time, with two models, and flags every disagreement. */
-export async function scanRecipe(images: Photo[], knownPeople: string[]): Promise<CrossCheck> {
+export async function scanRecipe(images: Photo[], knownPeople: string[], signal: AbortSignal = AbortSignal.timeout(45_000)): Promise<CrossCheck> {
   const [draft, second] = await Promise.all([
-    parseRecipe({ images, knownPeople }),
-    transcribeCard(images).catch((err) => {
+    parseRecipe({ images, knownPeople, signal }),
+    transcribeCard(images, signal).catch((err) => {
       console.error("second reading failed", err);
       return null;
     }),
   ]);
-  if (second === null) return { draft, warnings: ["This one was only read once, so check it closely against the photo."] };
+  if (second === null) return { draft, warnings: [READ_ONCE] };
   return crossCheck(draft, second);
 }
 
-/** Other words to search for when nothing matched, like "something cozy" → stew, soup. Empty if the AI is off or slow. */
+/** Other words to search for when nothing matched, like "something cozy" → stew, soup. Throws if the AI is off or slow. */
 export async function suggestSearchTerms(q: string): Promise<string[]> {
-  if (!process.env.ANTHROPIC_API_KEY) return [];
+  if (!process.env.ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY is not set");
   try {
     const { output } = await generateText({
       model: SEARCH_MODEL,
@@ -140,13 +139,8 @@ export async function suggestSearchTerms(q: string): Promise<string[]> {
     return output.terms.map((t) => t.toLowerCase().trim()).filter(Boolean).slice(0, 8);
   } catch (err) {
     console.error("search suggestions failed", err);
-    return [];
+    throw err;
   }
-}
-
-export async function transcribeAudio(audio: Uint8Array): Promise<string> {
-  const { text } = await transcribe({ model: TRANSCRIBE_MODEL, audio });
-  return text;
 }
 
 function toDraft(ai: z.infer<typeof aiRecipeSchema>): RecipeDraft {

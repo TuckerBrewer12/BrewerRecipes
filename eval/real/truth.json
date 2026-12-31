@@ -1,0 +1,55 @@
+[
+ {
+  "id": "orange-cake",
+  "card": "Orange Cake.\n1 cup white Sugar\n1/2 \" Crisco (some butter)?\n2 Eggs.\n1/2 cup sour cream\nJuice of one small Calif. Orange {Wash well}\ngrind orange + 1 cup raisins\n2 cups pastry flour (after sifting)\n1 level teasp Soda\nSalt. - Vanilla\nBake in Angel food cake tin grease well\nand lightly flour tin {400° for 40 min}",
+  "title": "Orange Cake",
+  "ingredients": [
+   "1 cup white sugar",
+   "1/2 cup Crisco (some butter)?",
+   "2 eggs",
+   "1/2 cup sour cream",
+   "Juice of one small [Calif.|California] orange [|wash well]",
+   "1 cup raisins",
+   "2 cups pastry flour (after sifting)",
+   "1 level teasp soda",
+   "Salt",
+   "Vanilla"
+  ],
+  "steps": [
+   "grind orange + [1 cup|] raisins",
+   "Bake in Angel food cake tin",
+   "grease well and lightly flour tin"
+  ],
+  "anywhere": [
+   "wash well",
+   "400",
+   "40 min"
+  ]
+ },
+ {
+  "id": "apple-cake",
+  "card": "Apple Cake (M Wiltmann)\n1 1/2 c flour\n1 T baking powder\n} sift together\n1/4 # butter\n2/3 c sugar\n1/2 lemon rind\n3 eggs seperated\n} cream\nAdd flour + milk alternately (1/4 c\nmilk) Fold in beaten egg whites.\nPlaces apple slices on top.\nBake 45 mins in 350° oven.\nGlaze - sugar - 1 t vanilla -\nwater.",
+  "title": "Apple Cake",
+  "ingredients": [
+   "1 1/2 c flour",
+   "1 T baking powder",
+   "1/4 # butter",
+   "2/3 c sugar",
+   "1/2 lemon rind",
+   "3 eggs [seperated|separated]"
+  ],
+  "steps": [
+   "[sift together|sift flour baking powder together]",
+   "cream",
+   "Add flour + milk alternately",
+   "Fold in beaten egg whites",
+   "[Places|Place] apple slices on top",
+   "Bake 45 mins in 350° oven"
+  ],
+  "anywhere": [
+   "1/4 c milk",
+   "Glaze",
+   "sugar 1 t vanilla water"
+  ]
+ }
+]

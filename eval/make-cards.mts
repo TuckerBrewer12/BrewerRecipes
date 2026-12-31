@@ -1,5 +1,5 @@
 // Draws the test cards in eval/cards from truth.json: cursive fonts, tilted, with paper grain.
-// These stand in for real handwriting until the family adds photos of real cards.
+// Real handwriting is in eval/real.
 import { mkdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
