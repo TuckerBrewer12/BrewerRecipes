@@ -34,7 +34,7 @@ export function NewRecipe({ people }: { people: string[] }) {
           Scan photos
         </Link>
       </Button>
-      <RecipeForm initial={blank} people={people} onSaved={setSaved} />
+      <RecipeForm initial={blank} people={people} onSaved={(title) => setSaved(title)} />
     </>
   );
 }

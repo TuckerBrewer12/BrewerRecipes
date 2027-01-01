@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronRightIcon, PencilIcon } from "lucide-react";
+import { ChevronRightIcon, CopyIcon, PencilIcon } from "lucide-react";
 import { cache } from "react";
 
 import { CookAdded } from "@/components/cook-log/cook-added";
 import { CookNotes } from "@/components/cook-log/cook-notes";
 import { MadeThis } from "@/components/cook-log/made-this";
+import { CommentBox } from "@/components/feed/comment-box";
+import { CommentItem } from "@/components/feed/comment-item";
 import { JustDone } from "@/components/recipe/just-done";
 import { OriginalCard } from "@/components/recipe/original-card";
 import { PrintButton } from "@/components/recipe/print-button";
@@ -18,6 +20,7 @@ import { isMyCook } from "@/lib/cook-log";
 import { getRecipe } from "@/lib/recipe/get";
 import { mayChange } from "@/lib/recipe/remove";
 import { requireMember } from "@/lib/sign-in/current-member";
+import { possessive, whoseTitle } from "@/lib/utils";
 
 const load = cache(getRecipe);
 
@@ -26,7 +29,6 @@ export async function generateMetadata(props: PageProps<"/recipes/[id]">): Promi
   return { title: (await load((await props.params).id))?.title ?? "Recipe" };
 }
 
-const possessive = (name: string) => (name.endsWith("s") ? `${name}’` : `${name}’s`);
 // The server's clock is in UTC, which is already tomorrow on a US evening. "2027-01-01" is a day, not a time.
 const day = (iso: string) =>
   new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: iso.length === 10 ? "UTC" : "America/New_York" });
@@ -54,6 +56,13 @@ export default async function RecipePage(props: PageProps<"/recipes/[id]">) {
         <JustDone>
           <Alert kind="success" title="Your changes are saved">
             Everyone in the family sees the new version.
+          </Alert>
+        </JustDone>
+      )}
+      {just === "copied" && (
+        <JustDone>
+          <Alert kind="success" title="Your copy is saved">
+            It’s in the library for everyone to see.
           </Alert>
         </JustDone>
       )}
@@ -90,8 +99,7 @@ export default async function RecipePage(props: PageProps<"/recipes/[id]">) {
               <p className="text-sm text-muted-foreground">
                 Based on{" "}
                 <Link href={`/recipes/${recipe.basedOn.id}`} className="underline underline-offset-2 hover:text-foreground">
-                  {recipe.basedOn.ownerName && `${possessive(recipe.basedOn.ownerName)} `}
-                  {recipe.basedOn.title}
+                  {whoseTitle(recipe.basedOn.title, recipe.basedOn.ownerName)}
                 </Link>
               </p>
             )}
@@ -117,6 +125,12 @@ export default async function RecipePage(props: PageProps<"/recipes/[id]">) {
               </Button>
             )}
             <PrintButton />
+            <Button asChild variant="outline">
+              <Link href={`/recipes/${recipe.id}/copy`}>
+                <CopyIcon aria-hidden />
+                Make a copy
+              </Link>
+            </Button>
           </div>
         </div>
       </div>
@@ -134,6 +148,17 @@ export default async function RecipePage(props: PageProps<"/recipes/[id]">) {
               </section>
             )}
             <CookNotes notes={recipe.cookNotes} meId={me.id} />
+            <section className="border-t pt-[1.5em] print:hidden">
+              <h2 className="mb-[0.25em] text-lg leading-[1.3] font-semibold">Comments</h2>
+              <ul>
+                {recipe.comments.map((c) => (
+                  <CommentItem key={c.id} comment={c} canDelete={me.isAdmin || me.id === c.author.id} />
+                ))}
+              </ul>
+              <div className="mt-[0.75em]">
+                <CommentBox recipeId={recipe.id} />
+              </div>
+            </section>
           </>
         }
       />
