@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { CameraIcon } from "lucide-react";
+import { CameraIcon, MicIcon } from "lucide-react";
 
 import { RecipeForm } from "@/components/recipe/recipe-form";
 import { RecipeSaved } from "@/components/recipe/recipe-saved";
 import { Button } from "@/components/ui/button";
 import { emptyDraft } from "@/lib/models";
 
-export function NewRecipe({ people }: { people: string[] }) {
+export function NewRecipe({ people, aloud }: { people: string[]; aloud: boolean }) {
   const [blank, setBlank] = useState(() => emptyDraft());
   const [saved, setSaved] = useState<string>();
 
@@ -28,12 +28,22 @@ export function NewRecipe({ people }: { people: string[] }) {
   return (
     <>
       <h1 className="text-2xl font-semibold tracking-[-0.015em]">Add a recipe</h1>
-      <Button asChild variant="outline" className="my-[1.25em] max-sm:w-full">
-        <Link href="/recipes/new/scan">
-          <CameraIcon aria-hidden />
-          Scan photos
-        </Link>
-      </Button>
+      <div className="my-[1.25em] flex flex-col gap-[0.5em] sm:flex-row">
+        <Button asChild variant="outline">
+          <Link href="/recipes/new/scan">
+            <CameraIcon aria-hidden />
+            Scan photos
+          </Link>
+        </Button>
+        {aloud && (
+          <Button asChild variant="outline">
+            <Link href="/recipes/new/aloud">
+              <MicIcon aria-hidden />
+              Read it aloud
+            </Link>
+          </Button>
+        )}
+      </div>
       <RecipeForm initial={blank} people={people} onSaved={setSaved} />
     </>
   );

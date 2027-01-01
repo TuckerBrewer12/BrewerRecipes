@@ -14,14 +14,12 @@ import { Textarea } from "@/components/ui/textarea";
 import type { RecipeDraft } from "@/lib/models";
 import { applyAnswers, type DetailField, type MissingAnswers, type MissingInfo } from "@/lib/recipe/missing";
 
-const NOT_SAID = "The card doesn’t say.";
-
-const DETAILS: Record<DetailField, { question: string; why: string; label: string; placeholder: string }> = {
+const DETAILS: Record<DetailField, { question: string; why?: string; label: string; placeholder: string }> = {
   title: { question: "What is this recipe called?", why: "There’s no title on the card.", label: "Title", placeholder: "Espresso Brownies" },
   ownerName: { question: "Whose recipe is it?", why: "There’s no name on the card.", label: "Person", placeholder: "" },
-  makes: { question: "How much does it make?", why: NOT_SAID, label: "Makes", placeholder: "One 8×8 pan, or 12 cookies" },
-  prepTime: { question: "How long is the prep?", why: NOT_SAID, label: "Prep", placeholder: "15 min" },
-  cookTime: { question: "How long does it cook?", why: NOT_SAID, label: "Cook", placeholder: "30–40 min" },
+  makes: { question: "How much does it make?", label: "Makes", placeholder: "One 8×8 pan, or 12 cookies" },
+  prepTime: { question: "How long is the prep?", label: "Prep", placeholder: "15 min" },
+  cookTime: { question: "How long does it cook?", label: "Cook", placeholder: "30–40 min" },
 };
 
 function Question({ ask, why, children }: { ask: string; why: string; children: React.ReactNode }) {
@@ -39,12 +37,15 @@ export function MissingForm({
   missing,
   people,
   photoUrls,
+  heard,
   onDone,
 }: {
   draft: RecipeDraft;
   missing: MissingInfo;
   people: string[];
-  photoUrls: string[];
+  photoUrls?: string[];
+  /** What someone said, when the recipe was read aloud and there is no card. */
+  heard?: string;
   onDone: (draft: RecipeDraft) => void;
 }) {
   const [answers, setAnswers] = useState<MissingAnswers>({ details: {}, ingredients: {}, steps: {} });
@@ -61,19 +62,23 @@ export function MissingForm({
       }}
     >
       <div>
-        <h1 className="text-2xl font-semibold tracking-[-0.015em]">A few things the card didn’t say</h1>
+        <h1 className="text-2xl font-semibold tracking-[-0.015em]">{heard ? "A few things you didn’t say" : "A few things the card didn’t say"}</h1>
         <p className="mt-[0.4em] text-muted-foreground">Fill in what you know and leave the rest blank. You can add it later.</p>
       </div>
 
       <Dialog>
         <DialogTrigger asChild>
           <Button type="button" variant="outline" className="sm:self-start">
-            <ZoomInIcon aria-hidden />
-            Look at the card
+            {!heard && <ZoomInIcon aria-hidden />}
+            {heard ? "See what we heard" : "Look at the card"}
           </Button>
         </DialogTrigger>
-        <DialogContent title="The card" description="Zoom in, then move the photo around." className="sm:max-w-[44em]">
-          <PhotoViewer urls={photoUrls} />
+        <DialogContent
+          title={heard ? "What we heard" : "The card"}
+          description={heard ? "Everything you said, as it was written down." : "Zoom in, then move the photo around."}
+          className="sm:max-w-[44em]"
+        >
+          {heard ? <p className="max-h-[50vh] overflow-y-auto whitespace-pre-line">{heard}</p> : <PhotoViewer urls={photoUrls ?? []} />}
           <DialogFooter>
             <DialogClose asChild>
               <Button type="button">Done</Button>
@@ -86,7 +91,7 @@ export function MissingForm({
         const { question, why, label, placeholder } = DETAILS[field];
         const value = answers.details[field] ?? "";
         return (
-          <Question key={field} ask={question} why={why}>
+          <Question key={field} ask={question} why={heard ? "You didn’t say." : (why ?? "The card doesn’t say.")}>
             {field === "ownerName" ? (
               <PersonSelect label={label} people={people} value={value} onChange={(name) => setDetail(field, name)} />
             ) : (
@@ -103,7 +108,7 @@ export function MissingForm({
         if (!ingredient) return null;
         const answer = answers.ingredients[key];
         return (
-          <Question key={key} ask={`How much ${ingredient.name}?`} why="It’s on the card with no amount.">
+          <Question key={key} ask={`How much ${ingredient.name}?`} why={heard ? "You didn’t say an amount." : "It’s on the card with no amount."}>
             <div className="grid grid-cols-2 gap-[0.75em]">
               <Field label="Amount" className="min-w-0">
                 <Input value={answer?.quantity ?? ""} autoComplete="off" onChange={(e) => setAmount(key, ingredient.unit, { quantity: e.target.value })} />

@@ -1,13 +1,21 @@
 import * as React from "react";
 import type { LucideIcon } from "lucide-react";
 
+import { cn } from "@/lib/utils";
+
+function Spinner({ className }: { className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn("size-[2em] shrink-0 animate-spin rounded-full border-[3px] border-border border-t-primary motion-reduce:animate-none", className)}
+    />
+  );
+}
+
 function Working({ children }: { children: React.ReactNode }) {
   return (
     <div role="status" className="flex items-center gap-[0.9em]">
-      <span
-        aria-hidden
-        className="size-[2em] shrink-0 animate-spin rounded-full border-[3px] border-border border-t-primary motion-reduce:animate-none"
-      />
+      <Spinner />
       <span>{children}</span>
     </div>
   );
@@ -58,4 +66,4 @@ function Empty({
   );
 }
 
-export { Empty, Progress, Working };
+export { Empty, Progress, Spinner, Working };
