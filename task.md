@@ -17,7 +17,7 @@ Scanning a card needs Tucker's **Anthropic** API key, and adding a recipe by voi
 
 4. Each should answer "Saved ... in the backend." Then tick this: - [ ] both keys are in.
 
-The app reads them from the backend. Nobody, including Tucker, can read them back with their own key. To change one, run its line again. Each scan and voice recipe then costs a little on Tucker's accounts, so a spending limit on both is a good idea.
+The app reads them from the backend, and notices a new one within 5 minutes. Nobody, including Tucker, can read them back with their own key. To change one, run its line again. Each scan and voice recipe then costs a little on Tucker's accounts, so a spending limit on both is a good idea.
 
 ## Prompt for Tucker's agent
 
@@ -36,6 +36,7 @@ The app reads them from the backend. Nobody, including Tucker, can read them bac
 
 - **#34 is merged into `main`.** Henry asked for it. Tucker had asked to hold merges, so please tell Tucker. Nothing else has been merged, and we will keep holding the rest.
 - **#35 is now small.** Henry said we don't need components right now, so the screens, components, sign-in and API routes are out of it. What is left sits on #34: scanning and its test, search, and saving.
+- **We made one small change in `src/lib/ai.ts`, which is yours.** Before it uses a model, it gets the Anthropic key from the backend (`src/lib/keys.ts`) when `.env.local` doesn't have one. The instructions and models are as you left them. Please keep the two `needKey()` lines.
 - **The database is now our own backend, not Supabase.** Henry asked for it. The code is in [`backend/`](backend/README.md), and a shared one is running. To use it:
   1. Ask Tucker for the file Henry sends. It holds `SUPABASE_URL` and a key made for Tucker. Put both lines in `.env.local`, and never in this repo, an issue or a pull request.
   2. Nothing in the app changes: `supabase-js` works as it is. Calls without it must send the key in the `apikey` header.
