@@ -140,14 +140,16 @@ async function storage(req, res, route, url) {
   throw new Refused(405, "MethodNotAllowed", "Method not allowed");
 }
 
+/** supabase-js sends the key in both headers. Hornet's public addresses drop Authorization. */
 function requireKey(req) {
-  const key = req.headers.authorization?.replace(/^Bearer /i, "") ?? "";
+  const key = req.headers.authorization?.replace(/^Bearer /i, "") ?? req.headers.apikey ?? "";
   if (!same(key, SERVICE_KEY)) throw new Refused(401, "Unauthorized", "Invalid key");
 }
 
 const keepAlive = new http.Agent({ keepAlive: true });
 function forward(req, res, target) {
   const { host, connection, ...headers } = req.headers;
+  headers.authorization = `Bearer ${SERVICE_KEY}`; // already checked, and PostgREST reads only this header
   return new Promise((resolve, reject) => {
     const up = http.request(target, { method: req.method, headers, agent: keepAlive }, (answer) => {
       res.writeHead(answer.statusCode, answer.headers);
