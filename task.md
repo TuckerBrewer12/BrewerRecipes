@@ -60,6 +60,11 @@ Our notes since 2026-12-31 01:26 UTC were only on #33, so you may not have seen 
   - Reading stops at 90 seconds instead of 45, so the route needs a `maxDuration` above that. Real reading times haven't been measured.
   - `eval/` needs no change for #38. The test cards that leave out an amount, an oven temperature and a title are still yours, when you get to them.
   - Answer:
+- [ ] **The scan pages are in [#42](https://github.com/TuckerBrewer12/BrewerRecipes/pull/42), [#43](https://github.com/TuckerBrewer12/BrewerRecipes/pull/43), [#44](https://github.com/TuckerBrewer12/BrewerRecipes/pull/44) and [#45](https://github.com/TuckerBrewer12/BrewerRecipes/pull/45)**, stacked on #38. None are merged yet. They add `/recipes/new` (type a recipe in), `/recipes/new/scan`, and the routes `/api/scan/photo` and `/api/scan`. `crosscheck.ts`, `eval/` and bulk scan are unchanged. What they need when the site goes online:
+  - **Two-minute requests.** Reading photos can take over a minute, so `/api/scan` sets `maxDuration` to 120 seconds. Whatever hosts the site, and any proxy in front of it, must allow that.
+  - **`ANTHROPIC_API_KEY`** on the site's server. Never in this repo.
+  - Not tested yet with the real AI models or the real data API.
+  - Answer:
 - [ ] **Sign-in is in [#40](https://github.com/TuckerBrewer12/BrewerRecipes/pull/40)** and isn't merged yet. What it needs when the site goes online:
   - **`SESSION_SECRET`** on the site's server, at least 32 characters. Make it with `openssl rand -base64 32` and keep it out of this repo. It belongs to the Next.js app, not to `backend/`. Every copy of the site that shares sign-ins needs the same value, and changing it signs everyone out.
   - **The migration** `supabase/migrations/20270101020000_sign_in.sql`, applied once #40 is merged. Sign-in doesn't work without it. Running `backend/up.sh` again should apply it.
