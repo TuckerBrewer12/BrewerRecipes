@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
 import { deleteComment } from "@/app/actions/posts";
@@ -16,7 +17,9 @@ export function CommentItem({ comment, canDelete }: { comment: Comment; canDelet
     <li className="flex gap-[0.625em] py-[0.6em]">
       <Avatar>{initials(comment.author.name)}</Avatar>
       <div className="min-w-0 flex-1">
-        <span className="font-medium">{comment.author.name}</span>{" "}
+        <Link href={`/members/${comment.author.id}`} className="focus-outline rounded-sm font-medium hover:underline">
+          {comment.author.name}
+        </Link>{" "}
         <span className="text-muted-foreground">
           · <When at={comment.createdAt} />
         </span>

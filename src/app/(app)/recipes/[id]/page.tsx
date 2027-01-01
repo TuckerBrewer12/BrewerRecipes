@@ -4,6 +4,9 @@ import { notFound } from "next/navigation";
 import { ChevronRightIcon, PencilIcon } from "lucide-react";
 import { cache } from "react";
 
+import { CookAdded } from "@/components/cook-log/cook-added";
+import { CookNotes } from "@/components/cook-log/cook-notes";
+import { MadeThis } from "@/components/cook-log/made-this";
 import { JustDone } from "@/components/recipe/just-done";
 import { OriginalCard } from "@/components/recipe/original-card";
 import { PrintButton } from "@/components/recipe/print-button";
@@ -11,6 +14,7 @@ import { NoPhoto } from "@/components/recipe/recipe-card";
 import { RecipeView } from "@/components/recipe/recipe-view";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { isMyCook } from "@/lib/cook-log";
 import { getRecipe } from "@/lib/recipe/get";
 import { mayChange } from "@/lib/recipe/remove";
 import { requireMember } from "@/lib/sign-in/current-member";
@@ -31,7 +35,8 @@ export default async function RecipePage(props: PageProps<"/recipes/[id]">) {
   const me = await requireMember();
   const recipe = await load((await props.params).id);
   if (!recipe) notFound();
-  const { just } = await props.searchParams;
+  const { just, cook } = await props.searchParams;
+  const myCook = just === "made" && typeof cook === "string" && (await isMyCook(cook, recipe.id, me.id)) && cook;
 
   const byline = [
     `Added by ${recipe.uploader.name}`,
@@ -50,6 +55,11 @@ export default async function RecipePage(props: PageProps<"/recipes/[id]">) {
           <Alert kind="success" title="Your changes are saved">
             Everyone in the family sees the new version.
           </Alert>
+        </JustDone>
+      )}
+      {myCook && (
+        <JustDone key={myCook}>
+          <CookAdded cookId={myCook} recipe={{ id: recipe.id, title: recipe.title }} times={recipe.timesMade} />
         </JustDone>
       )}
       <nav aria-label="Breadcrumb" className="flex items-center gap-[0.35em] text-sm text-muted-foreground print:hidden">
@@ -97,6 +107,7 @@ export default async function RecipePage(props: PageProps<"/recipes/[id]">) {
             </dl>
           )}
           <div className="mt-[1.25em] flex flex-wrap gap-[0.5em] max-sm:*:flex-auto print:hidden">
+            <MadeThis recipe={{ id: recipe.id, title: recipe.title }} />
             {mayChange(recipe, me) && (
               <Button asChild variant="outline">
                 <Link href={`/recipes/${recipe.id}/edit`}>
@@ -115,12 +126,15 @@ export default async function RecipePage(props: PageProps<"/recipes/[id]">) {
         steps={recipe.steps}
         originals={recipe.originals.length > 0 && <OriginalCard title={recipe.title} photos={recipe.originals.map((o) => o.url)} />}
         notes={
-          recipe.notes && (
-            <section className="border-t pt-[1.5em]">
-              <h2 className="text-lg leading-[1.3] font-semibold">Side notes</h2>
-              <p className="mt-[0.4em] whitespace-pre-line">{recipe.notes}</p>
-            </section>
-          )
+          <>
+            {recipe.notes && (
+              <section className="border-t pt-[1.5em]">
+                <h2 className="text-lg leading-[1.3] font-semibold">Side notes</h2>
+                <p className="mt-[0.4em] whitespace-pre-line">{recipe.notes}</p>
+              </section>
+            )}
+            <CookNotes notes={recipe.cookNotes} meId={me.id} />
+          </>
         }
       />
     </article>

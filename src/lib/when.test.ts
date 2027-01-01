@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { when } from "@/lib/when";
 
 const now = new Date("2027-01-15T20:00:00Z"); // a Friday, noon in California
-const at = (moment: string, timeZone = "America/Los_Angeles") => when(moment, now, timeZone);
+const at = (moment: string, timeZone = "America/Los_Angeles") => when(moment, now, { timeZone });
 
 describe("when", () => {
   it("counts minutes and hours on the first day", () => {
@@ -31,6 +31,14 @@ describe("when", () => {
     expect(at("2027-01-16")).toBe("Today");
     expect(at("2027-01-14")).toBe("Yesterday");
     expect(at("2027-01-10")).toBe("Sunday");
+  });
+
+  it("gives the day and the date in a list of days", () => {
+    const day = (date: string) => when(date, now, { weekday: true });
+    expect(day("2027-01-15")).toBe("Today");
+    expect(day("2027-01-14")).toBe("Yesterday");
+    expect(day("2027-01-10")).toBe("Sunday, Jan 10");
+    expect(day("2026-11-17")).toBe("Tuesday, Nov 17, 2026");
   });
 
   it("treats a clock that runs behind as just now", () => {

@@ -92,3 +92,9 @@ insert into posts (id, author_id, caption, created_at) values
   ('00000000-0000-4000-8000-000000000304', '00000000-0000-4000-8000-000000000002', 'Soup again, because it was that good.', '2026-06-01 20:00Z');
 insert into post_photos (post_id, path) values ('00000000-0000-4000-8000-000000000304', 'soup.jpg');
 insert into post_recipes (post_id, recipe_id) values ('00000000-0000-4000-8000-000000000304', '00000000-0000-4000-8000-000000000112');
+
+-- The cook log and profiles. Each Robin has just made the lemon bars, for the "Added to the cook log" picture.
+insert into cook_logs (id, recipe_id, member_id, cooked_on, note, created_at) values
+  ('00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000201', '00000000-0000-4000-8000-000000000001', '2026-02-07', 'Used a little less sugar. Still plenty sweet.', '2026-02-07 20:00Z'),
+  ('00000000-0000-4000-8000-000000000402', '00000000-0000-4000-8000-000000000201', '00000000-0000-4000-8000-000000000002', '2026-02-07', E'Doubled it.\nNo leftovers.', '2026-02-07 21:00Z'),
+  ('00000000-0000-4000-8000-000000000403', '00000000-0000-4000-8000-000000000203', '00000000-0000-4000-8000-000000000003', '2026-02-01', null, '2026-02-01 20:00Z');
