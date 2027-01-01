@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { PlusIcon, ZoomInIcon } from "lucide-react";
 
-import { saveNewRecipe } from "@/app/actions/recipes";
+import { saveNewRecipe, saveRecipeChanges } from "@/app/actions/recipes";
 import { Heard } from "@/components/aloud/heard";
 import { IngredientRow } from "@/components/recipe/ingredient-row";
 import { PersonSelect } from "@/components/recipe/person-select";
@@ -32,6 +32,8 @@ import {
   type StepDraft,
 } from "@/lib/models";
 import { MAX_PHOTOS } from "@/lib/photo-limits";
+import type { Editing } from "@/lib/recipe/save";
+import type { Submitted } from "@/lib/recipe/submit";
 
 const FAILED = "Your changes are still here. Check your connection and try again.";
 
@@ -52,6 +54,8 @@ export function RecipeForm({
   notice,
   photos,
   heard,
+  editing,
+  cards = [],
   onSaved,
 }: {
   heading?: string;
@@ -61,6 +65,10 @@ export function RecipeForm({
   photos?: FormPhotos;
   /** What someone said, for a recipe read aloud. Shown where a scan shows its photos. */
   heard?: string;
+  /** The saved recipe being changed. Left out for a new one. */
+  editing?: Editing;
+  /** Links to the photos already saved with it, to look at while changing it. */
+  cards?: string[];
   onSaved: (title: string) => void;
 }) {
   const router = useRouter();
@@ -69,6 +77,7 @@ export function RecipeForm({
   const [needsTitle, setNeedsTitle] = useState(false);
   const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
+  const [newer, setNewer] = useState<{ by: string; openedAt: string }>();
   const [leaving, setLeaving] = useState(false);
   const [comparing, setComparing] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -113,17 +122,24 @@ export function RecipeForm({
     setAdding(false);
   }
 
-  async function save() {
+  async function save(openedAt = editing?.openedAt) {
     setError(undefined);
+    setNewer(undefined);
     const missingTitle = !draft.title.trim();
     // The alert has to be on the page before it can be scrolled to.
     flushSync(() => setNeedsTitle(missingTitle));
     if (missingTitle) return top.current?.scrollIntoView();
     setSaving(true);
-    const result = await saveNewRecipe(current()).catch(() => ({ id: undefined, error: FAILED }));
+    const sent = editing && openedAt ? saveRecipeChanges(current(), { id: editing.id, openedAt }) : saveNewRecipe(current());
+    const result = await sent.catch(() => ({ error: FAILED }) as Submitted);
     setSaving(false);
     if (result.id) return onSaved(draft.title.trim());
-    flushSync(() => setError(("error" in result && result.error) || FAILED));
+    flushSync(() => {
+      if (result.newer) setNewer(result.newer);
+      else if (result.deleted) setError("Someone deleted it while you were editing. An admin can bring it back.");
+      else if (result.refused) setError("Only an admin or the person who added this recipe can change it.");
+      else setError(("error" in result && result.error) || FAILED);
+    });
     top.current?.scrollIntoView();
   }
 
@@ -170,9 +186,28 @@ export function RecipeForm({
             <p>{error}</p>
           </Alert>
         )}
+        {newer && editing && (
+          <Alert kind="warning" title={`${newer.by} changed this recipe while you were editing`}>
+            <p>
+              Yours isn’t saved yet.{" "}
+              <a href={`/recipes/${editing.id}`} target="_blank" className="focus-outline underline underline-offset-2">
+                See their version
+              </a>{" "}
+              and add anything you want to keep, or save yours in its place.
+            </p>
+            <Button type="button" variant="outline" className="mt-3" onClick={() => void save(newer.openedAt)}>
+              Save mine instead
+            </Button>
+          </Alert>
+        )}
       </div>
 
-      <div className={photos || heard ? "grid items-start gap-[1.75em] lg:grid-cols-[14rem_minmax(0,1fr)]" : undefined}>
+      <div className={photos || heard || cards.length ? "grid items-start gap-[1.75em] lg:grid-cols-[14rem_minmax(0,1fr)]" : undefined}>
+        {cards.length > 0 && (
+          <div className="min-w-0 lg:sticky lg:top-4">
+            <PhotoViewer urls={cards} />
+          </div>
+        )}
         {photos && (
           <div className="flex min-w-0 flex-col gap-[0.75em] lg:sticky lg:top-4">
             <input ref={picker} type="file" accept="image/*" multiple hidden onChange={addPhoto} data-testid="add-photo" />
@@ -310,14 +345,18 @@ export function RecipeForm({
 
       <Dialog open={leaving} onOpenChange={setLeaving}>
         <DialogContent
-          title="Discard this recipe?"
-          description={`It hasn’t been saved yet, so ${photos ? "the photos and " : ""}everything you typed will be gone.`}
+          title={editing ? "Discard your changes?" : "Discard this recipe?"}
+          description={
+            editing
+              ? "The recipe will stay as it was before you opened it."
+              : `It hasn’t been saved yet, so ${photos ? "the photos and " : ""}everything you typed will be gone.`
+          }
         >
           <div className="flex flex-col gap-[0.5em] sm:flex-row-reverse">
             <DialogClose asChild>
               <Button type="button">Keep editing</Button>
             </DialogClose>
-            <Button type="button" variant="outline" onClick={() => router.push("/recipes")}>
+            <Button type="button" variant="outline" onClick={() => router.push(editing ? `/recipes/${editing.id}` : "/recipes")}>
               Discard
             </Button>
           </div>
@@ -325,7 +364,7 @@ export function RecipeForm({
       </Dialog>
       <Dialog open={saving}>
         <DialogContent title="Saving your recipe" description="This only takes a moment.">
-          <Working>Adding {draft.title.trim()} to the library</Working>
+          <Working>{editing ? `Saving ${draft.title.trim()}` : `Adding ${draft.title.trim()} to the library`}</Working>
         </DialogContent>
       </Dialog>
     </form>

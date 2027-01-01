@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 
 import type { RecipeDraft } from "@/lib/models";
+import { removeRecipe } from "@/lib/recipe/remove";
+import type { Editing } from "@/lib/recipe/save";
 import { submitRecipe, type Submitted } from "@/lib/recipe/submit";
 import { requireMember } from "@/lib/sign-in/current-member";
 
@@ -11,4 +13,19 @@ export async function saveNewRecipe(draft: RecipeDraft): Promise<Submitted> {
   const result = await submitRecipe(draft, me.id);
   if (result.id) revalidatePath("/recipes");
   return result;
+}
+
+/** Saves over a recipe. The database refuses anyone but an admin or whoever added it. */
+export async function saveRecipeChanges(draft: RecipeDraft, editing: Editing): Promise<Submitted> {
+  const me = await requireMember();
+  const result = await submitRecipe(draft, me.id, { id: String(editing.id), openedAt: String(editing.openedAt) });
+  if (result.id) revalidatePath("/", "layout");
+  return result;
+}
+
+export async function deleteRecipe(recipeId: string): Promise<{ done: boolean }> {
+  const me = await requireMember();
+  const done = await removeRecipe(recipeId, me);
+  if (done) revalidatePath("/", "layout");
+  return { done };
 }
