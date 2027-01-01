@@ -13,3 +13,9 @@ export function initials(name: string) {
 }
 
 export const possessive = (name: string) => (name.endsWith("s") ? `${name}’` : `${name}’s`);
+
+/** "Nana’s Lemon Bars", or only the title when it already says whose it is. */
+export function whoseTitle(title: string, owner?: string | null) {
+  const named = owner && title.replaceAll("'", "’").toLowerCase().startsWith(possessive(owner).toLowerCase());
+  return owner && !named ? `${possessive(owner)} ${title}` : title;
+}

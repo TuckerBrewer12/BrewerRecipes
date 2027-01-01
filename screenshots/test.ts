@@ -45,7 +45,12 @@ export const test = base.extend<Options & Fixtures>({
   picture: async ({ page }, provide) => {
     await provide(async (name, { whole = true } = {}) => {
       await page.mouse.move(0, 0); // so no button shows its hover color
-      await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        // Photos below the fold wait to load until they are scrolled to.
+        document.querySelectorAll("img").forEach((img) => (img.loading = "eager"));
+        await Promise.all([...document.images].map((img) => img.decode()));
+      });
       await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: whole });
     });
   },

@@ -7,7 +7,7 @@ import { copyToDraft } from "@/lib/models";
 import { peopleNames, personName } from "@/lib/people";
 import { getRecipe } from "@/lib/recipe/get";
 import { requireMember } from "@/lib/sign-in/current-member";
-import { possessive } from "@/lib/utils";
+import { whoseTitle } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Make a copy" };
 
@@ -21,7 +21,7 @@ export default async function CopyRecipePage({ params }: PageProps<"/recipes/[id
       <Breadcrumb here={recipe.title} />
       <CopyRecipe
         id={id}
-        original={[recipe.owner && possessive(recipe.owner.name), recipe.title].filter(Boolean).join(" ")}
+        original={whoseTitle(recipe.title, recipe.owner?.name)}
         initial={copyToDraft(recipe, myName)}
         people={people}
       />

@@ -28,11 +28,11 @@ type ViewProps = { layout: GridLayout; input: (i: GridInput) => React.ReactNode 
 
 const num = "text-sm text-muted-foreground";
 // Most steps are a sentence. Only a word or two, such as "Fold in", is bold.
-const stepText = (text: string) => cn("wrap-anywhere", text.length <= 24 && "font-semibold");
+const stepText = (text: string) => cn("wrap-anywhere", text.trim().split(/\s+/).length <= 2 && "font-semibold");
 
 /** On a phone held upright: one block for each step, with what goes into it on the left. */
 function Stacked({ layout, input }: ViewProps) {
-  const line = "flex min-h-[48px] flex-1 items-center px-[0.65em] py-[0.6em]";
+  const line = "flex min-h-[48px] flex-[1_0_auto] items-center px-[0.65em] py-[0.6em]";
   return (
     <div className="sm:hidden">
       <p className="mt-[1.25em] flex items-start gap-[0.5em] text-sm text-muted-foreground">

@@ -42,7 +42,7 @@ export function RecipeView({ ingredients, steps, originals, notes }: Props) {
     <>
       <div className="mt-[2em] flex flex-wrap gap-[0.5em] border-b pb-[1em] max-sm:*:flex-auto sm:justify-end print:hidden">
         {grid && (
-          <Tabs value={view} onValueChange={setView} className="max-sm:basis-full sm:mr-auto">
+          <Tabs value={view} onValueChange={setView} className="max-sm:basis-full! sm:mr-auto">
             <TabsList aria-label="View">
               <TabsTrigger value="recipe">Recipe</TabsTrigger>
               <TabsTrigger value="grid">Grid</TabsTrigger>
