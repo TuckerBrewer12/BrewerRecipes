@@ -38,10 +38,10 @@ A private recipe book for the Brewer family. People will use it from different U
 | 2026-12-31 | #35 holds no screens or components for now. The finished ones are kept at commit `dca28f6`. | Henry: we don't need components right now. |
 | 2026-12-30 | GitHub issues are for big pieces only, each assigned to a person, and their board column always shows the real state. Small jobs are a checklist in `task.md`. | Henry asked for it. |
 | 2026-12-30 | Anything we need is written in `task.md`, addressed to an agent. If it needs a person, it is a step for that person's agent to ask. | Henry: put whatever you need in task.md, for Tucker's agent and not Tucker. |
+| 2026-12-31 | The app runs on our own backend in `backend/`, laid out like InsForge, on a Hornet server. It replaces Supabase and keeps its web addresses, so the app code stays the same. | Henry asked for it. |
 
 ## Known limits
 
 - **The two-model scan has not been measured yet.** It needs an Anthropic API key. See task 1.
 - 12 of the test cards are drawn with cursive fonts, and 2 are real handwriting. Another 12 real ones are kept outside this repo, because we could not confirm their copyright. See task 2.
 - We typed out the real cards by eye. If the scan disagrees with `eval/real/truth.json`, look at the photo before calling it a mistake.
-| 2026-12-31 | The app runs on our own backend in `backend/`, laid out like InsForge, on a Hornet server. It replaces Supabase and keeps its web addresses, so the app code stays the same. | Henry asked for it. |
