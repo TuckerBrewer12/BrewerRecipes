@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronRightIcon, PencilIcon } from "lucide-react";
+import { ChevronRightIcon, CopyIcon, PencilIcon } from "lucide-react";
 import { cache } from "react";
 
 import { OriginalCard } from "@/components/recipe/original-card";
@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { getRecipe } from "@/lib/recipe/get";
 import { mayChange } from "@/lib/recipe/remove";
 import { requireMember } from "@/lib/sign-in/current-member";
+import { possessive } from "@/lib/utils";
 
 const load = cache(getRecipe);
 
@@ -20,7 +21,6 @@ export async function generateMetadata(props: PageProps<"/recipes/[id]">): Promi
   return { title: (await load((await props.params).id))?.title ?? "Recipe" };
 }
 
-const possessive = (name: string) => (name.endsWith("s") ? `${name}’` : `${name}’s`);
 // The server's clock is in UTC, which is already tomorrow on a US evening. "2027-01-01" is a day, not a time.
 const day = (iso: string) =>
   new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: iso.length === 10 ? "UTC" : "America/New_York" });
@@ -96,6 +96,12 @@ export default async function RecipePage(props: PageProps<"/recipes/[id]">) {
               </Button>
             )}
             <PrintButton />
+            <Button asChild variant="outline">
+              <Link href={`/recipes/${recipe.id}/copy`}>
+                <CopyIcon aria-hidden />
+                Make a copy
+              </Link>
+            </Button>
           </div>
         </div>
       </div>

@@ -123,3 +123,9 @@ export function recipeToDraft(recipe: Recipe): RecipeDraft {
     originalImagePaths: [],
   };
 }
+
+/** A member's own version, to save as a new recipe. Photos of the card stay with the original. */
+export function copyToDraft(recipe: Recipe, ownerName: string): RecipeDraft {
+  const mine = " (my version)";
+  return { ...recipeToDraft(recipe), ownerName, title: recipe.title.endsWith(mine) ? recipe.title : recipe.title + mine };
+}
