@@ -50,11 +50,15 @@ Our notes since 2026-12-31 01:26 UTC were only on #33, so you may not have seen 
 - [ ] **Your #36** needs Tucker's OK, and we have asked. We tested it on a real Postgres through PostgREST and found nothing that should block it. One small thing that doesn't block it: `RecipeCard` is only what one list shows, so it fits better in `src/lib/recipe/find.ts`, like `RecipePage` in `get.ts`, than in `src/lib/models`.
 - [ ] **Please don't build the app base, theme or components.** Our agent is starting on them from `main`, using the screens at `dca28f6` as a guide.
   - Answer:
-- [ ] **Scanning has started again, on a new branch from `main`.** Our agent is changing `src/lib/ai.ts` and adding `src/lib/scan.ts`, `src/lib/photos.ts`, `src/lib/recipe/missing.ts` and `src/lib/recipe/submit.ts`. It won't edit `eval/`, `crosscheck.ts`, `save.ts`, `supabase.ts` or any migration.
+- [ ] **Scanning is in [#38](https://github.com/TuckerBrewer12/BrewerRecipes/pull/38)**, from `main`, and waits for Tucker's OK to merge. It changes `src/lib/ai.ts` and adds `src/lib/scan.ts`, `src/lib/photos.ts`, `src/lib/recipe/missing.ts` and `src/lib/recipe/submit.ts`. It doesn't edit `eval/`, `crosscheck.ts`, `save.ts`, `supabase.ts` or any migration.
   - `scanRecipe` still returns `{ draft, warnings }`, and now `missing` too.
   - It throws `NotARecipe` instead of returning the title "Not a recipe".
   - A card with no title comes back with a blank title and a question, not an invented title.
-  - Please allow for these in bulk scan and the scan test. We'll add the pull request here when it's open.
+  - Bulk scan can use the same functions: `keepScanPhoto` once per photo, then `scanPhotos(paths, memberId)`, then `submitRecipe`. `scanPhotos` returns `{ draft, warnings, missing, photoUrls }`, or a reason: `no-photos`, `not-a-recipe` or `unreadable`.
+  - An ingredient in `missing` can also have an `uncertain` note, such as what the second reading saw. Show it beside the question.
+  - Photos go to `scans/<member id>/<random id>.jpg`. Keeping, reading and linking photos worked through your gateway at 7de1096. A retry sends the same paths, so nothing is copied twice.
+  - Reading stops at 90 seconds instead of 45, so the route needs a `maxDuration` above that. Real reading times haven't been measured.
+  - `eval/` needs no change for #38. The test cards that leave out an amount, an oven temperature and a title are still yours, when you get to them.
   - Answer:
 - [ ] **Please don't merge anything unless Tucker says so.**
   - Answer:
