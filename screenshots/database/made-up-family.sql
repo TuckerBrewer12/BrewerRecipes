@@ -57,3 +57,9 @@ insert into comments (post_id, author_id, body, created_at) values
 -- The one date that isn't fixed: the home page lists only this week, and the day a test runs is always "Today".
 insert into cook_logs (recipe_id, member_id) values
   ('00000000-0000-4000-8000-000000000101', '00000000-0000-4000-8000-000000000003');
+
+-- Something for the Large text Robin to edit. Only authors can.
+insert into posts (id, author_id, caption, created_at) values
+  ('00000000-0000-4000-8000-000000000304', '00000000-0000-4000-8000-000000000002', 'Soup again, because it was that good.', '2026-06-01 20:00Z');
+insert into post_photos (post_id, path) values ('00000000-0000-4000-8000-000000000304', 'soup.jpg');
+insert into post_recipes (post_id, recipe_id) values ('00000000-0000-4000-8000-000000000304', '00000000-0000-4000-8000-000000000102');

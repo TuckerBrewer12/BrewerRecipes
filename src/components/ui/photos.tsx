@@ -56,14 +56,24 @@ function PhotoViewer({ urls, onAdd, adding }: { urls: string[]; onAdd?: () => vo
   );
 }
 
-/** Small pictures of the chosen photos. With `onRemove`, each has a button that takes it out. */
-function PhotoGrid({ photos, onRemove }: { photos: { id: string; url: string }[]; onRemove?: (id: string) => void }) {
+/** Small pictures of the chosen photos. With `onRemove`, each has a button that takes it out. `square` is for meals, and can end with an Add photo button. */
+function PhotoGrid({
+  photos,
+  onRemove,
+  square = false,
+  onAdd,
+}: {
+  photos: { id: string; url: string }[];
+  onRemove?: (id: string) => void;
+  square?: boolean;
+  onAdd?: () => void;
+}) {
   return (
-    <ul className="grid grid-cols-3 items-start gap-[0.6em] sm:grid-cols-4">
+    <ul className={cn("grid grid-cols-3 items-start gap-[0.6em]", !square && "sm:grid-cols-4")}>
       {photos.map((p, i) => (
         <li key={p.id} className="relative">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={p.url} alt={`Photo ${i + 1}`} className="aspect-3/4 w-full rounded-md bg-muted object-cover" />
+          <img src={p.url} alt={`Photo ${i + 1}`} className={cn("w-full rounded-md bg-muted object-cover", square ? "aspect-square" : "aspect-3/4")} />
           {onRemove && (
             <button
               type="button"
@@ -78,6 +88,14 @@ function PhotoGrid({ photos, onRemove }: { photos: { id: string; url: string }[]
           )}
         </li>
       ))}
+      {onAdd && (
+        <li>
+          <DashedButton className="aspect-square w-full flex-col px-0" onClick={onAdd}>
+            <PlusIcon aria-hidden />
+            Add photo
+          </DashedButton>
+        </li>
+      )}
     </ul>
   );
 }

@@ -1,4 +1,4 @@
-import { keepScanPhoto } from "@/lib/photos";
+import { keepPhoto } from "@/lib/photos";
 import { getCurrentMember } from "@/lib/sign-in/current-member";
 
 export async function POST(request: Request) {
@@ -6,6 +6,6 @@ export async function POST(request: Request) {
   if (!me) return Response.json({ error: "Sign in to add photos." }, { status: 401 });
   const photo = (await request.formData().catch(() => null))?.get("photo");
   if (!(photo instanceof Blob)) return Response.json({ error: "Add a photo of the recipe." }, { status: 400 });
-  const kept = await keepScanPhoto(photo, me.id);
+  const kept = await keepPhoto("scans", photo, me.id);
   return Response.json(kept, { status: kept.error ? 400 : 200 });
 }

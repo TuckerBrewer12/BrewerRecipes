@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 
+import { BackToMeal } from "@/components/feed/back-to-meal";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 
@@ -14,6 +15,7 @@ export function RecipeSaved({ title, again, onAgain }: { title: string; again: s
       <Alert kind="success" title="Recipe saved">
         {title} is in the library for everyone to see.
       </Alert>
+      <BackToMeal />
       <Button type="button" onClick={onAgain}>
         {again}
       </Button>
