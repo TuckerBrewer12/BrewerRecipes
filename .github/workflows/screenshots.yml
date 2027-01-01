@@ -1,0 +1,32 @@
+name: Screenshots
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    name: Screenshots (${{ matrix.shard }} of 3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false # so one run shows every picture that changed
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose -f screenshots/compose.yml pull --quiet
+      - run: docker compose -f screenshots/compose.yml run --rm tests --shard=${{ matrix.shard }}/3
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots-${{ matrix.shard }}
+          path: screenshots/report
+          if-no-files-found: ignore

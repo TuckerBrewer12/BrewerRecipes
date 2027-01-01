@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
+    "screenshots": "docker compose -f screenshots/compose.yml rm -fsv db rest && docker compose -f screenshots/compose.yml run --rm tests",
     "eval:scan": "tsx --env-file-if-exists=.env.local --conditions=react-server eval/run.mts",
     "eval:cards": "tsx eval/make-cards.mts"
   },
@@ -35,6 +36,7 @@
     "@fontsource/dancing-script": "^6.0.2",
     "@fontsource/homemade-apple": "^6.0.0",
     "@fontsource/la-belle-aurore": "^6.0.0",
+    "@playwright/test": "1.66.1",
     "@tailwindcss/turbopack": "4.3.5",
     "@tesseract.js-data/eng": "^1.0.0",
     "@types/node": "^20",
