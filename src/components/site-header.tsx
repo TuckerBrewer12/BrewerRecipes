@@ -38,7 +38,7 @@ export function SiteHeader({ member }: { member: Member }) {
               </Link>
             </Button>
           ))}
-          <AccountMenu member={member} />
+          <AccountMenu key={String(member.largeText)} member={member} />
         </div>
       </div>
     </header>

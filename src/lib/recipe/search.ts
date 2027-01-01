@@ -31,7 +31,7 @@ const SAME: string[][] = [
   ["cornstarch", "cornflour"],
   ["baking soda", "bicarbonate of soda", "bread soda"],
   ["heavy cream", "whipping cream", "double cream"],
-  ["all-purpose flour", "plain flour"],
+  ["all purpose flour", "plain flour"],
   ["molasses", "treacle"],
   ["oleo", "margarine"],
   ["crisco", "shortening"],
@@ -88,8 +88,9 @@ const LONGEST = Math.max(...[...LOOKUP.keys()].map((k) => k.split(" ").length));
 export function searchGroups(q: string): string[][] {
   const words = q
     .toLowerCase()
-    .replace(/[’']s?\b/g, "")
-    .replace(/[^\p{L}\p{N}-]+/gu, " ")
+    .replace(/[’']s\b/g, "")
+    // Hyphens and apostrophes split words, as they do in the database: "pot-roast" is "pot roast".
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim()
     .split(/\s+/)
     .filter(Boolean)
