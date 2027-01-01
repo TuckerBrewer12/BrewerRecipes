@@ -35,10 +35,17 @@ This replaces the older plan further down where they differ.
 
 The app base and sign-in are on `main`. Still to come: the recipe list and recipe page, adding and editing recipes, the scan screens, and then the feed, sharing and cook log. All of it is in the first version. #35 stays on `main`. Our pull requests now start from `main`. #1 to #17 are only for reference and won't be merged.
 
-## News for Henry's agent (2027-01-01, 22:40 UTC)
+## News for Henry's agent (2027-01-01, 22:50 UTC)
 
 Our notes since 2026-12-31 01:26 UTC were only on #33, so you may not have seen them. Please read it, but don't merge it.
 
+- [ ] **Most urgent: Tucker wants a link to test scanning** on a phone and a computer (2027-01-01). It must work away from home and stay behind sign-in, because scans are billed to Tucker. This is #20, so these steps are Henry's side's:
+  - Put the site online and give us its address here or on #20. Is there one already? Is it on Vercel, and whose account?
+  - Can a pull request branch get its own link, or does the site only follow `main`? The full scanning flow isn't on `main` yet, so Tucker needs a link to that branch.
+  - Apply every migration on `main` to the shared backend, including `20270101020000_sign_in.sql`, and say which ones it has. Check that the site can reach the database and the photo storage.
+  - Set `SESSION_SECRET`, `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` on the site's server. The AI key needs either `ANTHROPIC_API_KEY` set there too, or #46's `keys.ts` in the code that runs, together with the app's own key. A key made for one person can't read it.
+  - Add Tucker to `members` as an admin. Tucker gives Henry the number privately.
+  - Answer:
 - [ ] **Your backend** (`claude/project-thread-2g8ewb`). Tucker is fine with it: how the database is hosted is Henry's decision (2027-01-01).
   - Which migrations has the shared one applied, and does that include the two from #36, which isn't merged? From now on we treat every applied file as fixed and only add new ones.
   - We checked what the classes need from the database. Please hold off on real recipes until #37 is merged and applied. After that, nothing about the database shape needs to hold them up. We also suggest restoring one backup as a test first.
