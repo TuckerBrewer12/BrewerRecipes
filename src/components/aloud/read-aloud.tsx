@@ -27,7 +27,7 @@ type Stage =
   | { at: "failed"; problem: Problem }
   | { at: "missing"; draft: RecipeDraft; missing: MissingInfo; heard: string }
   | { at: "review"; draft: RecipeDraft; heard: string }
-  | { at: "saved"; title: string };
+  | { at: "saved"; title: string; id: string };
 
 const NOT_SENT: Problem = { title: "We couldn’t send your recording", text: "Check your connection and try again. Your recording is still here.", again: true };
 const NOT_WRITTEN: Problem = { title: "We couldn’t write this down", text: "Something went wrong on our side. Your recording is still here, so you can try again.", again: true };
@@ -235,7 +235,7 @@ export function ReadAloud({ people }: { people: string[] }) {
     );
   }
 
-  if (stage.at === "saved") return <RecipeSaved title={stage.title} again="Read another recipe" onAgain={() => void listen()} />;
+  if (stage.at === "saved") return <RecipeSaved id={stage.id} title={stage.title} again="Read another recipe" onAgain={() => void listen()} />;
 
   return (
     <RecipeForm
@@ -248,7 +248,7 @@ export function ReadAloud({ people }: { people: string[] }) {
           Look it over before saving. Anything marked <b className="font-semibold">Check</b> was hard to hear.
         </Alert>
       }
-      onSaved={(title) => setStage({ at: "saved", title })}
+      onSaved={(title, id) => setStage({ at: "saved", title, id })}
     />
   );
 }
