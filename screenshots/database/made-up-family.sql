@@ -86,3 +86,42 @@ insert into comments (post_id, author_id, body, created_at) values
 -- The one date that isn't fixed: the home page lists only this week, and the day a test runs is always "Today".
 insert into cook_logs (recipe_id, member_id) values
   ('00000000-0000-4000-8000-000000000111', '00000000-0000-4000-8000-000000000005');
+
+-- Something for the Large text Robin to edit. Only authors can.
+insert into posts (id, author_id, caption, created_at) values
+  ('00000000-0000-4000-8000-000000000304', '00000000-0000-4000-8000-000000000002', 'Soup again, because it was that good.', '2026-06-01 20:00Z');
+insert into post_photos (post_id, path) values ('00000000-0000-4000-8000-000000000304', 'soup.jpg');
+insert into post_recipes (post_id, recipe_id) values ('00000000-0000-4000-8000-000000000304', '00000000-0000-4000-8000-000000000112');
+
+-- The cook log and profiles. Each Robin has just made the lemon bars, for the "Added to the cook log" picture.
+insert into cook_logs (id, recipe_id, member_id, cooked_on, note, created_at) values
+  ('00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000201', '00000000-0000-4000-8000-000000000001', '2026-02-07', 'Used a little less sugar. Still plenty sweet.', '2026-02-07 20:00Z'),
+  ('00000000-0000-4000-8000-000000000402', '00000000-0000-4000-8000-000000000201', '00000000-0000-4000-8000-000000000002', '2026-02-07', E'Doubled it.\nNo leftovers.', '2026-02-07 21:00Z'),
+  ('00000000-0000-4000-8000-000000000403', '00000000-0000-4000-8000-000000000203', '00000000-0000-4000-8000-000000000003', '2026-02-01', null, '2026-02-01 20:00Z');
+
+-- The grid. Steps say what they use, so this recipe has one.
+insert into ingredients (id, recipe_id, position, quantity, quantity_text, unit, name, original_text) values
+  ('00000000-0000-4000-8000-000000000221', '00000000-0000-4000-8000-000000000203', 0, 2, '2', 'cups', 'flour', '2 cups flour'),
+  ('00000000-0000-4000-8000-000000000222', '00000000-0000-4000-8000-000000000203', 1, 2, '2', 'cups', 'buttermilk', '2 cups buttermilk'),
+  ('00000000-0000-4000-8000-000000000223', '00000000-0000-4000-8000-000000000203', 2, 1, '1', 'tsp', 'baking soda', '1 tsp baking soda'),
+  ('00000000-0000-4000-8000-000000000224', '00000000-0000-4000-8000-000000000203', 3, 2, '2', null, 'eggs', '2 eggs'),
+  ('00000000-0000-4000-8000-000000000225', '00000000-0000-4000-8000-000000000203', 4, null, null, null, 'maple syrup', 'maple syrup');
+insert into steps (id, recipe_id, position, text) values
+  ('00000000-0000-4000-8000-000000000231', '00000000-0000-4000-8000-000000000203', 0, 'Heat a large pan over medium heat'),
+  ('00000000-0000-4000-8000-000000000232', '00000000-0000-4000-8000-000000000203', 1, 'Mix'),
+  ('00000000-0000-4000-8000-000000000233', '00000000-0000-4000-8000-000000000203', 2, 'Whisk'),
+  ('00000000-0000-4000-8000-000000000234', '00000000-0000-4000-8000-000000000203', 3, 'Fold together until there are no dry spots. A few lumps are fine.'),
+  ('00000000-0000-4000-8000-000000000235', '00000000-0000-4000-8000-000000000203', 4, 'Cook for 2 minutes on each side');
+insert into step_inputs (step_id, ingredient_id, input_step_id) values
+  ('00000000-0000-4000-8000-000000000232', '00000000-0000-4000-8000-000000000221', null),
+  ('00000000-0000-4000-8000-000000000232', '00000000-0000-4000-8000-000000000223', null),
+  ('00000000-0000-4000-8000-000000000233', '00000000-0000-4000-8000-000000000222', null),
+  ('00000000-0000-4000-8000-000000000233', '00000000-0000-4000-8000-000000000224', null),
+  ('00000000-0000-4000-8000-000000000234', null, '00000000-0000-4000-8000-000000000232'),
+  ('00000000-0000-4000-8000-000000000234', null, '00000000-0000-4000-8000-000000000233'),
+  ('00000000-0000-4000-8000-000000000235', null, '00000000-0000-4000-8000-000000000234');
+
+-- Comments on a recipe.
+insert into comments (recipe_id, author_id, body, created_at) values
+  ('00000000-0000-4000-8000-000000000201', '00000000-0000-4000-8000-000000000006', 'Are these the ones from the made-up picnic?', '2026-01-05 20:00Z'),
+  ('00000000-0000-4000-8000-000000000201', '00000000-0000-4000-8000-000000000001', 'Yes. I always double it.', '2026-01-05 21:00Z');

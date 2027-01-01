@@ -4,7 +4,7 @@ import { expect, it } from "vitest";
 import { REACTIONS } from "../activity/reaction";
 import { CATEGORIES } from "./category";
 import type { Recipe } from "./recipe";
-import { emptyDraft, headingsOnce, ingredientLine, moveRow, recipeDraftSchema, recipeToDraft, removeRow } from "./draft";
+import { copyToDraft, emptyDraft, headingsOnce, ingredientLine, moveRow, recipeDraftSchema, recipeToDraft, removeRow } from "./draft";
 
 const schema = readFileSync("supabase/migrations/20261120000000_init.sql", "utf8");
 const allowed = (column: string) =>
@@ -26,19 +26,20 @@ it("writes an ingredient line with its brand and note", () => {
   );
 });
 
+const recipe: Recipe = {
+  id: "r", title: "Fudge", category: "Dessert", tags: ["chocolate"], makes: "One pan", prepTime: "5 min", cookTime: null,
+  source: "Joy of Cooking", notes: "Best in winter", owner: { id: "p", name: "Grandma Brewer" }, uploader: { id: "m", name: "Tucker" },
+  editor: null, basedOn: null, createdAt: "", updatedAt: "", originals: [],
+  ingredients: [
+    { id: "i", section: "For the fudge", quantity: 2, quantityText: "2", unit: "cups", name: "chips", brand: "Nestle", note: "dark", originalText: "2 c chips", linkedRecipe: { id: "x", title: "Chips" } },
+  ],
+  steps: [
+    { id: "s1", section: null, text: "Melt", ingredientIds: ["i"], stepIds: [] },
+    { id: "s2", section: "To finish", text: "Chill", ingredientIds: [], stepIds: ["s1"] },
+  ],
+};
+
 it("turns a saved recipe back into a draft without losing anything the editor saves", () => {
-  const recipe: Recipe = {
-    id: "r", title: "Fudge", category: "Dessert", tags: ["chocolate"], makes: "One pan", prepTime: "5 min", cookTime: null,
-    source: "Joy of Cooking", notes: "Best in winter", owner: { id: "p", name: "Grandma Brewer" }, uploader: { id: "m", name: "Tucker" },
-    editor: null, basedOn: null, createdAt: "", updatedAt: "", originals: [],
-    ingredients: [
-      { id: "i", section: "For the fudge", quantity: 2, quantityText: "2", unit: "cups", name: "chips", brand: "Nestle", note: "dark", originalText: "2 c chips", linkedRecipe: { id: "x", title: "Chips" } },
-    ],
-    steps: [
-      { id: "s1", section: null, text: "Melt", ingredientIds: ["i"], stepIds: [] },
-      { id: "s2", section: "To finish", text: "Chill", ingredientIds: [], stepIds: ["s1"] },
-    ],
-  };
   const draft = recipeToDraft(recipe);
   expect(recipeDraftSchema.parse(draft)).toEqual(draft);
   expect(draft).toMatchObject({
@@ -49,6 +50,12 @@ it("turns a saved recipe back into a draft without losing anything the editor sa
     ],
     steps: [{ key: "s1", uses: ["i"] }, { key: "s2", section: "To finish", uses: ["s1"] }],
   });
+});
+
+it("makes a copy that belongs to whoever copied it", () => {
+  const copy = copyToDraft(recipe, "Tucker");
+  expect(copy).toEqual({ ...recipeToDraft(recipe), title: "Fudge (my version)", ownerName: "Tucker" });
+  expect(copyToDraft({ ...recipe, title: copy.title }, "Mom").title).toBe("Fudge (my version)");
 });
 
 const rows = ["Crust", "Crust", "Filling", "Filling", null].map((section, i) => ({ key: String(i), section }));

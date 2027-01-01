@@ -55,6 +55,7 @@ export function RecipeForm({
   photos,
   heard,
   editing,
+  copyOf,
   cards = [],
   onSaved,
 }: {
@@ -67,6 +68,8 @@ export function RecipeForm({
   heard?: string;
   /** The saved recipe being changed. Left out for a new one. */
   editing?: Editing;
+  /** The id of the recipe this new one starts from. */
+  copyOf?: string;
   /** Links to the photos already saved with it, to look at while changing it. */
   cards?: string[];
   onSaved: (title: string, id: string) => void;
@@ -130,7 +133,7 @@ export function RecipeForm({
     flushSync(() => setNeedsTitle(missingTitle));
     if (missingTitle) return top.current?.scrollIntoView();
     setSaving(true);
-    const sent = editing && openedAt ? saveRecipeChanges(current(), { id: editing.id, openedAt }) : saveNewRecipe(current());
+    const sent = editing && openedAt ? saveRecipeChanges(current(), { id: editing.id, openedAt }) : saveNewRecipe(current(), copyOf);
     const result = await sent.catch(() => ({ error: FAILED }) as Submitted);
     setSaving(false);
     if (result.id) return onSaved(draft.title.trim(), result.id);
@@ -143,6 +146,7 @@ export function RecipeForm({
     top.current?.scrollIntoView();
   }
 
+  const openRecipe = editing?.id ?? copyOf;
   const toCheck = linesToCheck(draft).length;
 
   if (comparing && photos) {
@@ -345,7 +349,7 @@ export function RecipeForm({
 
       <Dialog open={leaving} onOpenChange={setLeaving}>
         <DialogContent
-          title={editing ? "Discard your changes?" : "Discard this recipe?"}
+          title={editing ? "Discard your changes?" : copyOf ? "Discard this copy?" : "Discard this recipe?"}
           description={
             editing
               ? "The recipe will stay as it was before you opened it."
@@ -356,7 +360,7 @@ export function RecipeForm({
             <DialogClose asChild>
               <Button type="button">Keep editing</Button>
             </DialogClose>
-            <Button type="button" variant="outline" onClick={() => router.push(editing ? `/recipes/${editing.id}` : "/recipes")}>
+            <Button type="button" variant="outline" onClick={() => router.push(openRecipe ? `/recipes/${openRecipe}` : "/recipes")}>
               Discard
             </Button>
           </div>

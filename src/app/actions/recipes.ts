@@ -8,9 +8,10 @@ import type { Editing } from "@/lib/recipe/save";
 import { submitRecipe, type Submitted } from "@/lib/recipe/submit";
 import { requireMember } from "@/lib/sign-in/current-member";
 
-export async function saveNewRecipe(draft: RecipeDraft): Promise<Submitted> {
+/** `copyOf` is the recipe this one was copied from. Anyone in the family may copy any recipe. */
+export async function saveNewRecipe(draft: RecipeDraft, copyOf?: string): Promise<Submitted> {
   const me = await requireMember();
-  const result = await submitRecipe(draft, me.id);
+  const result = await submitRecipe(draft, me.id, { basedOn: copyOf && String(copyOf) });
   if (result.id) revalidatePath("/recipes");
   return result;
 }
@@ -18,7 +19,7 @@ export async function saveNewRecipe(draft: RecipeDraft): Promise<Submitted> {
 /** Saves over a recipe. The database refuses anyone but an admin or whoever added it. */
 export async function saveRecipeChanges(draft: RecipeDraft, editing: Editing): Promise<Submitted> {
   const me = await requireMember();
-  const result = await submitRecipe(draft, me.id, { id: String(editing.id), openedAt: String(editing.openedAt) });
+  const result = await submitRecipe(draft, me.id, { editing: { id: String(editing.id), openedAt: String(editing.openedAt) } });
   if (result.id) revalidatePath("/", "layout");
   return result;
 }

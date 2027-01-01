@@ -2,14 +2,14 @@
 
 import { useState, useTransition } from "react";
 
-import { commentOnPost } from "@/app/actions/posts";
+import { commentOnPost, commentOnRecipe } from "@/app/actions/posts";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
-/** `short` is the one-line box on the feed, where the button appears once something is typed. */
-export function CommentBox({ postId, short = false }: { postId: string; short?: boolean }) {
+/** For a post or a recipe. `short` is the one-line box on the feed, where the button appears once something is typed. */
+export function CommentBox({ postId, recipeId, short = false }: ({ postId: string; recipeId?: undefined } | { postId?: undefined; recipeId: string }) & { short?: boolean }) {
   const [text, setText] = useState("");
   const [failed, setFailed] = useState(false);
   const [sending, startTransition] = useTransition();
@@ -17,7 +17,7 @@ export function CommentBox({ postId, short = false }: { postId: string; short?: 
 
   const send = () =>
     startTransition(async () => {
-      const done = await commentOnPost(postId, text).catch(() => ({ ok: false }));
+      const done = await (postId ? commentOnPost(postId, text) : commentOnRecipe(recipeId!, text)).catch(() => ({ ok: false }));
       setFailed(!done.ok);
       if (done.ok) setText("");
     });

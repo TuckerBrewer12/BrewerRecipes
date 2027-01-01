@@ -6,17 +6,17 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
-  { href: "/", label: "Feed" },
-  { href: "/recipes", label: "Recipes" },
-  { href: "/cook-log", label: "Cook log" },
+  { href: "/", label: "Feed", also: ["/posts/", "/share"] },
+  { href: "/recipes", label: "Recipes", also: ["/recipes/"] },
+  { href: "/cook-log", label: "Cook log", also: ["/members/"] },
 ];
 
 export function NavLinks({ className }: { className?: string }) {
   const pathname = usePathname();
   return (
     <nav aria-label="Main" className={cn("flex gap-[min(1.5em,30px)]", className)}>
-      {LINKS.map(({ href, label }) => {
-        const active = href === "/" ? pathname === "/" || pathname.startsWith("/posts/") : pathname === href || pathname.startsWith(`${href}/`);
+      {LINKS.map(({ href, label, also }) => {
+        const active = pathname === href || also.some((start) => pathname.startsWith(start));
         return (
           <Link
             key={href}

@@ -31,6 +31,9 @@ const posts = () =>
     .order("position", { referencedTable: "post_photos" })
     .order("created_at", { referencedTable: "comments" });
 
+const linkedRecipes = (row: PostRow): RecipeRef[] =>
+  row.post_recipes.flatMap(({ recipe }) => (recipe.deleted_at ? [] : { id: recipe.id, title: recipe.title }));
+
 async function toPosts(rows: PostRow[]): Promise<Post[]> {
   const urls = await signedUrls(rows.flatMap((r) => r.post_photos.map((p) => p.path)));
   return rows.map((r) => ({
@@ -38,7 +41,7 @@ async function toPosts(rows: PostRow[]): Promise<Post[]> {
     author: r.author,
     caption: r.caption,
     photos: r.post_photos.flatMap((p) => urls[p.path] ?? []),
-    recipes: r.post_recipes.flatMap(({ recipe }) => (recipe.deleted_at ? [] : { id: recipe.id, title: recipe.title })),
+    recipes: linkedRecipes(r),
     reactions: r.reactions.map((x) => ({ emoji: x.emoji, memberId: x.member_id })),
     comments: r.comments.map((c) => ({ id: c.id, author: c.author, body: c.body, createdAt: c.created_at })),
     createdAt: r.created_at,
@@ -47,8 +50,12 @@ async function toPosts(rows: PostRow[]): Promise<Post[]> {
 }
 
 /** The newest posts, and whether there are older ones. */
-export async function getFeed(count: number): Promise<{ posts: Post[]; more: boolean }> {
-  const { data, error } = await posts()
+export const getFeed = (count: number) => newestPosts(posts(), count);
+
+export const getPostsBy = (memberId: string, count: number) => newestPosts(posts().eq("author_id", memberId), count);
+
+async function newestPosts(from: ReturnType<typeof posts>, count: number): Promise<{ posts: Post[]; more: boolean }> {
+  const { data, error } = await from
     .order("created_at", { ascending: false })
     .order("id")
     .limit(count + 1);
@@ -89,4 +96,27 @@ export async function cookedThisWeek(count: number): Promise<Omit<CookLog, "note
     .limit(count);
   if (error) throw new Error(`Couldn't read the cook log: ${error.message}`);
   return data as unknown as Omit<CookLog, "note">[];
+}
+
+/** What the Share a meal form needs to change a post. Null unless it is this member's. */
+export async function getPostToEdit(id: string, memberId: string) {
+  const { data, error } = await posts().eq("id", id).eq("author_id", memberId).maybeSingle();
+  if (error?.code === "22P02") return null;
+  if (error) throw new Error(`Couldn't read the post: ${error.message}`);
+  if (!data) return null;
+  const row = data as unknown as PostRow;
+  const urls = await signedUrls(row.post_photos.map((p) => p.path));
+  return {
+    id: row.id,
+    caption: row.caption,
+    photos: row.post_photos.flatMap(({ path }) => (urls[path] ? { id: path, path, url: urls[path] } : [])),
+    recipes: linkedRecipes(row),
+  };
+}
+
+/** Every recipe's title, for choosing what was made. */
+export async function recipeTitles(): Promise<RecipeRef[]> {
+  const { data, error } = await db().from("recipes").select("id, title").is("deleted_at", null).order("title").limit(5000);
+  if (error) throw new Error(`Couldn't read the recipes: ${error.message}`);
+  return data;
 }

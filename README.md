@@ -4,7 +4,7 @@ A private recipe site for the Brewer family: photograph a stack of handwritten c
 
 Working on this repo? Read [context.md](context.md) for the rules and decisions, and [task.md](task.md) for what is next.
 
-The app is Next.js with Tailwind and shadcn/ui. So far it has sign-in, the shared frame (header, theme, Large text), the brand kit, the family feed, the recipe list and recipe page, an admin page, and adding a recipe by typing it in (`/recipes/new`) or scanning photos of it (`/recipes/new/scan`), then editing it. Sharing a meal and the cook log are still to come.
+The app is Next.js with Tailwind and shadcn/ui. So far it has sign-in, the shared frame (header, theme, Large text), the brand kit, the family feed, the recipe list and recipe page, an admin page, and adding a recipe by typing it in (`/recipes/new`) or scanning photos of it (`/recipes/new/scan`), then editing it, sharing a meal (`/share`), the cook log and a profile for each member.
 
 ## How it works
 
@@ -13,7 +13,7 @@ The app is Next.js with Tailwind and shadcn/ui. So far it has sign-in, the share
 - **Saving** (`writeRecipe` in `src/lib/recipe/save.ts`) goes through the `save_recipe` database function, so a recipe is saved completely or not at all, and every save is kept in `recipe_versions`. If someone else saved the recipe while it was open, nothing is replaced and the caller is told who.
 - **Search** (`findRecipes` in `src/lib/recipe/find.ts`) covers titles, ingredients, brands, notes, steps, tags and people. It knows kitchen synonyms, forgives misspellings, and asks Claude for other words only when nothing matches.
 - **Signing in** takes a phone number on the family list (`members`), with no password and no code sent. After 10 different wrong numbers in 15 minutes, a visitor has to wait (`sign_in` in the database keeps count). A signed cookie keeps that device signed in for a year. `src/proxy.ts` turns away anyone without the cookie, and `requireMember` reads the member again on every request, so a removed member is signed out at once.
-- **The feed** is the home page (`src/lib/feed.ts`, `src/app/actions/posts.ts`). Anyone can react and comment. Only the person who wrote a post or comment, or an admin, can delete it.
+- **The feed** is the home page (`src/lib/feed.ts`, `src/app/actions/posts.ts`). Anyone can react and comment. Only the person who wrote a post or comment, or an admin, can delete it, and only its author can edit a post. Posts are saved only through the `save_post` database function, so a post is saved completely or not at all.
 - **The database** is our own backend, in [backend/](backend/README.md). It answers the same addresses as Supabase. Only the server talks to it, with a secret key. RLS is on for every table with no policies, so the public key can't read anything.
 
 ## Design
