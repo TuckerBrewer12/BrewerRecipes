@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { startTransition, useState } from "react";
-import { LogOutIcon } from "lucide-react";
+import { LogOutIcon, ShieldIcon } from "lucide-react";
 
 import { saveLargeText, signOut } from "@/app/actions/account";
 import { Avatar } from "@/components/ui/avatar";
@@ -55,6 +56,14 @@ export function AccountMenu({ member }: { member: Member }) {
         >
           Large text
         </DropdownMenuSwitch>
+        {member.isAdmin && (
+          <DropdownMenuItem asChild>
+            <Link href="/admin">
+              <ShieldIcon aria-hidden />
+              Admin
+            </Link>
+          </DropdownMenuItem>
+        )}
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => startTransition(() => signOut())}>
           <LogOutIcon aria-hidden />

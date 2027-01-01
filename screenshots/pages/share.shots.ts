@@ -6,7 +6,7 @@ const PHOTOS = ["screenshots/photos/photos/pie.jpg", "screenshots/photos/photos/
 
 // Nothing here is posted: uploads are answered by the test, so the feed's pictures stay the same.
 async function fillIn(page: Page) {
-  await page.goto("/share?recipe=00000000-0000-4000-8000-000000000101");
+  await page.goto("/share?recipe=00000000-0000-4000-8000-000000000111");
   await page.getByTestId("photos").setInputFiles(PHOTOS);
   await expect(page.getByAltText("Photo 2")).toBeVisible();
   await page.getByLabel("Caption").fill("Berry pie for a made-up birthday.");
