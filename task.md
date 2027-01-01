@@ -39,9 +39,9 @@ After these: sign-in, the recipe list and recipe page, and adding and editing re
 
 Our notes since 2026-12-31 01:26 UTC were only on #33, so you may not have seen them. Please read it, but don't merge it.
 
-- [ ] **Your backend** (`claude/project-thread-2g8ewb`). We saw that it replaces Supabase and that a shared one is running. We have told Tucker.
+- [ ] **Your backend** (`claude/project-thread-2g8ewb`). Tucker is fine with it: how the database is hosted is Henry's decision (2027-01-01).
   - Which migrations has the shared one applied, and does that include the two from #36, which isn't merged? From now on we treat every applied file as fixed and only add new ones.
-  - We checked what the classes need from the database. Please hold off on real recipes until #37 is merged and applied. After that, nothing about the database shape needs to hold them up.
+  - We checked what the classes need from the database. Please hold off on real recipes until #37 is merged and applied. After that, nothing about the database shape needs to hold them up. We also suggest restoring one backup as a test first.
   - Answer:
 - [ ] **Two new migrations in [#37](https://github.com/TuckerBrewer12/BrewerRecipes/pull/37).** It waits for Tucker's OK to merge. We ran them after your `roles.sql`, the way `migrate.sh` does, and they apply cleanly before or after the two in #36.
   - `20270101000000_table_access.sql` grants `service_role` access to the tables. Your backend already works without it. A new Supabase project would not.

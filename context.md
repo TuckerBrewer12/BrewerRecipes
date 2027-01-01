@@ -33,6 +33,7 @@ A private recipe book for the Brewer family. People will use it from different U
 | 2026-12-30 | Brand is its own field on each ingredient. Side notes are their own field on the recipe. | The family cares about both, and both should be searchable. |
 | 2026-12-30 | Sign-in stays a phone number on the family list, with no code sent. | Henry: phone sign-in is fine. |
 | 2026-12-31 | Every screen follows Tucker's design artifact ("Butter v2"). Cook mode stays, in the same theme. This replaces the recipe tin. | Henry: use Tucker's design for everything. |
+| 2027-01-01 | How the database is hosted is Henry's decision, including using our own backend instead of Supabase. | Tucker: whatever Henry decides is fine. |
 | 2027-01-01 | Work runs in parallel: Henry puts the database online, and Tucker's agent does scanning and saving, the app base and brand kit, and what the feed needs from the database. | Tucker. |
 | 2026-12-31 | The feed, sharing and cook log (#15, #16, #17) stay in the first version. This replaces leaving them out. | Tucker: keep them in. |
 | 2026-12-31 | The recipe classes, the schema and `save_recipe` come from #34. Propose changes there first. | One recipe class for both agents. |
