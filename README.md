@@ -12,7 +12,7 @@ The app is Next.js with Tailwind and shadcn/ui. So far it has sign-in, the share
 - **Saving** (`writeRecipe` in `src/lib/recipe/save.ts`) goes through the `save_recipe` database function, so a recipe is saved completely or not at all, and every save is kept in `recipe_versions`. If someone else saved the recipe while it was open, nothing is replaced and the caller is told who.
 - **Search** (`findRecipes` in `src/lib/recipe/find.ts`) covers titles, ingredients, brands, notes, steps, tags and people. It knows kitchen synonyms, forgives misspellings, and asks Claude for other words only when nothing matches.
 - **Signing in** takes a phone number on the family list (`members`), with no password and no code sent. After 10 different wrong numbers in 15 minutes, a visitor has to wait (`sign_in` in the database keeps count). A signed cookie keeps that device signed in for a year. `src/proxy.ts` turns away anyone without the cookie, and `requireMember` reads the member again on every request, so a removed member is signed out at once.
-- **The database** is Supabase. Only the server talks to it, with the service role key. RLS is on for every table with no policies, so the public key can't read anything.
+- **The database** is our own backend, in [backend/](backend/README.md). It answers the same addresses as Supabase. Only the server talks to it, with a secret key. RLS is on for every table with no policies, so the public key can't read anything.
 
 ## Design
 
@@ -42,7 +42,7 @@ Every page is compared with its saved picture in `screenshots/pictures`, three w
 1. `pnpm install`
 2. `cp .env.example .env.local` and fill it in.
 3. `pnpm dev`, then open http://localhost:3000. Every page except `/login` needs a member, so do step 4 first.
-4. Put the result of `openssl rand -base64 32` in `.env.local` as `SESSION_SECRET`. Create a Supabase project and apply every file in `supabase/migrations`, oldest first. Then put your own phone number in `supabase/seed.sql`, without committing it, and run that too.
+4. Put the result of `openssl rand -base64 32` in `.env.local` as `SESSION_SECRET`. Use the shared backend, or start your own test one with `backend/up.sh` (needs Docker), which applies `supabase/migrations` for you. In your own, add yourself as a member: see [backend/README.md](backend/README.md).
 
 ## Scripts
 

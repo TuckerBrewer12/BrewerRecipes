@@ -3,6 +3,7 @@ import { anthropic } from "@ai-sdk/anthropic";
 import { generateText, Output, type ModelMessage } from "ai";
 import { z } from "zod";
 
+import { hasKey } from "@/lib/keys";
 import { crossCheck, type CrossCheck } from "@/lib/recipe/crosscheck";
 import { CATEGORIES, newKey, type RecipeDraft } from "@/lib/models";
 import { findMissing, type MissingInfo } from "@/lib/recipe/missing";
@@ -11,6 +12,11 @@ const PARSE_MODEL = anthropic(process.env.SCAN_MODEL || "claude-sonnet-5-6");
 // A different model on purpose: two readers rarely misread the same word the same way.
 const CHECK_MODEL = anthropic(process.env.SCAN_CHECK_MODEL || "claude-opus-5-6");
 const SEARCH_MODEL = anthropic("claude-haiku-5-5");
+
+/** Call before using any model: it gets the key from our backend when it isn't set here. */
+async function needKey() {
+  if (!(await hasKey("ANTHROPIC_API_KEY"))) throw new Error("ANTHROPIC_API_KEY is not set, here or in the backend");
+}
 
 const aiRecipeSchema = z.object({
   isRecipe: z.boolean().describe("False if the photos are not a recipe, or none of it can be read."),
@@ -141,6 +147,7 @@ export type Scan = CrossCheck & { missing: MissingInfo };
 
 /** Reads the photos twice, at the same time, with two models. Flags every disagreement, and lists what the recipe leaves out. */
 export async function scanRecipe(images: Photo[], knownPeople: string[], signal: AbortSignal = AbortSignal.timeout(45_000)): Promise<Scan> {
+  await needKey();
   const [{ draft, hints }, second] = await Promise.all([
     parseRecipe({ images, knownPeople, signal }),
     transcribeCard(images, signal).catch((err) => {
@@ -154,7 +161,7 @@ export async function scanRecipe(images: Photo[], knownPeople: string[], signal:
 
 /** Other words to search for when nothing matched, like "something cozy" → stew, soup. Throws if the AI is off or slow. */
 export async function suggestSearchTerms(q: string): Promise<string[]> {
-  if (!process.env.ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY is not set");
+  await needKey();
   try {
     const { output } = await generateText({
       model: SEARCH_MODEL,
