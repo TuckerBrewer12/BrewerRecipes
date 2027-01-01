@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -10,33 +11,26 @@ import { login, type LoginState } from "./actions";
 
 export function LoginForm() {
   const [state, action, pending] = useActionState<LoginState, FormData>(login, {});
+  const [phone, setPhone] = useState("");
   return (
-    <form action={action} className="flex flex-col gap-4 rounded-xl border p-6 shadow-xs">
-      <div className="grid gap-2">
-        <Label htmlFor="phone">Phone number</Label>
-        <Input
-          id="phone"
-          name="phone"
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel"
-          placeholder="(555) 555-0123"
-          required
-          aria-invalid={state.error ? true : undefined}
-          aria-describedby={state.error ? "phone-error" : undefined}
-        />
-        {state.error && (
-          <p id="phone-error" className="text-base text-destructive">
+    <form action={action} className="flex flex-col gap-6">
+      {state.error && (
+        <Alert kind="error" title={state.title ?? "That did not work"}>
+          <p id="phone-error" className="text-muted-foreground">
             {state.error}
           </p>
-        )}
+        </Alert>
+      )}
+      <div className="flex flex-col gap-3">
+        <Label htmlFor="phone">Phone number</Label>
+        <Input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required aria-describedby={state.error ? "phone-error" : undefined} />
       </div>
-      <Label className="font-normal">
+      <Label className="gap-3 font-normal">
         <Checkbox name="remember" defaultChecked />
-        Keep me signed in on this device
+        Keep me signed in
       </Label>
-      <Button type="submit" size="lg" disabled={pending}>
-        {pending ? "Checking…" : "Continue"}
+      <Button type="submit" disabled={pending}>
+        {pending ? "Checking…" : state.error ? "Try again" : "Sign in"}
       </Button>
     </form>
   );

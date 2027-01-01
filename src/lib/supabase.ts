@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
+import { awakeFetch } from "@/lib/awake";
 import { env } from "@/lib/env";
 
 let client: SupabaseClient | undefined;
@@ -10,6 +11,7 @@ export function db(): SupabaseClient {
   if (!client) {
     client = createClient(env.supabaseUrl, env.supabaseServiceRoleKey, {
       auth: { persistSession: false, autoRefreshToken: false },
+      global: { fetch: awakeFetch(env.supabaseUrl, env.supabaseServiceRoleKey) },
     });
   }
   return client;

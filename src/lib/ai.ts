@@ -4,6 +4,7 @@ import { openai } from "@ai-sdk/openai";
 import { generateText, Output, transcribe, type ModelMessage } from "ai";
 import { z } from "zod";
 
+import { hasKey } from "@/lib/keys";
 import { crossCheck, type CrossCheck } from "@/lib/recipe/crosscheck";
 import { CATEGORIES, newKey, type RecipeDraft } from "@/lib/models";
 
@@ -130,7 +131,7 @@ export async function scanRecipe(images: Photo[], knownPeople: string[], signal?
 
 /** Other words to search for when nothing matched, like "something cozy" → stew, soup. Throws if the AI is off or slow. */
 export async function suggestSearchTerms(q: string): Promise<string[]> {
-  if (!process.env.ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY is not set");
+  if (!(await hasKey("ANTHROPIC_API_KEY"))) throw new Error("ANTHROPIC_API_KEY is not set");
   try {
     const { output } = await generateText({
       model: SEARCH_MODEL,

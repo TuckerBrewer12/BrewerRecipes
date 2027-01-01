@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { CameraIcon } from "lucide-react";
 
+import { RowText } from "@/components/back";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { resizeImage } from "@/lib/resize-image";
@@ -36,9 +37,9 @@ export function AddDishPhoto({ recipeId, hasPhoto }: { recipeId: string; hasPhot
   return (
     <>
       <input ref={input} type="file" accept="image/*" aria-label="Photo of the dish" className="hidden" onChange={(e) => upload(e.target.files?.[0])} />
-      <Button type="button" variant="outline" disabled={busy} onClick={() => input.current?.click()}>
+      <Button type="button" variant="row" disabled={busy} onClick={() => input.current?.click()}>
         <CameraIcon />
-        {busy ? "Saving photo…" : hasPhoto ? "New photo" : "Add photo"}
+        <RowText>{busy ? "Saving the photo…" : hasPhoto ? "Change the photo" : "Add a photo of the dish"}</RowText>
       </Button>
       {error && (
         <Alert kind="error" title={error} />

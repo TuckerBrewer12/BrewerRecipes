@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { GeistSans } from "geist/font/sans";
-import "@fontsource-variable/fraunces/full.css";
+import "@fontsource-variable/figtree";
 import "./globals.css";
 
 import { getCurrentMember } from "@/lib/auth";
@@ -18,7 +17,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const member = await getCurrentMember();
   return (
-    <html lang="en" data-text={member?.largeText ? "large" : undefined} className={`${GeistSans.variable} h-full`}>
+    <html lang="en" data-text={member?.largeText ? "large" : undefined} className="h-full">
       <body className="min-h-full font-sans">{children}</body>
     </html>
   );

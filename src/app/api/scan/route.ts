@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { scanRecipe } from "@/lib/ai";
 import { getCurrentMember } from "@/lib/auth";
+import { hasKey } from "@/lib/keys";
 import { listPeople } from "@/lib/queries";
 import { signedUrls, uploadPhoto } from "@/lib/supabase";
 
@@ -44,6 +45,13 @@ export async function POST(request: Request) {
   } catch (err) {
     console.error("scan upload failed", err);
     return NextResponse.json({ error: "Couldn’t save that photo. Try again." }, { status: 502 });
+  }
+
+  if (!(await hasKey("ANTHROPIC_API_KEY"))) {
+    return NextResponse.json(
+      { error: "Reading photos isn’t connected on this test copy yet. The photo was kept, so you can type the recipe in next to it.", originalImagePaths: paths },
+      { status: 503 },
+    );
   }
 
   try {

@@ -1,157 +1,95 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { ChefHatIcon } from "lucide-react";
+import { useState } from "react";
 
-import { RecipeGrid } from "@/components/recipe/recipe-grid";
+import { Amounts } from "@/components/recipe/amounts";
+import { CarryOn } from "@/components/recipe/carry-on";
+import { PEOPLE, peopleText, Stepper } from "@/components/recipe/people-picker";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { hasGrid, layoutGrid } from "@/lib/recipe/grid";
-import { displayAmount } from "@/lib/recipe/quantity";
 import type { Ingredient, Step } from "@/lib/models";
+import { amountOf, sizeFor, type Units } from "@/lib/recipe/size";
 
-type Props = {
-  recipeId: string;
-  ingredients: Ingredient[];
-  steps: Step[];
-  aside?: React.ReactNode;
-  after?: React.ReactNode;
-};
+const BATCHES = [0.5, 1, 1.5, 2, 3, 4, 5, 6].map((value) => ({ value, label: value === 0.5 ? "Half" : value === 1 ? "1 batch" : value === 1.5 ? "1½ batches" : `${value} batches` }));
 
-const SCALES = [
-  { value: "0.5", label: "½×" },
-  { value: "1", label: "1×" },
-  { value: "2", label: "2×" },
-];
+type Props = { recipeId: string; people: number | null; makes: string | null; start: number; time: string | null; units: Units; ingredients: Ingredient[]; steps: Step[] };
 
-function SectionLabel({ children }: { children: React.ReactNode }) {
-  return <h2 className="mb-3 text-lg font-semibold">{children}</h2>;
-}
-
-export function RecipeView({ recipeId, ingredients, steps, aside, after }: Props) {
-  const [view, setView] = useState<"recipe" | "grid">("recipe");
-  const [scale, setScale] = useState("1");
-  const [units, setUnits] = useState<"us" | "metric">("us");
-
-  const lines = useMemo(
-    () =>
-      ingredients.map((i) => {
-        const a = displayAmount(i.quantityText, i.quantity, i.unit, Number(scale), units);
-        return { ...i, amount: [a.amount, a.unit].filter(Boolean).join(" ") };
-      }),
-    [ingredients, scale, units],
-  );
-
-  const gridInput = useMemo(
-    () => ({
-      ingredientIds: ingredients.map((i) => i.id),
-      steps: steps.map((s, idx) => ({ ...s, number: idx + 1 })),
-    }),
-    [ingredients, steps],
-  );
-  const showGridTab = hasGrid(gridInput);
-  const layout = useMemo(() => (showGridTab ? layoutGrid(gridInput) : null), [showGridTab, gridInput]);
+export function RecipeView({ recipeId, people, makes, start, time, units, ingredients, steps }: Props) {
+  const [n, setN] = useState(start);
+  const size = sizeFor(people, n);
+  const asWritten = size.scale === 1;
+  const lines = ingredients.map((i) => ({ id: i.id, section: i.section, name: [i.brand, i.name].filter(Boolean).join(" "), note: i.note, ...amountOf(i, size.scale, units) }));
+  const pick = (v: number) => {
+    setN(v);
+    // Coming back to this page keeps the number.
+    window.history.replaceState(null, "", `?${sizeFor(people, v).query}`);
+  };
 
   return (
     <>
-      <div className="mt-8 flex flex-wrap items-center gap-3 border-b pb-4 print:hidden">
-        {steps.length > 0 && (
-          <Button asChild className="max-sm:w-full">
-            <Link href={`/cook/${recipeId}?scale=${scale}&units=${units}`}>
-              <ChefHatIcon />
-              Start cooking
-            </Link>
-          </Button>
+      <section className="flex flex-col gap-3 print:hidden">
+        <h2 className="text-2xl font-bold tracking-[-0.015em]">{people ? "How many people?" : "How much?"}</h2>
+        {people ? (
+          <Stepper label="How many people" text={peopleText(n)} options={PEOPLE} value={n} onPick={pick} />
+        ) : (
+          <Stepper label="How many batches" text={BATCHES.find((b) => b.value === n)?.label ?? `${n} batches`} options={BATCHES} value={n} onPick={pick} />
         )}
-        {showGridTab && (
-          <Tabs className="max-sm:w-full" value={view} onValueChange={(v) => setView(v as "recipe" | "grid")}>
-            <TabsList aria-label="View">
-              <TabsTrigger value="recipe">Recipe</TabsTrigger>
-              <TabsTrigger value="grid">Grid</TabsTrigger>
-            </TabsList>
-          </Tabs>
-        )}
-        <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:*:flex-auto sm:ml-auto">
-          <Tabs value={scale} onValueChange={setScale}>
-            <TabsList aria-label="Scale">
-              {SCALES.map((s) => (
-                <TabsTrigger key={s.value} value={s.value} aria-label={`Scale ${s.label}`}>
-                  {s.label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
-          <Tabs value={units} onValueChange={(v) => setUnits(v as "us" | "metric")}>
-            <TabsList aria-label="Units">
-              <TabsTrigger value="us">US</TabsTrigger>
-              <TabsTrigger value="metric">Metric</TabsTrigger>
-            </TabsList>
-          </Tabs>
-        </div>
-      </div>
+        <p className="text-muted-foreground" aria-live="polite">
+          {asWritten
+            ? people
+              ? "These are the amounts as written."
+              : makes && `One batch makes ${makes.replace(/^makes\s+/i, "")}.`
+            : people
+              ? `We changed the amounts to feed ${n}. The family’s recipe stays as it is.`
+              : "We changed the amounts. The family’s recipe stays as it is."}
+        </p>
+      </section>
 
-      {view === "grid" && layout ? (
-        <div className="mt-7 flex flex-col gap-10">
-          <RecipeGrid
-            layout={layout}
-            ingredientLabels={lines.map((l) => [l.amount, l.brand, l.name].filter(Boolean).join(" ") + (l.note ? `, ${l.note}` : ""))}
-          />
-          {after}
-        </div>
-      ) : (
-        <div className="mt-7 flex gap-12 max-sm:flex-col max-sm:gap-8">
-          <div className="flex min-w-0 flex-[1_1_17rem] flex-col gap-8 max-sm:contents">
-            <section>
-              <SectionLabel>Ingredients</SectionLabel>
-              <ul className="flex flex-col">
-                {lines.map((l, idx) => (
-                  <li key={l.id}>
-                    {l.section && l.section !== lines[idx - 1]?.section && (
-                      <h3 className="mt-3 mb-1 text-base font-semibold first:mt-0">{l.section}</h3>
-                    )}
-                    <label className="flex cursor-pointer items-start gap-3 py-2 text-lg has-[:checked]:text-muted-foreground has-[:checked]:line-through">
-                      <Checkbox className="mt-[0.15em] print:hidden" />
-                      <span>
-                        {l.amount && <span className="font-medium">{l.amount}</span>} {[l.brand, l.name].filter(Boolean).join(" ")}
-                        {l.note && <span className="text-muted-foreground">, {l.note}</span>}
-                        {l.linkedRecipe && (
-                          <Link href={`/recipes/${l.linkedRecipe.id}`} className="ml-1 text-primary underline underline-offset-2">
-                            recipe
-                          </Link>
-                        )}
-                      </span>
-                    </label>
-                  </li>
-                ))}
-              </ul>
-            </section>
-            <div className="empty:hidden max-sm:order-1 max-sm:border-t max-sm:pt-6">{aside}</div>
-          </div>
+      <CarryOn recipeId={recipeId} />
+      {steps.length > 0 && (
+        <Button asChild className="print:hidden">
+          <Link href={`/cook/${recipeId}?${size.query}`}>Start cooking</Link>
+        </Button>
+      )}
 
-          <div className="flex min-w-0 flex-[2_1_26rem] flex-col gap-10 max-sm:contents">
-            <section>
-              <SectionLabel>Steps</SectionLabel>
-              <ol className="flex flex-col gap-4 text-lg">
-                {steps.map((s, idx) => (
-                  <li key={s.id}>
-                    {s.section && s.section !== steps[idx - 1]?.section && (
-                      <h3 className="mb-2 font-semibold">{s.section}</h3>
-                    )}
-                    <div className="flex gap-4 leading-relaxed">
-                      <span aria-hidden className="w-5 shrink-0 text-muted-foreground tabular-nums">
-                        {idx + 1}
-                      </span>
-                      <span>{s.text}</span>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </section>
-            <div className="flex flex-col gap-8 max-sm:order-2">{after}</div>
-          </div>
-        </div>
+      {lines.length > 0 && (
+        <section className="flex flex-col">
+          <h2 className="text-2xl font-bold tracking-[-0.015em]">Ingredients {people ? size.text : ""}</h2>
+          <Amounts lines={lines}>
+            {(l) => {
+              const other = ingredients.find((i) => i.id === l.id)?.linkedRecipe;
+              return other ? (
+                <Link href={`/recipes/${other.id}`} className="ml-2 font-semibold text-primary underline underline-offset-4">
+                  See recipe
+                </Link>
+              ) : null;
+            }}
+          </Amounts>
+        </section>
+      )}
+
+      {size.scale > 1 && (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-2xl font-bold tracking-[-0.015em]">Making more than usual</h2>
+          <p className="text-lg">Use a bigger pot or a second pan. {time ? `It may take longer than ${time}, so check it before you stop cooking.` : "It may take longer to cook, so check it before you stop."}</p>
+        </section>
+      )}
+
+      {steps.length > 0 && (
+        <section className="flex flex-col gap-4">
+          <h2 className="text-2xl font-bold tracking-[-0.015em]">Steps</h2>
+          <ol className="flex flex-col gap-5 text-lg">
+            {steps.map((s, i) => (
+              <li key={s.id}>
+                {s.section && s.section !== steps[i - 1]?.section && <h3 className="mb-2 text-xl font-bold">{s.section}</h3>}
+                <div className="flex gap-3">
+                  <span className="w-7 shrink-0 font-bold">{i + 1}</span>
+                  <span className="min-w-0">{s.text}</span>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
       )}
     </>
   );

@@ -144,6 +144,8 @@ export function crossCheck(draft: RecipeDraft, secondReading: string): CrossChec
       best.flagged = true;
       return flag(`a second reading saw “${best.text}”`);
     }
+    const madeUp = contentWords(tokens(ing.note)).filter((t) => !everything.includes(t));
+    if (madeUp.length) return flag(`a second reading didn’t see “${madeUp.join(" ")}”`);
     return ing;
   });
 

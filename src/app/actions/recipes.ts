@@ -5,21 +5,21 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { requireMember } from "@/lib/auth";
-import { getRecipe } from "@/lib/queries";
+import { getRecipe } from "@/lib/recipe/get";
 import { recipeDraftSchema, recipeToDraft, type RecipeDraft } from "@/lib/models";
 import { writeRecipe, type Editing, type Written } from "@/lib/recipe/save";
 import { db } from "@/lib/supabase";
 
 export type SaveResult = { id?: string; error?: string; newer?: Written["newer"] };
 
-/** Saves without leaving the page. Bulk scanning uses this. */
-export async function saveRecipeInPlace(input: RecipeDraft, editing?: Editing): Promise<SaveResult> {
+export async function saveRecipe(input: RecipeDraft, editing?: Editing): Promise<SaveResult> {
   const me = await requireMember();
   const parsed = recipeDraftSchema.safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Something in the form isn’t right." };
   try {
-    const { id, newer } = await writeRecipe(parsed.data, me.id, { editing });
+    const { id, newer, deleted } = await writeRecipe(parsed.data, me.id, { editing });
     if (newer) return { newer };
+    if (deleted) return { error: "Someone deleted this recipe while you were editing it, so it can’t be saved." };
     revalidatePath("/recipes");
     revalidatePath(`/recipes/${id}`);
     return { id };
@@ -27,12 +27,6 @@ export async function saveRecipeInPlace(input: RecipeDraft, editing?: Editing): 
     console.error("save failed", err);
     return { error: "Couldn’t save. Try again." };
   }
-}
-
-export async function saveRecipe(input: RecipeDraft, editing?: Editing): Promise<SaveResult> {
-  const result = await saveRecipeInPlace(input, editing);
-  if (!result.id) return result;
-  redirect(`/recipes/${result.id}`);
 }
 
 export async function deleteRecipe(recipeId: string): Promise<{ error?: string }> {
@@ -89,6 +83,17 @@ export async function addRecipeComment(recipeId: string, body: string): Promise<
     console.error("comment failed", error);
     return { error: "Couldn’t post that. Try again." };
   }
-  revalidatePath(`/recipes/${recipeId}`);
+  revalidatePath(`/recipes/${recipeId}`, "layout");
+  return {};
+}
+
+export async function deleteComment(recipeId: string, commentId: string): Promise<{ error?: string }> {
+  const me = await requireMember();
+  const { error } = await db().from("comments").update({ deleted_at: new Date().toISOString() }).eq("id", commentId).eq("author_id", me.id);
+  if (error) {
+    console.error("comment delete failed", error);
+    return { error: "Couldn’t delete that. Try again." };
+  }
+  revalidatePath(`/recipes/${recipeId}`, "layout");
   return {};
 }

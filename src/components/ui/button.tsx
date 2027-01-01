@@ -5,25 +5,17 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md text-base font-medium transition-[color,box-shadow,background-color] outline-none cursor-pointer disabled:pointer-events-none disabled:opacity-50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex cursor-pointer items-center justify-center gap-2 text-center outline-none transition-colors disabled:pointer-events-none disabled:opacity-50 focus-visible:ring-3 focus-visible:ring-ring/50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-6 [&_svg]:stroke-[2.4]",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
-        butter: "bg-butter text-butter-foreground shadow-xs hover:bg-butter/90",
-        destructive: "bg-destructive text-white shadow-xs hover:bg-destructive/90",
-        outline: "border border-input bg-background shadow-xs hover:bg-accent hover:text-accent-foreground",
-        secondary: "bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
+        default: "min-h-[68px] w-full rounded-full bg-primary px-6 py-3 text-xl font-bold text-primary-foreground hover:bg-primary/90",
+        outline: "min-h-14 rounded-full border-2 border-input bg-background px-5 py-2 text-base font-semibold hover:bg-accent",
+        row: "min-h-16 w-full justify-start gap-3.5 rounded-[20px] border-2 border-input bg-background px-4 py-3 text-left text-base font-semibold hover:bg-accent [&_svg:not([class*='size-'])]:size-7",
+        white: "min-h-14 rounded-full bg-background py-2 pr-5 pl-4 text-base font-semibold shadow-[0_2px_8px_#00000029]",
+        ghost: "min-h-14 rounded-full px-4 text-base font-semibold underline underline-offset-4",
       },
-      size: {
-        default: "h-10 max-sm:min-h-[48px] px-4 py-2 has-[>svg]:px-3",
-        sm: "h-9 max-sm:min-h-[48px] gap-1.5 rounded-md px-3 has-[>svg]:px-2.5",
-        lg: "h-10 max-sm:min-h-[48px] rounded-md px-6 has-[>svg]:px-4",
-        icon: "size-10 max-sm:min-h-[48px] max-sm:min-w-[48px]",
-        "icon-sm": "size-9 max-sm:min-h-[48px] max-sm:min-w-[48px]",
-      },
+      size: { default: "", sm: "", lg: "", icon: "size-14 px-0", "icon-sm": "size-14 px-0" },
     },
     defaultVariants: { variant: "default", size: "default" },
   },

@@ -1,24 +1,35 @@
 "use client";
 
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeftIcon, ListIcon, TimerIcon, XIcon } from "lucide-react";
+import { ChevronLeftIcon, ListIcon, MessageSquareIcon, TimerIcon } from "lucide-react";
 
+import { RowLink, RowText } from "@/components/back";
+import { Photo } from "@/components/photo";
+import { AddDishPhoto } from "@/components/recipe/add-dish-photo";
+import { Amounts, type Line } from "@/components/recipe/amounts";
+import { MadeThis } from "@/components/recipe/made-this";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { readCooking, writeCooking, type CookTimer } from "@/lib/kept";
 import { clock, findTimers } from "@/lib/recipe/timers";
-import { cn } from "@/lib/utils";
 
-type Line = { id: string; text: string };
 type Props = {
   recipeId: string;
   title: string;
-  scaleLabel: string | null;
+  photo: string | null;
+  hasPhoto: boolean;
+  /** "people=12", as links carry it */
+  size: string;
+  /** "for 12", as people read it */
+  sizeText: string;
   ingredients: Line[];
   steps: { id: string; text: string; needs: Line[] }[];
 };
-type Running = { key: string; label: string; step: number; endsAt: number; rang: boolean };
 
 /** Keeps the phone from going dark while someone's hands are covered in flour. */
 function useScreenOn() {
+  const [on, setOn] = useState(false);
   useEffect(() => {
     let lock: WakeLockSentinel | null = null;
     let gone = false;
@@ -26,7 +37,10 @@ function useScreenOn() {
       if (document.visibilityState !== "visible" || !navigator.wakeLock) return;
       const got = await navigator.wakeLock.request("screen").catch(() => null); // refused on low battery
       if (gone) void got?.release();
-      else lock = got;
+      else {
+        lock = got;
+        setOn(got != null);
+      }
     };
     void hold();
     document.addEventListener("visibilitychange", hold);
@@ -36,18 +50,51 @@ function useScreenOn() {
       void lock?.release();
     };
   }, []);
+  return on;
 }
 
-export function CookMode({ recipeId, title, scaleLabel, ingredients, steps }: Props) {
+export function CookMode({ recipeId, title, photo, hasPhoto, size, sizeText, ingredients, steps }: Props) {
   const [n, setN] = useState(0);
   const [showAll, setShowAll] = useState(false);
-  const [timers, setTimers] = useState<Running[]>([]);
+  const [timers, setTimers] = useState<CookTimer[]>([]);
   const [now, setNow] = useState(0);
   const audio = useRef<AudioContext | null>(null);
-  useScreenOn();
+  const [loaded, setLoaded] = useState(false);
+  const [resumed, setResumed] = useState(false);
+  /** What they tapped while a timer was still going. */
+  const [leaving, setLeaving] = useState<"stop" | "finish" | null>(null);
+  const router = useRouter();
+  const staysOn = useScreenOn();
 
-  const step = steps[n];
-  const last = n === steps.length - 1;
+  // Pick up where they left off, timers included.
+  useEffect(() => {
+    const kept = readCooking(recipeId);
+    /* eslint-disable react-hooks/set-state-in-effect -- localStorage only exists in the browser */
+    // An edited recipe may have other steps now, but a timer that is running still counts.
+    if (kept) {
+      if (kept.steps === steps.length) {
+        setN(kept.step);
+        setResumed(kept.step > 0);
+      }
+      setTimers(kept.timers.filter((t) => t.step < steps.length));
+      setNow(Date.now());
+    }
+    setLoaded(true);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, [recipeId, steps.length]);
+  useEffect(() => {
+    if (loaded) writeCooking(recipeId, { step: n, steps: steps.length, title, size, sizeText, timers, at: Date.now() });
+  }, [loaded, recipeId, n, steps.length, title, size, sizeText, timers]);
+
+  const leave = (how: "stop" | "finish", sure = false) => {
+    if (!sure && timers.some((t) => !t.rang)) return setLeaving(how);
+    if (how === "finish") writeCooking(recipeId, null);
+    router.push(`/recipes/${recipeId}?${size}`);
+  };
+
+  const done = n >= steps.length;
+  const step = steps[Math.min(n, steps.length - 1)];
+  const needs = showAll ? ingredients : step.needs;
 
   useEffect(() => {
     if (timers.every((t) => t.rang)) return;
@@ -82,101 +129,153 @@ export function CookMode({ recipeId, title, scaleLabel, ingredients, steps }: Pr
   }
 
   const go = (to: number) => {
+    if (to >= steps.length && timers.some((t) => !t.rang) && leaving !== "finish") return setLeaving("finish");
     setN(to);
+    setResumed(false);
+    setLeaving(null);
     setShowAll(false);
     window.scrollTo(0, 0);
   };
 
+  const bar = "sticky bottom-0 border-t bg-background pt-4 pb-[max(20px,env(safe-area-inset-bottom))]";
+  const running = timers.some((t) => !t.rang);
+
   return (
-    <main className="flex min-h-svh flex-col">
-      <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 px-5 pt-4 pb-6">
-        <header className="flex items-center gap-2">
-          <Link href={`/recipes/${recipeId}`} aria-label="Stop cooking" className="-ml-3 flex size-12 items-center justify-center rounded-full outline-offset-2">
-            <ChevronLeftIcon className="size-7" />
-          </Link>
-          <div className="min-w-0 text-lg leading-tight">
-            <p className="truncate text-muted-foreground">{title}</p>
-            {scaleLabel && <p className="font-medium">{scaleLabel}</p>}
-          </div>
-          <p className="ml-auto shrink-0 text-lg font-semibold tabular-nums">
-            {n + 1} of {steps.length}
-          </p>
-        </header>
+    <main
+      className="flex min-h-svh flex-col"
+      onPointerDown={() => {
+        // Phones only allow sound that a tap set up, and a timer brought back from before has had no tap yet.
+        if (running) audio.current ??= new AudioContext();
+      }}
+    >
+      <div className="page flex-1 gap-6">
+        <Button type="button" variant="outline" className="self-start pl-4" onClick={() => (done ? go(steps.length - 1) : leave("stop"))}>
+          <ChevronLeftIcon />
+          {done ? `Back to step ${steps.length}` : "Leave cooking"}
+        </Button>
 
-        {timers.length > 0 && (
-          <ul aria-label="Timers" className="flex flex-col gap-2">
-            {timers.map((t) => (
-              <li key={t.key} className={cn("flex items-center gap-3 rounded-xl px-4 py-2", t.rang ? "bg-warning-fill text-warning-strong" : "bg-info-fill text-primary")}>
-                <TimerIcon className="size-5 shrink-0" />
-                <span className="text-xl font-semibold tabular-nums" role={t.rang ? "alert" : undefined}>
-                  {t.rang ? "Time’s up" : clock((t.endsAt - now) / 1000)}
-                </span>
-                <button type="button" onClick={() => go(t.step)} className="min-h-11 cursor-pointer text-left">
-                  Step {t.step + 1}, {t.label}
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Clear the timer for step ${t.step + 1}`}
-                  onClick={() => setTimers((all) => all.filter((x) => x.key !== t.key))}
-                  className="ml-auto flex size-11 cursor-pointer items-center justify-center rounded-full"
-                >
-                  <XIcon className="size-5" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        <h1
-          aria-live="polite"
-          className={cn("font-semibold tracking-tight", step.text.length > 160 ? "text-3xl leading-snug" : step.text.length > 80 ? "text-4xl leading-tight" : "text-5xl leading-[1.06]")}
-        >
-          {step.text}
-        </h1>
-
-        {(showAll ? ingredients : step.needs).length > 0 && (
-          <section className="border-t pt-4">
-            <h2 className="mb-1 text-muted-foreground">{showAll ? "Everything in this recipe" : "For this step"}</h2>
-            <ul>
-              {(showAll ? ingredients : step.needs).map((l) => (
-                <li key={l.id} className="py-1.5 text-xl font-medium">
-                  {l.text}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        <div className="flex flex-wrap gap-3">
-          {findTimers(step.text).map((t, i) => (
-            <button
-              key={i}
+        {leaving && running && (
+          <Alert kind="error" title="A timer is still going">
+            <p className="text-muted-foreground">{leaving === "finish" ? "Finishing stops it." : "It can’t ring once you leave this page."}</p>
+            <Button type="button" variant="outline" onClick={() => setLeaving(null)}>
+              Stay here
+            </Button>
+            <Button
               type="button"
-              onClick={(e) => startTimer(`${step.id}:${i}`, t.label, t.seconds, performance.timeOrigin + e.timeStamp)}
-              className="flex h-14 cursor-pointer items-center gap-2 rounded-md border border-input px-5 text-lg font-medium shadow-xs"
+              variant="outline"
+              onClick={() => {
+                if (leaving === "stop") return leave("stop", true);
+                setTimers([]);
+                setN(steps.length);
+                setLeaving(null);
+              }}
             >
-              <TimerIcon className="size-5" />
-              Start {t.label}
-            </button>
-          ))}
-          <button type="button" aria-pressed={showAll} onClick={() => setShowAll((s) => !s)} className="flex h-14 cursor-pointer items-center gap-2 rounded-md px-4 text-lg text-muted-foreground">
-            <ListIcon className="size-5" />
-            {showAll ? "Just this step" : "All ingredients"}
-          </button>
-        </div>
+              {leaving === "finish" ? "Finish anyway" : "Leave anyway"}
+            </Button>
+          </Alert>
+        )}
 
-        <div className="sticky bottom-0 mt-auto flex gap-3 bg-background pt-3 pb-[env(safe-area-inset-bottom)]">
-          <button type="button" disabled={n === 0} onClick={() => go(n - 1)} className="h-16 flex-1 cursor-pointer rounded-md border border-input text-lg font-medium shadow-xs disabled:cursor-default disabled:opacity-40">
-            Back
-          </button>
-          {last ? (
-            <Link href={`/recipes/${recipeId}`} className="flex h-16 flex-[2] items-center justify-center rounded-md bg-primary text-xl font-semibold text-primary-foreground">
-              Finish
-            </Link>
+        {timers.map((t) =>
+          t.rang ? (
+            <Alert key={t.key} kind="error" title={`Step ${t.step + 1} is done`}>
+              <p className="text-muted-foreground">Your {t.label} are up.</p>
+              <Button type="button" onClick={() => setTimers((all) => all.filter((x) => x.key !== t.key))}>
+                Got it
+              </Button>
+            </Alert>
           ) : (
-            <button type="button" onClick={() => go(n + 1)} className="h-16 flex-[2] cursor-pointer rounded-md bg-primary text-xl font-semibold text-primary-foreground">
-              Next step
-            </button>
+            <section key={t.key} aria-label="Timer" className="flex flex-col gap-1 rounded-[20px] border-3 border-primary p-[18px]">
+              <p>
+                {t.label[0].toUpperCase() + t.label.slice(1)}, from step {t.step + 1}
+              </p>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="text-4xl font-bold tabular-nums">{clock((t.endsAt - now) / 1000)}</span>
+                <Button type="button" variant="outline" onClick={() => setTimers((all) => all.filter((x) => x.key !== t.key))}>
+                  Stop timer
+                </Button>
+              </div>
+            </section>
+          ),
+        )}
+
+        {done ? (
+          <>
+            <div className="flex flex-col gap-1">
+              <h1 className="text-4xl font-bold tracking-[-0.02em]">Time to eat</h1>
+              <p className="text-muted-foreground">
+                You made {title} {sizeText}
+              </p>
+            </div>
+            <Photo src={photo} className="h-60 w-full rounded-[24px]" eager />
+            <div className="flex flex-col gap-3">
+              <MadeThis recipeId={recipeId} title={title} />
+              <AddDishPhoto recipeId={recipeId} hasPhoto={hasPhoto} />
+              <RowLink href={`/recipes/${recipeId}/comments`} icon={<MessageSquareIcon />}>
+                Write a comment
+              </RowLink>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="flex flex-col gap-1">
+              <p className="text-muted-foreground">
+                {title} {sizeText}
+              </p>
+              <p className="text-2xl font-bold tracking-[-0.015em]">
+                Step {n + 1} of {steps.length}
+              </p>
+            </div>
+            {resumed && n > 0 && (
+              <Button type="button" variant="outline" onClick={() => go(0)}>
+                Start again from step 1
+              </Button>
+            )}
+            <h1 aria-live="polite" className="text-3xl font-semibold">
+              {step.text}
+            </h1>
+            {needs.length > 0 && (
+              <section>
+                <h2 className="text-xl font-bold">{showAll ? "All ingredients" : "For this step"}</h2>
+                <Amounts lines={needs} />
+              </section>
+            )}
+            <div className="flex flex-col gap-3">
+              {findTimers(step.text).map((t, i) => (
+                <Button key={i} type="button" variant="row" onClick={(e) => startTimer(`${step.id}:${i}`, t.label, t.seconds, performance.timeOrigin + e.timeStamp)}>
+                  <TimerIcon />
+                  <RowText>
+                    Start {t.label}
+                    {timers.some((x) => x.key === `${step.id}:${i}`) && " again"}
+                  </RowText>
+                </Button>
+              ))}
+              {ingredients.length > 0 && (
+                <Button type="button" variant="row" aria-pressed={showAll} onClick={() => setShowAll((s) => !s)}>
+                  <ListIcon />
+                  <RowText>{showAll ? "Just this step" : "All ingredients"}</RowText>
+                </Button>
+              )}
+            </div>
+            {staysOn && <p className="text-muted-foreground">The screen stays on while you cook.</p>}
+          </>
+        )}
+      </div>
+
+      <div className={bar}>
+        <div className="mx-auto flex max-w-[600px] gap-3 px-6">
+          {done ? (
+            <Button type="button" className="min-h-20" onClick={() => leave("finish", true)}>
+              Done
+            </Button>
+          ) : (
+            <>
+              <Button type="button" variant="outline" className="min-h-20 flex-1 text-xl font-bold" disabled={n === 0} onClick={() => go(n - 1)}>
+                Back
+              </Button>
+              <Button type="button" className="min-h-20 flex-[1.8]" onClick={() => go(n + 1)}>
+                {n === steps.length - 1 ? "Finish" : "Next step"}
+              </Button>
+            </>
           )}
         </div>
       </div>

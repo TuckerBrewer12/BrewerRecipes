@@ -4,7 +4,9 @@ A private recipe site for the Brewer family: photograph a stack of handwritten c
 
 Working on this repo? Read [context.md](context.md) for the rules and decisions, and [task.md](task.md) for what is next.
 
-Next.js 16 (App Router) · TypeScript · Tailwind v4 + shadcn/ui · Supabase (Postgres + Storage) · Vercel AI SDK.
+Next.js 16 (App Router) · TypeScript · Tailwind v4 + shadcn/ui · our own backend (Postgres + Storage) · Vercel AI SDK.
+
+> **This is the test app's branch, in the blue design.** Read [task.md](task.md) first. The database is our own backend, which keeps Supabase's addresses: see [`backend/` on `main`](https://github.com/TuckerBrewer12/BrewerRecipes/tree/main/backend).
 
 ## How it works
 
@@ -20,20 +22,15 @@ Next.js 16 (App Router) · TypeScript · Tailwind v4 + shadcn/ui · Supabase (Po
 
 ## Setup
 
-1. **Supabase.** Create a project, then apply the schema with either the CLI:
-   ```sh
-   pnpm exec supabase link --project-ref <ref>
-   pnpm exec supabase db push
-   ```
-   or by pasting each file in `supabase/migrations` into the SQL editor, oldest first.
-2. **Add yourself.** Edit the phone number in `supabase/seed.sql` and run it in the SQL editor. It creates you as an admin and adds one sample recipe (the espresso brownies).
+1. **Backend.** Start your own copy with `backend/up.sh` from `main`, or use the shared one.
+2. **Add yourself.** On your own copy, edit the phone number in `supabase/seed.sql` and run it. Don't commit your number.
 3. **Environment.** `cp .env.example .env.local` and fill it in.
 4. **Run it.**
    ```sh
    pnpm install
    pnpm dev
    ```
-5. **Deploy.** Import the repo in Vercel and add the same environment variables. Scanning can take 15–30 seconds, so the scan and voice routes allow up to 60 seconds.
+5. **Deploy.** See `backend/README.md` on `main`. Previews only.
 
 Add family members from **Admin** (avatar menu → Admin).
 
