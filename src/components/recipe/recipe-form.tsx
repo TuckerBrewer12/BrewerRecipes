@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { PlusIcon, ZoomInIcon } from "lucide-react";
 
 import { saveNewRecipe } from "@/app/actions/recipes";
@@ -111,13 +112,14 @@ export function RecipeForm({
   async function save() {
     setError(undefined);
     const missingTitle = !draft.title.trim();
-    setNeedsTitle(missingTitle);
+    // The alert has to be on the page before it can be scrolled to.
+    flushSync(() => setNeedsTitle(missingTitle));
     if (missingTitle) return top.current?.scrollIntoView();
     setSaving(true);
     const result = await saveNewRecipe(current()).catch(() => ({ id: undefined, error: FAILED }));
     setSaving(false);
     if (result.id) return onSaved(draft.title.trim());
-    setError(("error" in result && result.error) || FAILED);
+    flushSync(() => setError(("error" in result && result.error) || FAILED));
     top.current?.scrollIntoView();
   }
 
