@@ -50,6 +50,12 @@ export const test = base.extend<Options & Fixtures>({
         // Photos below the fold wait to load until they are scrolled to.
         document.querySelectorAll("img").forEach((img) => (img.loading = "eager"));
         await Promise.all([...document.images].map((img) => img.decode()));
+        // Chromium can leave the edge of a letter behind when text moves. Fading the page for a frame redraws it all.
+        const frame = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+        document.body.style.opacity = "0.99";
+        await frame();
+        document.body.style.opacity = "";
+        await frame();
       });
       await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: whole });
     });
