@@ -20,8 +20,11 @@ export type Options = {
 };
 
 type Fixtures = {
-  /** Compares the page with its saved picture. `whole` takes in everything below the fold too. */
-  picture: (name: string, options?: { whole?: boolean }) => Promise<void>;
+  /**
+   * Compares the page with its saved picture. `whole` takes in everything below the fold too. `photos` is for pages that shrink photos:
+   * the browser's sums round differently on different processors, which moves a pixel or two.
+   */
+  picture: (name: string, options?: { whole?: boolean; photos?: boolean }) => Promise<void>;
 };
 
 export const test = base.extend<Options & Fixtures>({
@@ -43,7 +46,7 @@ export const test = base.extend<Options & Fixtures>({
   },
 
   picture: async ({ page }, provide) => {
-    await provide(async (name, { whole = true } = {}) => {
+    await provide(async (name, { whole = true, photos = false } = {}) => {
       await page.mouse.move(0, 0); // so no button shows its hover color
       await page.evaluate(async () => {
         await document.fonts.ready;
@@ -51,7 +54,7 @@ export const test = base.extend<Options & Fixtures>({
         document.querySelectorAll("img").forEach((img) => (img.loading = "eager"));
         await Promise.all([...document.images].map((img) => img.decode()));
       });
-      await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: whole });
+      await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: whole, maxDiffPixels: photos ? 10 : 0 });
     });
   },
 });
