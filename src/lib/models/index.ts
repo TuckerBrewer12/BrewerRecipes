@@ -5,6 +5,7 @@ export * from "./recipe/category";
 export * from "./recipe/draft";
 export * from "./recipe/ingredient";
 export * from "./recipe/recipe";
+export * from "./recipe/recipe-card";
 export * from "./recipe/recipe-ref";
 export * from "./recipe/step";
 
