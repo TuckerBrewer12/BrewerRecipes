@@ -6,6 +6,7 @@ It answers the same web addresses as Supabase, so the app keeps its code. Set `S
 
 - `./up.sh` starts it. Run it again after a `git pull`: it applies new files from `supabase/migrations`.
 - `./key.sh add <name>` prints a new key for one person, and `./key.sh remove <name>` turns it off at once. Nobody else's key changes. Each key has full access.
+- `./secret.sh <NAME>` stores a key for another service, such as `ANTHROPIC_API_KEY`. It uses the address and key in `.env.local`, so it works from anyone's computer. Anyone with a key can set one, but only the app's key can read it back. Secrets are not in the backups.
 - `./backup.sh` saves the database and photos to one file in `backups/`. Copy that file to another machine.
 - `./backup.sh restore <file>` puts one back.
 - `URL=<address> KEY=<key> node backend/check.mjs` tests it end to end. Run it from a folder with `@supabase/supabase-js` installed, on a test database: it adds and removes a member, a recipe and a photo.

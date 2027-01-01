@@ -10,8 +10,10 @@ import { pipeline } from "node:stream/promises";
 
 const { SERVICE_KEY, JWT_SECRET, REST_URL } = process.env;
 const KEYS = process.env.KEYS_DIR ?? "/keys";
+const SECRETS = process.env.SECRETS_DIR ?? "/home/node/secrets";
 const ROOT = process.env.PHOTOS_DIR ?? "/home/node/photos";
 const MAX_UPLOAD = 25 * 1024 * 1024;
+const MAX_SECRET = 10 * 1024;
 const TYPES = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".heic": "image/heic" };
 
 class Refused extends Error {
@@ -38,12 +40,12 @@ function fileFor(key) {
   return path.join(ROOT, ...parts);
 }
 
-async function readBody(req) {
+async function readBody(req, limit = MAX_UPLOAD) {
   const chunks = [];
   let size = 0;
   for await (const chunk of req) {
     size += chunk.length;
-    if (size > MAX_UPLOAD) throw new Refused(413, "Payload too large", "The file is over 25 MB");
+    if (size > limit) throw new Refused(413, "Payload too large", `Over the limit of ${limit} bytes`);
     chunks.push(chunk);
   }
   return Buffer.concat(chunks);
@@ -141,18 +143,46 @@ async function storage(req, res, route, url) {
   throw new Refused(405, "MethodNotAllowed", "Method not allowed");
 }
 
-/** supabase-js sends the key in both headers. Hornet's public addresses drop Authorization. */
+/** Says whose key it is. supabase-js sends it in both headers, and Hornet's public addresses drop Authorization. */
 async function requireKey(req) {
   const sent = [req.headers.apikey, req.headers.authorization?.replace(/^Bearer /i, "")].filter(Boolean);
-  if (sent.some((key) => same(key, SERVICE_KEY))) return;
+  if (sent.some((key) => same(key, SERVICE_KEY))) return "app";
   // One file per extra key, holding its SHA-256. Read each time, so removing one works at once.
   const hashes = sent.map((key) => createHash("sha256").update(key).digest("hex"));
   for (const name of await readdir(KEYS)) {
     if (!name.endsWith(".sha256")) continue;
     const known = (await readFile(path.join(KEYS, name), "utf8")).trim();
-    if (hashes.some((hash) => same(hash, known))) return;
+    if (hashes.some((hash) => same(hash, known))) return "person";
   }
   throw new Refused(401, "Unauthorized", "Invalid key");
+}
+
+/** Keys for other services. Anyone with a key can set one or see the names. Only the app can read one back. */
+async function secrets(req, res, name) {
+  const who = await requireKey(req);
+  if (!name && req.method === "GET") return json(res, 200, { names: (await readdir(SECRETS)).filter((n) => !n.includes(".")) });
+  if (!/^[A-Z][A-Z0-9_]{0,63}$/.test(name)) throw new Refused(400, "InvalidName", "Use a name like ANTHROPIC_API_KEY");
+  const file = path.join(SECRETS, name);
+  if (req.method === "GET") {
+    if (who !== "app") throw new Refused(403, "Forbidden", "Only the app can read a secret");
+    const value = await readFile(file, "utf8").catch(() => null);
+    if (value === null) throw new Refused(404, "not_found", `${name} is not set`);
+    res.setHeader("cache-control", "no-store");
+    return json(res, 200, { value });
+  }
+  if (req.method === "PUT") {
+    const value = (await readBody(req, MAX_SECRET)).toString("utf8").trim();
+    if (!value) throw new Refused(400, "InvalidRequest", "The value is empty");
+    const part = `${file}.${crypto.randomUUID()}.part`;
+    await writeFile(part, value, { mode: 0o600, flush: true });
+    await rename(part, file);
+    return json(res, 200, { saved: name });
+  }
+  if (req.method === "DELETE") {
+    await rm(file, { force: true });
+    return json(res, 200, { removed: name });
+  }
+  throw new Refused(405, "MethodNotAllowed", "Method not allowed");
 }
 
 const keepAlive = new http.Agent({ keepAlive: true });
@@ -185,6 +215,7 @@ http
         await requireKey(req);
         return await forward(req, res, `${REST_URL}${url.pathname.slice("/rest/v1".length)}${url.search}`);
       }
+      if (/^\/secrets(\/|$)/.test(url.pathname)) return await secrets(req, res, url.pathname.slice("/secrets/".length));
       if (url.pathname.startsWith("/storage/v1/")) {
         return await storage(req, res, decodeURIComponent(url.pathname.slice("/storage/v1/".length)), url);
       }

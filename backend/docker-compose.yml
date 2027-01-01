@@ -43,9 +43,11 @@ services:
       - ./api:/api:ro
       - ./keys:/keys:ro
       - photos:/home/node/photos
+      - secrets:/home/node/secrets
     ports:
       - "${BIND:-127.0.0.1}:${PORT:-7130}:7130"
 
 volumes:
   db:
   photos:
+  secrets:

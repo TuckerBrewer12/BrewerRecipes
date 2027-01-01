@@ -15,8 +15,8 @@ mkdir -p keys && chmod 755 keys
 
 docker compose up -d --wait db
 docker compose exec -T db sh /backend/migrate.sh
-# A new photos volume belongs to root, and the gateway runs as "node".
-docker compose run --rm --no-deps -T --user root api chown node:node /home/node/photos
+# New volumes belong to root, and the gateway runs as "node".
+docker compose run --rm --no-deps -T --user root api sh -c 'chown node:node /home/node/photos /home/node/secrets && chmod 700 /home/node/secrets'
 docker compose up -d
 for _ in $(seq 30); do
   docker compose exec -T api wget -qO- http://127.0.0.1:7130/health 2>/dev/null && echo && exit 0
