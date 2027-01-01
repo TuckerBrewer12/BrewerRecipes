@@ -26,7 +26,7 @@ const UNIT_NAMES: [string, string[]][] = [
   ["hr", ["hr", "hrs", "hour", "hours"]],
 ];
 const UNITS = new Map(UNIT_NAMES.flatMap(([to, names]) => names.map((n) => [n, to] as const)));
-const COOKING_UNITS = new Set(["tsp", "tbsp", "cup", "oz", "lb", "qt", "pt", "g", "ml", "pkg", "can", "stick", "clove"]);
+export const COOKING_UNITS = new Set(["tsp", "tbsp", "cup", "oz", "lb", "qt", "pt", "g", "ml", "pkg", "can", "stick", "clove"]);
 
 const NUMBER_WORDS = new Map("one two three four five six seven eight nine ten eleven twelve".split(" ").map((w, i) => [w, String(i + 1)]));
 /** "two (2) cups" is one amount written twice. */
