@@ -23,3 +23,10 @@ test("only whoever added it can open the form", async ({ page, largeText }) => {
   const added = !largeText; // the member without large text added this recipe
   await expect(page).toHaveURL(added ? EDIT : EDIT.replace("/edit", ""));
 });
+
+test("back on the recipe after saving", async ({ page, picture }) => {
+  const recipe = EDIT.replace("/edit", "");
+  await page.goto(`${recipe}?just=edited`);
+  await expect(page).toHaveURL(recipe); // so a reload doesn't say it again
+  await picture("edit-recipe-saved", { whole: false });
+});
