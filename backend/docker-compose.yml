@@ -39,6 +39,7 @@ services:
       SERVICE_KEY: ${SERVICE_KEY:?run ./up.sh}
       JWT_SECRET: ${JWT_SECRET}
       REST_URL: http://rest:3000
+      VERCEL_PROJECT: ${VERCEL_PROJECT:-brewer-recipes-preview}
     volumes:
       - ./api:/api:ro
       - ./keys:/keys:ro

@@ -8,12 +8,15 @@ import http from "node:http";
 import path from "node:path";
 import { pipeline } from "node:stream/promises";
 
+import { DeployError, listDeploys, showDeploy, startDeploy } from "./deploys.mjs";
+
 const { SERVICE_KEY, JWT_SECRET, REST_URL } = process.env;
 const KEYS = process.env.KEYS_DIR ?? "/keys";
 const SECRETS = process.env.SECRETS_DIR ?? "/home/node/secrets";
 const ROOT = process.env.PHOTOS_DIR ?? "/home/node/photos";
 const MAX_UPLOAD = 25 * 1024 * 1024;
 const MAX_SECRET = 10 * 1024;
+const DEPLOY_TOKEN = "VERCEL_TOKEN";
 const TYPES = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".heic": "image/heic" };
 
 class Refused extends Error {
@@ -164,6 +167,8 @@ async function secrets(req, res, name) {
   const who = await requireKey(req);
   if (!name && req.method === "GET") return json(res, 200, { names: (await readdir(SECRETS)).filter((n) => !n.includes(".")) });
   if (!/^[A-Z][A-Z0-9_]{0,63}$/.test(name)) throw new Refused(400, "InvalidName", "Use a name like ANTHROPIC_API_KEY");
+  // Used only in here. Deployed code holds the app's key, so the app must not get this one either.
+  if (name === DEPLOY_TOKEN && (who !== "app" || req.method === "GET")) throw new Refused(403, "Forbidden", `${name} can't be read, and only the main key can change it`);
   const file = path.join(SECRETS, name);
   if (req.method === "GET") {
     if (who !== "app") throw new Refused(403, "Forbidden", "Only the app can read a secret");
@@ -185,6 +190,21 @@ async function secrets(req, res, name) {
     return json(res, 200, { removed: name });
   }
   throw new Refused(405, "MethodNotAllowed", "Method not allowed");
+}
+
+async function deploys(req, res, id) {
+  await requireKey(req);
+  const token = await readFile(path.join(SECRETS, DEPLOY_TOKEN), "utf8").catch(() => null);
+  if (!token) throw new Refused(503, "NotConnected", "No Vercel account is connected yet");
+  try {
+    if (!id && req.method === "POST") return json(res, 200, await startDeploy(token, JSON.parse(await readBody(req, MAX_SECRET))?.branch));
+    if (!id && req.method === "GET") return json(res, 200, await listDeploys(token));
+    if (/^dpl_\w+$/.test(id) && req.method === "GET") return json(res, 200, await showDeploy(token, id));
+  } catch (e) {
+    if (e instanceof DeployError) throw new Refused(e.status, "DeployFailed", e.message);
+    throw e;
+  }
+  throw new Refused(404, "not_found", "No such deploy route");
 }
 
 const keepAlive = new http.Agent({ keepAlive: true });
@@ -218,6 +238,7 @@ http
         return await forward(req, res, `${REST_URL}${url.pathname.slice("/rest/v1".length)}${url.search}`);
       }
       if (/^\/secrets(\/|$)/.test(url.pathname)) return await secrets(req, res, url.pathname.slice("/secrets/".length));
+      if (/^\/deploys(\/|$)/.test(url.pathname)) return await deploys(req, res, url.pathname.slice("/deploys/".length));
       if (url.pathname.startsWith("/storage/v1/")) {
         return await storage(req, res, decodeURIComponent(url.pathname.slice("/storage/v1/".length)), url);
       }

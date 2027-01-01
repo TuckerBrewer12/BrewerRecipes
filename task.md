@@ -154,6 +154,8 @@ They have already helped: the check between the two readings now understands dit
 
 Henry's agent puts the app on Vercel with the shared backend behind it. There is no Supabase or Vercel project for anyone else to set up.
 
+**To put your own changes online:** push your branch, then run `node backend/deploy.mjs`. It prints a link to a preview with that branch on it. It uses the address and key in `.env.local`, so Tucker needs no Vercel login. Each run makes a new link and leaves the others as they are. Previews use the real database, so anything saved there is really saved.
+
 Two small steps are for Tucker's agent:
 
 1. Ask Tucker which phone number the first admin should use. Add it to `members` with Tucker's backend key, never in this repo.
