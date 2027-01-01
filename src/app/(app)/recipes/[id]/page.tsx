@@ -6,10 +6,12 @@ import { cache } from "react";
 
 import { CommentBox } from "@/components/feed/comment-box";
 import { CommentItem } from "@/components/feed/comment-item";
+import { JustDone } from "@/components/recipe/just-done";
 import { OriginalCard } from "@/components/recipe/original-card";
 import { PrintButton } from "@/components/recipe/print-button";
 import { NoPhoto } from "@/components/recipe/recipe-card";
 import { RecipeView } from "@/components/recipe/recipe-view";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { getRecipe } from "@/lib/recipe/get";
 import { mayChange } from "@/lib/recipe/remove";
@@ -31,6 +33,7 @@ export default async function RecipePage(props: PageProps<"/recipes/[id]">) {
   const me = await requireMember();
   const recipe = await load((await props.params).id);
   if (!recipe) notFound();
+  const { just } = await props.searchParams;
 
   const byline = [
     `Added by ${recipe.uploader.name}`,
@@ -44,6 +47,20 @@ export default async function RecipePage(props: PageProps<"/recipes/[id]">) {
 
   return (
     <article className="-mt-6 sm:-mt-4">
+      {just === "edited" && (
+        <JustDone>
+          <Alert kind="success" title="Your changes are saved">
+            Everyone in the family sees the new version.
+          </Alert>
+        </JustDone>
+      )}
+      {just === "copied" && (
+        <JustDone>
+          <Alert kind="success" title="Your copy is saved">
+            It’s in the library for everyone to see.
+          </Alert>
+        </JustDone>
+      )}
       <nav aria-label="Breadcrumb" className="flex items-center gap-[0.35em] text-sm text-muted-foreground print:hidden">
         <Link href="/recipes" className={crumb}>
           Recipes

@@ -20,7 +20,7 @@ export function CopyRecipe({ id, original, initial, people }: { id: string; orig
           Change anything you like. The original stays as it is, and yours links back to {original}.
         </Alert>
       }
-      onSaved={(_, copy) => router.push(`/recipes/${copy}`)}
+      onSaved={(_, copy) => router.push(`/recipes/${copy}?just=copied`)}
     />
   );
 }
