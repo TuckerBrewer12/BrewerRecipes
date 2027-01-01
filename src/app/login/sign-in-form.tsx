@@ -9,7 +9,7 @@ import { CheckboxRow } from "@/components/ui/checkbox";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
-const ERRORS = {
+const ERRORS: Partial<Record<NonNullable<SignInState["problem"]>, string>> = {
   "not-a-number": "Enter all 10 digits. Outside the US, start with + and the country code.",
   "not-on-list": "This number isn’t on the family list.",
 };
@@ -23,7 +23,7 @@ export function SignInForm({ next }: { next: string }) {
     <>
       <form action={action} className="mt-8 rounded-xl border border-input p-5 text-left shadow-xs sm:p-8">
         <input type="hidden" name="next" value={next} />
-        <Field label="Phone number" error={problem && problem !== "no-answer" && ERRORS[problem]}>
+        <Field label="Phone number" error={problem && ERRORS[problem]}>
           <Input name="phone" type="tel" autoComplete="tel" placeholder="(555) 555-0123" required defaultValue={phone} />
         </Field>
         <div className="my-2">
@@ -38,6 +38,8 @@ export function SignInForm({ next }: { next: string }) {
       <div className="mt-6 text-left">
         {problem === "not-on-list" ? (
           <Alert title="Need to be added?">Check the number for typos first. If it’s right, text Tucker and ask to be added.</Alert>
+        ) : problem === "too-many-tries" ? (
+          <Alert kind="warning" title="Too many tries">Wait 15 minutes and try again, or text Tucker for help.</Alert>
         ) : problem === "no-answer" ? (
           <Alert kind="error" title="We couldn’t check your number">
             Nothing is wrong with the number. Wait a minute and try again.
