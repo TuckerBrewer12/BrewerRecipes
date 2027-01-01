@@ -1,0 +1,25 @@
+[
+ {
+  "id": "peach-cobbler",
+  "card": "Aunt Dot's Peach Cobbler\n1 stick butter\n1 cup sugar + 1 cup flour\n2 tsp bakin powder\n3/4 cup milk\n1 qt. peaches\nMelt butter in pan. Stir sugar, flour,\nbakin powder + milk, pour over butter.\nDo not stir!\nPut peaches on top + bake 350° 1 hour\nServe warm with\n(from church supper)",
+  "title": "[Aunt Dot's|] Peach Cobbler",
+  "ingredients": [
+   "1 stick butter",
+   "1 cup sugar 1 cup flour",
+   "2 tsp [bakin|baking] powder",
+   "3/4 cup milk",
+   "1 qt peaches"
+  ],
+  "steps": [
+   "Melt butter in pan",
+   "Stir sugar flour [bakin|baking] powder milk",
+   "pour over butter",
+   "Do not stir",
+   "Put peaches on top",
+   "bake 350 1 hour",
+   "Serve warm with"
+  ],
+  "cutOff": ["Serve warm with"],
+  "anywhere": ["Aunt Dot's", "from church supper"]
+ }
+]

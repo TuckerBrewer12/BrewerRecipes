@@ -54,7 +54,7 @@ Every page is compared with its saved picture in `screenshots/pictures`, three w
 | `pnpm test` | Unit tests |
 | `pnpm screenshots` | Screenshot tests. Needs Docker, and nothing else running or filled in |
 | `pnpm typecheck` | Route types and `tsc` |
-| `pnpm eval:scan` | Reads the test cards and compares them with what they really say. Passes only at 100%. Needs `ANTHROPIC_API_KEY` in `.env.local` |
-| `pnpm eval:cards` | Redraws the drawn test cards from `eval/truth.json` (uses Chrome, or set `CHROMIUM_PATH`) |
+| `pnpm eval:scan` | Reads photos of real family cards and compares them with what they really say. Passes only at 100%. Needs `ANTHROPIC_API_KEY` and `SCAN_CARDS` in `.env.local`. Each run costs money |
+| `pnpm eval:scan --check` | Free. Checks that the card photos and answers fit together, without reading them |
 
-`eval/cards` holds 12 cards drawn with cursive fonts. `eval/real` holds real handwritten cards, with credit and licences in [SOURCES.md](eval/real/SOURCES.md).
+The cards are the family's own, so they are never in this public repo. `SCAN_CARDS` is the folder they are in: the photos and a `truth.json` laid out like [eval/example.json](eval/example.json). `pie.1.jpg` and `pie.2.jpg` are two photos of one recipe. `pie.glare.1.jpg` is another photo of it, tested against the same answer.

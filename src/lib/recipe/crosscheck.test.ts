@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { Truth } from "../../../eval/score";
-import truth from "../../../eval/truth.json";
+import cards from "./crosscheck.cards.json";
 import { crossCheck, needsALook, tokens } from "./crosscheck";
 import { emptyDraft, type RecipeDraft } from "../models";
 
@@ -142,9 +141,9 @@ describe("crossCheck", () => {
   it("does not take step numbers for amounts", () => {
     expect(flags(draft(), CARD.replace("Bake", "1. Bake"))).toBe(0);
   });
-  it("stays quiet on every test card read correctly", () => {
-    for (const t of truth as Truth[]) {
-      const line = (i: Truth["ingredients"][number]) => [i.quantity, i.unit, i.brand, i.name].filter(Boolean).join(" ");
+  it("stays quiet on whole recipes read correctly", () => {
+    for (const t of cards) {
+      const line = (i: (typeof t.ingredients)[number]) => [i.quantity, i.unit, i.brand, i.name].filter(Boolean).join(" ");
       const card = [t.title, ...t.ingredients.map(line), ...t.steps, t.notes].join("\n");
       const d = {
         ...emptyDraft(),
