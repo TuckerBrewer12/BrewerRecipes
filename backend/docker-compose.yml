@@ -1,0 +1,53 @@
+# The app's own backend, laid out like InsForge: Postgres, PostgREST for data, and a small gateway.
+# Only the gateway has a port. Start it with ./up.sh, which makes the secrets first.
+name: brewer-backend
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?run ./up.sh}
+    volumes:
+      - db:/var/lib/postgresql/data
+      - ./db:/backend:ro
+      - ${MIGRATIONS_DIR:-../supabase/migrations}:/migrations:ro
+    healthcheck:
+      # Over TCP, because the first start runs a temporary server that only has a socket.
+      test: pg_isready -h 127.0.0.1 -U postgres
+      interval: 2s
+      retries: 30
+
+  rest:
+    image: postgrest/postgrest:v14.1
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${DB_PASSWORD}@db:5432/postgres
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: ${JWT_SECRET:?run ./up.sh}
+
+  api:
+    image: node:24-alpine
+    restart: unless-stopped
+    depends_on: [rest]
+    user: node
+    init: true # without it, node ignores the stop signal and a restart takes 10 seconds
+    command: node /api/server.mjs
+    environment:
+      SERVICE_KEY: ${SERVICE_KEY:?run ./up.sh}
+      JWT_SECRET: ${JWT_SECRET}
+      REST_URL: http://rest:3000
+    volumes:
+      - ./api:/api:ro
+      - ./keys:/keys:ro
+      - photos:/home/node/photos
+      - secrets:/home/node/secrets
+    ports:
+      - "${BIND:-127.0.0.1}:${PORT:-7130}:7130"
+
+volumes:
+  db:
+  photos:
+  secrets:
