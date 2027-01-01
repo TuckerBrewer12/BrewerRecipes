@@ -19,13 +19,13 @@ import type { ScanAnswer } from "@/lib/scan";
 type Problem = { title: string; text: string };
 
 /** What is on the page while a recipe is being reviewed, to come back to if reading it again doesn't work. */
-type Review = { at: "review"; draft: RecipeDraft; warnings?: string[] };
+type Review = { at: "review"; draft: RecipeDraft; readFrom?: string; warnings?: string[] };
 
 type Stage =
   | { at: "add" }
   | { at: "working"; title: string; text: string; back?: Review }
   | { at: "failed"; problem: Problem; back?: Review }
-  | { at: "missing"; draft: RecipeDraft; missing: MissingInfo; warnings: string[] }
+  | { at: "missing"; draft: RecipeDraft; missing: MissingInfo; readFrom: string; warnings: string[] }
   | Review
   | { at: "saved"; title: string };
 
@@ -82,7 +82,7 @@ export function ScanRecipe({ people }: { people: string[] }) {
         const answer: ScanAnswer | null = res?.ok ? await res.json().catch(() => null) : null;
         if (!answer || answer.reason) return { at: "failed", problem: answer?.reason === "not-a-recipe" ? NOT_A_RECIPE : UNREADABLE, back };
         const { draft, missing, warnings } = answer;
-        return hasMissing(missing) ? { at: "missing", draft, missing, warnings } : { at: "review", draft, warnings };
+        return hasMissing(missing) ? { at: "missing", draft, missing, readFrom: count, warnings } : { at: "review", draft, readFrom: count, warnings };
       },
       back,
     );
@@ -145,14 +145,14 @@ export function ScanRecipe({ people }: { people: string[] }) {
   }
 
   if (stage.at === "missing") {
-    const { warnings } = stage;
+    const { readFrom, warnings } = stage;
     return (
       <MissingForm
         draft={stage.draft}
         missing={stage.missing}
         people={people}
         photoUrls={urls}
-        onDone={(draft) => setStage({ at: "review", draft, warnings })}
+        onDone={(draft) => setStage({ at: "review", draft, readFrom, warnings })}
       />
     );
   }
@@ -171,21 +171,19 @@ export function ScanRecipe({ people }: { people: string[] }) {
   }
 
   return (
-    <>
-      <h1 className="mb-[0.75em] text-2xl font-semibold tracking-[-0.015em]">{stage.warnings ? "Review recipe" : "Type in the recipe"}</h1>
-      <RecipeForm
-        initial={stage.draft}
-        people={people}
-        photos={{
-          urls,
-          paths: photos.flatMap((p) => p.path ?? []),
-          onAdd: addAndSend,
-          onReadAgain: (draft) => void read({ at: "review", draft, warnings: stage.warnings }),
-        }}
-        notice={stage.warnings && <ReadNotice count={count} warnings={stage.warnings} />}
-        onSaved={(title) => setStage({ at: "saved", title })}
-      />
-    </>
+    <RecipeForm
+      heading={stage.warnings ? "Review recipe" : "Type in the recipe"}
+      initial={stage.draft}
+      people={people}
+      photos={{
+        urls,
+        paths: photos.flatMap((p) => p.path ?? []),
+        onAdd: addAndSend,
+        onReadAgain: (draft) => void read({ ...stage, draft }),
+      }}
+      notice={stage.readFrom && stage.warnings && <ReadNotice count={stage.readFrom} warnings={stage.warnings} />}
+      onSaved={(title) => setStage({ at: "saved", title })}
+    />
   );
 }
 

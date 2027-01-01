@@ -44,12 +44,14 @@ export type FormPhotos = {
 };
 
 export function RecipeForm({
+  heading,
   initial,
   people,
   notice,
   photos,
   onSaved,
 }: {
+  heading?: string;
   initial: RecipeDraft;
   people: string[];
   notice?: React.ReactNode;
@@ -147,6 +149,7 @@ export function RecipeForm({
         void save();
       }}
     >
+      {heading && <h1 className="-mb-[0.3em] text-2xl font-semibold tracking-[-0.015em]">{heading}</h1>}
       <div ref={top} className="scroll-mt-4 empty:hidden">
         {needsTitle && (
           <Alert kind="error" title="Add a title before saving">
