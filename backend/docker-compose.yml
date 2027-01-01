@@ -33,6 +33,7 @@ services:
     restart: unless-stopped
     depends_on: [rest]
     user: node
+    init: true # without it, node ignores the stop signal and a restart takes 10 seconds
     command: node /api/server.mjs
     environment:
       SERVICE_KEY: ${SERVICE_KEY:?run ./up.sh}
@@ -40,6 +41,7 @@ services:
       REST_URL: http://rest:3000
     volumes:
       - ./api:/api:ro
+      - ./keys:/keys:ro
       - photos:/home/node/photos
     ports:
       - "${BIND:-127.0.0.1}:${PORT:-7130}:7130"

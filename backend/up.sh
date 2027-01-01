@@ -11,6 +11,7 @@ if [ ! -f .env ]; then
   (umask 077; printf 'DB_PASSWORD=%s\nJWT_SECRET=%s\nSERVICE_KEY=%s\n' "$(openssl rand -hex 24)" "$secret" "$body.$mac" > .env)
   echo "Made backend/.env. Keep it: the app needs SERVICE_KEY from it."
 fi
+mkdir -p keys && chmod 755 keys
 
 docker compose up -d --wait db
 docker compose exec -T db sh /backend/migrate.sh

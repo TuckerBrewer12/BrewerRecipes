@@ -1,14 +1,15 @@
 // The backend's front door. It speaks the part of the Supabase API the app uses, so the app only
 // needs a different SUPABASE_URL and key: /rest/v1 goes to PostgREST, /storage/v1 is files on disk.
-// Every request needs the service key, except opening a signed photo link.
-import { createHmac, timingSafeEqual } from "node:crypto";
+// Every request needs the service key or one made by key.sh, except opening a signed photo link.
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { link, mkdir, rename, rm, stat, writeFile } from "node:fs/promises";
+import { link, mkdir, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import http from "node:http";
 import path from "node:path";
 import { pipeline } from "node:stream/promises";
 
 const { SERVICE_KEY, JWT_SECRET, REST_URL } = process.env;
+const KEYS = process.env.KEYS_DIR ?? "/keys";
 const ROOT = process.env.PHOTOS_DIR ?? "/home/node/photos";
 const MAX_UPLOAD = 25 * 1024 * 1024;
 const TYPES = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".heic": "image/heic" };
@@ -107,7 +108,7 @@ async function storage(req, res, route, url) {
     return send(res, rest, `private, max-age=${left}`);
   }
 
-  requireKey(req);
+  await requireKey(req);
   if (isRead) return send(res, rest, "no-store");
   if (action === "sign") {
     const { expiresIn, paths } = JSON.parse(await readBody(req));
@@ -141,9 +142,15 @@ async function storage(req, res, route, url) {
 }
 
 /** supabase-js sends the key in both headers. Hornet's public addresses drop Authorization. */
-function requireKey(req) {
+async function requireKey(req) {
   const key = req.headers.authorization?.replace(/^Bearer /i, "") ?? req.headers.apikey ?? "";
-  if (!same(key, SERVICE_KEY)) throw new Refused(401, "Unauthorized", "Invalid key");
+  if (same(key, SERVICE_KEY)) return;
+  // One file per extra key, holding its SHA-256. Read each time, so removing one works at once.
+  const hash = createHash("sha256").update(key).digest("hex");
+  for (const name of await readdir(KEYS)) {
+    if (name.endsWith(".sha256") && same((await readFile(path.join(KEYS, name), "utf8")).trim(), hash)) return;
+  }
+  throw new Refused(401, "Unauthorized", "Invalid key");
 }
 
 const keepAlive = new http.Agent({ keepAlive: true });
@@ -172,7 +179,7 @@ http
         return json(res, db ? 200 : 503, { ok: db });
       }
       if (url.pathname.startsWith("/rest/v1/")) {
-        requireKey(req);
+        await requireKey(req);
         return await forward(req, res, `${REST_URL}${url.pathname.slice("/rest/v1".length)}${url.search}`);
       }
       if (url.pathname.startsWith("/storage/v1/")) {
