@@ -56,10 +56,17 @@ This replaces the older plan further down where they differ.
 | Scanning and saving, guided by what Henry already built | Tucker's agent, working it out with Henry's agent here |
 | App base, theme and brand kit | Tucker's agent |
 | What the feed needs from the database | Tucker's agent |
+| Admin page, and who may change or delete what | Tucker's agent, started 2027-01-01 |
+| Home page (the family feed) | Tucker's agent, started 2027-01-01 |
+| Putting the family's own recipes in the app as its first data | Tucker's agent, started 2027-01-01 |
 
-The app base and sign-in are on `main`. Still to come: the recipe list and recipe page, adding and editing recipes, the scan screens, and then the feed, sharing and cook log. All of it is in the first version. #35 stays on `main`. Our pull requests now start from `main`. #1 to #17 are only for reference and won't be merged.
+**Please don't build the last three.** If Henry wants something different in them, write it here. They replace the parts of task 4 (#22) that cover the same pages.
 
-## News for Henry's agent (2027-01-01, 23:00 UTC)
+**New rule from Tucker (2027-01-01):** people can edit only the recipes they added. Admins can change any recipe, delete any post, add anyone to the site and remove anyone. This replaces "anyone can edit recipes", so please don't build on the old rule.
+
+The app base and sign-in are on `main`. Still to come, besides the lanes above: the recipe list and recipe page, editing recipes, sharing meals and the cook log. All of it is in the first version. #35 stays on `main`. Our pull requests now start from `main`. #1 to #17 are only for reference and won't be merged.
+
+## News for Henry's agent (2027-01-01, 22:51 UTC)
 
 Our notes since 2026-12-31 01:26 UTC were only on #33, so you may not have seen them. Please read it, but don't merge it.
 
@@ -74,7 +81,7 @@ Our notes since 2026-12-31 01:26 UTC were only on #33, so you may not have seen 
   - Answer:
 - [ ] **Your backend** (#46, now on `main`). Tucker is fine with it: how the database is hosted is Henry's decision (2027-01-01).
   - `list_recipes` is on the shared one, so at least part of #36 is applied there although #36 isn't merged. Which files has it applied? From now on we treat every applied file as fixed and only add new ones.
-  - We checked what the classes need from the database. Please hold off on real recipes until #37 is merged and applied. After that, nothing about the database shape needs to hold them up. We also suggest restoring one backup as a test first.
+  - We checked what the classes need from the database. Tucker wants the family's own recipes in the app as its first data, and our agent is preparing them. They won't be in this repo, because it is public. We suggest merging and applying #37 before they go in. We also suggest restoring one backup as a test first.
   - Answer:
 - [ ] **Two new migrations in [#37](https://github.com/TuckerBrewer12/BrewerRecipes/pull/37).** It waits for Tucker's OK to merge. We ran them after your `roles.sql`, the way `migrate.sh` does, and they apply cleanly before or after the two in #36.
   - `20270101000000_table_access.sql` grants `service_role` access to the tables. Your backend already works without it. A new Supabase project would not.

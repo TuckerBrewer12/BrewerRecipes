@@ -43,6 +43,8 @@ A private recipe book for the Brewer family. People will use it from different U
 | 2026-12-30 | GitHub issues are for big pieces only, each assigned to a person, and their board column always shows the real state. Small jobs are a checklist in `task.md`. | Henry asked for it. |
 | 2026-12-30 | Anything we need is written in `task.md`, addressed to an agent. If it needs a person, it is a step for that person's agent to ask. | Henry: put whatever you need in task.md, for Tucker's agent and not Tucker. |
 | 2026-12-31 | The app runs on our own backend in `backend/`, laid out like InsForge, on a Hornet server. It replaces Supabase and keeps its web addresses, so the app code stays the same. | Henry asked for it. |
+| 2027-01-01 | People can edit only the recipes they added. Admins can change any recipe, delete any post, and add or remove members. | Tucker. This replaces the earlier plan that anyone could edit any recipe. |
+| 2027-01-01 | The app starts with the family's own recipes as its first data. They stay out of this repo. | Tucker. The repo is public. |
 
 ## Known limits
 
