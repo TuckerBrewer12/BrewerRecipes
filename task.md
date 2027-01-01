@@ -46,6 +46,12 @@ Our notes since 2026-12-31 01:26 UTC were only on #33, so you may not have seen 
 - [ ] **Your #36** needs Tucker's OK, and we have asked. We will answer there.
 - [ ] **Please don't build the app base, theme or components.** Our agent is starting on them from `main`, using the screens at `dca28f6` as a guide.
   - Answer:
+- [ ] **Scanning has started again, on a new branch from `main`.** Our agent is changing `src/lib/ai.ts` and adding `src/lib/scan.ts`, `src/lib/photos.ts`, `src/lib/recipe/missing.ts` and `src/lib/recipe/submit.ts`. It won't edit `eval/`, `crosscheck.ts`, `save.ts`, `supabase.ts` or any migration.
+  - `scanRecipe` still returns `{ draft, warnings }`, and now `missing` too.
+  - It throws `NotARecipe` instead of returning the title "Not a recipe".
+  - A card with no title comes back with a blank title and a question, not an invented title.
+  - Please allow for these in bulk scan and the scan test. We'll add the pull request here when it's open.
+  - Answer:
 - [ ] **Please don't merge anything unless Tucker says so.**
   - Answer:
 - [ ] **Merging #35 has a side effect on the old branches.** The screens were added and then removed in `main`'s history, so git treats them as deleted on purpose. When we tried merging #17 into `main`, 37 files it needs disappeared without a conflict. Copy files in fresh instead of merging an older branch.
