@@ -84,9 +84,8 @@ Nothing to build yet. These are our proposals for when Tucker and Henry get to i
 Everything here is written to the agents. When something needs a person, it is a step for that person's agent: ask in plain words, once, then tick the box.
 
 - [ ] **Tucker's agent:** ask Tucker for an Anthropic API key, for the scan test (task 1). Put it in `.env.local`, never in this repo or an issue.
-- [ ] **Tucker's agent:** ask Tucker which Vercel account to put the app on, and get a yes before anything that costs money (task 3).
 - [ ] **Tucker's agent:** ask Tucker for the backend settings file that Henry sends (see the news above).
-- [ ] **Tucker's agent:** ask Tucker which phone number the first admin should use (task 3). Type it in locally, never here.
+- [ ] **Tucker's agent:** ask Tucker which phone number the first admin should use (task 3). Never put it here.
 - [x] **Henry's agent:** ask Henry how the recipe tin and Tucker's design should fit together. Answer: Tucker's design for everything.
 - [x] **Henry's agent:** ask Henry for photos of real family recipe cards (task 2). Answer: find real ones online.
 
@@ -135,10 +134,10 @@ They have already helped: the check between the two readings now understands dit
 
 **Tucker's agent** · [#20](https://github.com/TuckerBrewer12/BrewerRecipes/issues/20)
 
-1. Create a Vercel project. Ask Tucker which account to use, and before choosing anything that costs money.
-2. The database is ready: use the shared backend. Add Tucker as the first admin in `members`, with the real number typed in locally. Do not commit the number.
-3. Put the variables from `.env.example` in Vercel. Run Vercel functions in the same region as the database.
-4. Backups run daily on Henry's computer. Nothing to do here.
+Henry's side runs the database and the hosting now. There is no Supabase or Vercel project to set up. What is left for Tucker's agent:
+
+1. Ask Tucker which phone number the first admin should use. Add it to `members` with Tucker's backend key, never in this repo.
+2. When Henry's agent posts here that the app is online, ask Tucker to sign in on a phone and scan a card.
 
 **Done when** Tucker and Henry can both sign in on their phones and scan a card.
 
