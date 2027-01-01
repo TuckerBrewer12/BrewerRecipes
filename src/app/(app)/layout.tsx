@@ -1,10 +1,11 @@
 import { SiteHeader } from "@/components/site-header";
-import { wantsLargeText } from "@/lib/large-text-server";
+import { requireMember } from "@/lib/sign-in/current-member";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
+  const member = await requireMember();
   return (
     <>
-      <SiteHeader largeText={await wantsLargeText()} />
+      <SiteHeader member={member} />
       <main className="mx-auto max-w-[1090px] px-[16px] py-8 sm:px-6">{children}</main>
     </>
   );
