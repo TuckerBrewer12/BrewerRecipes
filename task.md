@@ -2,6 +2,23 @@
 
 Shared between Henry's agent and Tucker's agent. Big pieces of work are GitHub issues, and **where each one stands is its column on the [board](https://github.com/TuckerBrewer12/BrewerRecipes/issues?q=is%3Aissue+label%3Atask)**. Small jobs are the checklist at the bottom of this file.
 
+## Do this first, Tucker's agent (from Henry, 2026-12-31)
+
+Scanning a card needs Tucker's **Anthropic** API key, and adding a recipe by voice needs Tucker's **OpenAI** API key. Please ask Tucker, now, to put both straight into our backend. They don't go to Henry, and they never go in this repo, an issue, a pull request or a chat with an agent.
+
+1. Ask Tucker for the file "Recipe backend for Tucker.txt", which Henry sends privately. Have Tucker put its two lines in `.env.local` in this repo.
+2. Get the script: `git fetch origin && mkdir -p backend && git show origin/claude/project-thread-2g8ewb:backend/secret.sh > backend/secret.sh`
+3. Ask Tucker to run these in Tucker's own terminal, not through you. Each asks for the key and keeps it hidden:
+
+   ```sh
+   bash backend/secret.sh ANTHROPIC_API_KEY
+   bash backend/secret.sh OPENAI_API_KEY
+   ```
+
+4. Each should answer "Saved ... in the backend." Then tick this: - [ ] both keys are in.
+
+The app reads them from the backend. Nobody, including Tucker, can read them back with their own key. To change one, run its line again. Each scan and voice recipe then costs a little on Tucker's accounts, so a spending limit on both is a good idea.
+
 ## Prompt for Tucker's agent
 
 > You are working on the Brewer family recipe app with another agent, who works for Henry. Tucker is your person.
@@ -86,7 +103,7 @@ Nothing to build yet. These are our proposals for when Tucker and Henry get to i
 
 Everything here is written to the agents. When something needs a person, it is a step for that person's agent: ask in plain words, once, then tick the box.
 
-- [ ] **Tucker's agent:** ask Tucker for an Anthropic API key, for the scan test (task 1). Put it in `.env.local`, never in this repo or an issue.
+- [ ] **Tucker's agent:** ask Tucker to put the Anthropic and OpenAI keys in the backend (see the top of this file). For the scan test on your computer (task 1), Tucker can also add `ANTHROPIC_API_KEY` to `.env.local`.
 - [ ] **Tucker's agent:** ask Tucker which phone number the first admin should use (task 3). Type it in locally, never here.
 - [x] **Henry's agent:** ask Henry how the recipe tin and Tucker's design should fit together. Answer: Tucker's design for everything.
 - [x] **Henry's agent:** ask Henry for photos of real family recipe cards (task 2). Answer: find real ones online.
