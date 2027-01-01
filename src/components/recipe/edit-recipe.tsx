@@ -33,7 +33,7 @@ export function EditRecipe({ editing, initial, people, cards }: { editing: Editi
         initial={initial}
         people={people}
         cards={cards}
-        onSaved={() => router.push(`/recipes/${editing.id}`)}
+        onSaved={() => router.push(`/recipes/${editing.id}?just=edited`)}
       />
       <div className="mt-[1.75em] flex flex-col gap-[1em] border-t pt-[1.25em]">
         {failed && (
