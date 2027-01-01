@@ -68,6 +68,35 @@ export function ingredientLine(i: Pick<IngredientDraft, "quantity" | "unit" | "b
   return [i.quantity, i.unit, i.brand, i.name].filter(Boolean).join(" ") + (i.note ? `, ${i.note}` : "");
 }
 
+type Row = { key: string; section?: string | null };
+
+/** Keeps a heading only on the first row of its group, so editing it renames the whole group. */
+export function headingsOnce<T extends Row>(rows: T[]): T[] {
+  let current: string | null = null;
+  return rows.map((r) => {
+    if (!r.section || r.section === current) return { ...r, section: null };
+    current = r.section;
+    return r;
+  });
+}
+
+/** Removes a row. If it carried a heading, the next row in the group takes it over. */
+export function removeRow<T extends Row>(rows: T[], key: string): T[] {
+  const at = rows.findIndex((r) => r.key === key);
+  return rows
+    .map((r, i) => (i === at + 1 && at >= 0 && r.section == null ? { ...r, section: rows[at].section } : r))
+    .filter((r) => r.key !== key);
+}
+
+/** Swaps a row with its neighbor. Headings stay where they are. */
+export function moveRow<T extends Row>(rows: T[], from: number, to: number): T[] {
+  if (to < 0 || to >= rows.length) return rows;
+  const next = [...rows];
+  next[from] = { ...rows[to], section: rows[from].section };
+  next[to] = { ...rows[from], section: rows[to].section };
+  return next;
+}
+
 export function recipeToDraft(recipe: Recipe): RecipeDraft {
   return {
     title: recipe.title,
