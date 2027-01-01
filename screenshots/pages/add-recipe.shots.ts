@@ -61,13 +61,13 @@ test("scan before a photo", async ({ page, picture }) => {
 
 test("scan", async ({ page, picture }) => {
   await addCards(page);
-  await picture("scan");
+  await picture("scan", { photos: true });
 });
 
 test("scan that can't be read", async ({ page, picture }) => {
   await read(page, { reason: "unreadable" });
   await expect(page.getByText("We couldn’t read this recipe")).toBeVisible();
-  await picture("scan-unreadable");
+  await picture("scan-unreadable", { photos: true });
 });
 
 test("missing information", async ({ page, picture }) => {
@@ -80,7 +80,7 @@ test("review", async ({ page, picture }) => {
   await read(page, ANSWER);
   await page.getByRole("button", { name: "Skip all" }).click();
   await expect(page.getByRole("heading", { name: "Review recipe" })).toBeVisible();
-  await picture("scan-review");
+  await picture("scan-review", { photos: true });
 });
 
 test("what a step uses", async ({ page, picture }) => {
@@ -88,7 +88,7 @@ test("what a step uses", async ({ page, picture }) => {
   await page.getByRole("button", { name: "Skip all" }).click();
   await page.getByRole("button", { name: "Add what step 2 uses" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
-  await picture("scan-uses", { whole: false });
+  await picture("scan-uses", { whole: false, photos: true });
 });
 
 test("compare with the card", async ({ page, picture }) => {
@@ -96,7 +96,7 @@ test("compare with the card", async ({ page, picture }) => {
   await page.getByRole("button", { name: "Skip all" }).click();
   await page.getByRole("button", { name: "Compare 1 line with the card" }).click();
   await expect(page.getByRole("heading", { name: "Compare with the card" })).toBeVisible();
-  await picture("scan-compare");
+  await picture("scan-compare", { photos: true });
 });
 
 test("photo added during review", async ({ page, picture }) => {
@@ -104,5 +104,5 @@ test("photo added during review", async ({ page, picture }) => {
   await page.getByRole("button", { name: "Skip all" }).click();
   await page.getByTestId("add-photo").setInputFiles(CARDS[1]);
   await expect(page.getByText("Photo added")).toBeVisible();
-  await picture("scan-photo-added");
+  await picture("scan-photo-added", { photos: true });
 });
