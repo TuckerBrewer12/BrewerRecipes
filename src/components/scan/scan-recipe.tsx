@@ -27,7 +27,7 @@ type Stage =
   | { at: "failed"; problem: Problem; back?: Review }
   | { at: "missing"; draft: RecipeDraft; missing: MissingInfo; readFrom: string; warnings: string[] }
   | Review
-  | { at: "saved"; title: string };
+  | { at: "saved"; title: string; id: string };
 
 const NOT_SENT: Problem = { title: "We couldn’t send your photos", text: "Check your connection and try again. Your photos are still here." };
 const UNREADABLE: Problem = { title: "We couldn’t read this recipe", text: "The photo may be blurry, dark or cut off. Your photos are still here." };
@@ -160,6 +160,7 @@ export function ScanRecipe({ people }: { people: string[] }) {
   if (stage.at === "saved") {
     return (
       <RecipeSaved
+        id={stage.id}
         title={stage.title}
         again="Scan another recipe"
         onAgain={() => {
@@ -182,7 +183,7 @@ export function ScanRecipe({ people }: { people: string[] }) {
         onReadAgain: (draft) => void read({ ...stage, draft }),
       }}
       notice={stage.readFrom && stage.warnings && <ReadNotice count={stage.readFrom} warnings={stage.warnings} />}
-      onSaved={(title) => setStage({ at: "saved", title })}
+      onSaved={(title, id) => setStage({ at: "saved", title, id })}
     />
   );
 }
