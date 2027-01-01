@@ -1,20 +1,16 @@
 import "server-only";
 
+import { MAX_PHOTO_BYTES, PHOTO_EXTENSIONS } from "@/lib/photo-limits";
 import { db } from "@/lib/supabase";
 
 const BUCKET = "photos";
 const LINK_LASTS = 60 * 60;
 
-/** Vercel refuses requests over 4.5 MB, so photos arrive one per request and stay under this. */
-export const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
-
-const EXTENSIONS: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
-
 export type KeptPhoto = { path: string; error?: undefined } | { path?: undefined; error: string };
 
 /** Keeps one photo of a recipe. The path goes to `scanPhotos`, and then into the draft. */
 export async function keepScanPhoto(photo: Blob, memberId: string): Promise<KeptPhoto> {
-  const ext = EXTENSIONS[photo.type];
+  const ext = PHOTO_EXTENSIONS[photo.type];
   if (!ext || photo.size === 0) return { error: "That file isn’t a photo we can read. Try a JPEG or PNG." };
   if (photo.size > MAX_PHOTO_BYTES) return { error: "That photo is too big." };
   const path = `scans/${memberId}/${crypto.randomUUID()}.${ext}`;

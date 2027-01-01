@@ -4,7 +4,7 @@ import { expect, it } from "vitest";
 import { REACTIONS } from "../activity/reaction";
 import { CATEGORIES } from "./category";
 import type { Recipe } from "./recipe";
-import { emptyDraft, ingredientLine, recipeDraftSchema, recipeToDraft } from "./draft";
+import { emptyDraft, headingsOnce, ingredientLine, moveRow, recipeDraftSchema, recipeToDraft, removeRow } from "./draft";
 
 const schema = readFileSync("supabase/migrations/20261120000000_init.sql", "utf8");
 const allowed = (column: string) =>
@@ -49,4 +49,21 @@ it("turns a saved recipe back into a draft without losing anything the editor sa
     ],
     steps: [{ key: "s1", uses: ["i"] }, { key: "s2", section: "To finish", uses: ["s1"] }],
   });
+});
+
+const rows = ["Crust", "Crust", "Filling", "Filling", null].map((section, i) => ({ key: String(i), section }));
+
+it("shows a heading once per group", () => {
+  expect(headingsOnce(rows).map((r) => r.section)).toEqual(["Crust", null, "Filling", null, null]);
+});
+
+it("keeps the heading when the first row of a group is removed", () => {
+  expect(removeRow(headingsOnce(rows), "0").map((r) => r.section)).toEqual(["Crust", "Filling", null, null]);
+  expect(removeRow(headingsOnce(rows), "1").map((r) => r.section)).toEqual(["Crust", "Filling", null, null]);
+});
+
+it("leaves headings in place when a row moves past one", () => {
+  const moved = moveRow(headingsOnce(rows), 2, 1);
+  expect(moved.map((r) => [r.key, r.section])).toEqual([["0", "Crust"], ["2", null], ["1", "Filling"], ["3", null], ["4", null]]);
+  expect(moveRow(rows, 0, -1)).toEqual(rows);
 });
