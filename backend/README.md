@@ -11,6 +11,10 @@ It answers the same web addresses as Supabase, so the app keeps its code. Set `S
 - `URL=<address> KEY=<key> node backend/check.mjs` tests it end to end. Run it from a folder with `@supabase/supabase-js` installed, on a test database: it adds and removes a member, a recipe and a photo.
 - `GET /health` says whether it is up.
 
+Run one copy per machine. A second checkout would share the same data and make its own keys.
+
+A new database has no members. Put a real number in `supabase/seed.sql`, without committing it, or add a row to `members`.
+
 It listens on `127.0.0.1:7130` unless `BIND` and `PORT` say otherwise. A key gives full access, so only an app's server may hold one, and anything beyond this machine must go through HTTPS.
 
 On Hornet: set `BIND=0.0.0.0` in `backend/.env`, and start Docker yourself when the machine boots. Its public addresses drop the `Authorization` header, so callers must send the key as `apikey` too. `supabase-js` sends both.

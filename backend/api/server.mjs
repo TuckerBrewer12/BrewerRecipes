@@ -143,12 +143,14 @@ async function storage(req, res, route, url) {
 
 /** supabase-js sends the key in both headers. Hornet's public addresses drop Authorization. */
 async function requireKey(req) {
-  const key = req.headers.authorization?.replace(/^Bearer /i, "") ?? req.headers.apikey ?? "";
-  if (same(key, SERVICE_KEY)) return;
+  const sent = [req.headers.apikey, req.headers.authorization?.replace(/^Bearer /i, "")].filter(Boolean);
+  if (sent.some((key) => same(key, SERVICE_KEY))) return;
   // One file per extra key, holding its SHA-256. Read each time, so removing one works at once.
-  const hash = createHash("sha256").update(key).digest("hex");
+  const hashes = sent.map((key) => createHash("sha256").update(key).digest("hex"));
   for (const name of await readdir(KEYS)) {
-    if (name.endsWith(".sha256") && same((await readFile(path.join(KEYS, name), "utf8")).trim(), hash)) return;
+    if (!name.endsWith(".sha256")) continue;
+    const known = (await readFile(path.join(KEYS, name), "utf8")).trim();
+    if (hashes.some((hash) => same(hash, known))) return;
   }
   throw new Refused(401, "Unauthorized", "Invalid key");
 }
@@ -162,6 +164,7 @@ function forward(req, res, target) {
       res.writeHead(answer.statusCode, answer.headers);
       pipeline(answer, res).then(resolve, reject);
     });
+    up.setTimeout(30_000, () => up.destroy(new Error("PostgREST took over 30 seconds")));
     up.on("error", reject);
     pipeline(req, up).catch(reject);
   });

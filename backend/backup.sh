@@ -12,19 +12,21 @@ if [ "${1:-}" = restore ]; then
   tar xzf "$2" -C "$work"
   docker compose stop api rest
   trap 'rm -rf "$work"; docker compose up -d' EXIT # whatever happens, the app gets its backend back
+  # Unpacked beside the live photos first, so a bad backup never costs the ones we have.
+  docker compose run --rm --no-deps -T --user root api sh -ec 'cd /home/node/photos; rm -rf .restoring; mkdir .restoring; tar xf - -C .restoring' < "$work/photos.tar"
   docker compose exec -T db dropdb -U postgres --force --if-exists restoring
   docker compose exec -T db createdb -U postgres -T template0 restoring
   docker compose exec -T db pg_restore -U postgres -d restoring --exit-on-error < "$work/db.dump"
   docker compose exec -T db psql -U postgres -d template1 -v ON_ERROR_STOP=1 -q \
     -c 'drop database postgres with (force)' -c 'alter database restoring rename to postgres'
-  docker compose run --rm --no-deps -T --user root api sh -c 'find /home/node/photos -mindepth 1 -delete && tar xf - -C /home/node/photos' < "$work/photos.tar"
+  docker compose run --rm --no-deps -T --user root api sh -ec 'cd /home/node/photos; find . -mindepth 1 -maxdepth 1 ! -name .restoring -exec rm -rf {} +; find .restoring -mindepth 1 -maxdepth 1 -exec mv {} . \;; rmdir .restoring'
   ./up.sh
   exit
 fi
 
 mkdir -p backups
 docker compose exec -T db pg_dump -U postgres -Fc postgres > "$work/db.dump"
-docker compose run --rm --no-deps -T api tar cf - -C /home/node/photos . > "$work/photos.tar"
+docker compose run --rm --no-deps -T api tar cf - --exclude=./.restoring -C /home/node/photos . > "$work/photos.tar"
 file="backups/$(date -u +%Y%m%dT%H%M%SZ).tar.gz"
 tar czf "$file.part" -C "$work" db.dump photos.tar && mv "$file.part" "$file"
 ls -1t backups/*.tar.gz | tail -n +15 | xargs -r rm --
