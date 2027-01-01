@@ -186,7 +186,7 @@ export function RecipeForm({
         <div className="@container flex min-w-0 flex-col gap-[1.75em]">
           {notice}
           {photos && toCheck > 0 && (
-            <Button type="button" variant="outline" className="sm:self-start" onClick={() => setComparing(true)}>
+            <Button type="button" variant="outline" className="h-auto! min-h-[max(2.5em,48px)] py-[0.4em] whitespace-normal sm:self-start" onClick={() => setComparing(true)}>
               <ZoomInIcon aria-hidden />
               Compare {toCheck} {toCheck === 1 ? "line" : "lines"} with the card
             </Button>
