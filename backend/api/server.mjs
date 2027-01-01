@@ -100,6 +100,8 @@ function signedPath(key, seconds) {
 async function storage(req, res, route, url) {
   const [, action, rest] = route.match(/^object\/(?:(sign|authenticated)\/)?(.+)$/) ?? [];
   if (!rest) throw new Refused(404, "not_found", "No such storage route");
+  // Supabase's other calls. Without this, list() would be saved as a photo called list/<bucket>.
+  if (!action && /^(list|list-v2|move|copy|info|public|upload)(\/|$)/.test(rest)) throw new Refused(501, "NotImplemented", "This backend can't do that with photos");
   const isRead = req.method === "GET";
 
   if (action === "sign" && isRead) {

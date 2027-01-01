@@ -36,6 +36,8 @@ ok("signed link opens", link && (await fetch(link)).ok, s(signed.error));
 await new Promise((r) => setTimeout(r, 3500));
 ok("signed link expires", link && !(await fetch(link)).ok);
 
+ok("calls we don't have are refused", (await bucket.list("check")).error && (await bucket.move(path, `${path}2`)).error && (await bucket.copy(path, `${path}2`)).error);
+
 const open = await fetch(`${url}/rest/v1/recipes?select=id`);
 const rows = await open.json().catch(() => []);
 ok("no key, no recipes", !open.ok || rows.length === 0);

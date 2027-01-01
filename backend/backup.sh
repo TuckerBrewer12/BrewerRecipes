@@ -3,13 +3,17 @@
 # ./backup.sh restore <file>  replaces everything in this backend with that backup (on a new machine, run ./up.sh first)
 # Copy backups off this machine. One that only lives here is lost with it.
 set -euo pipefail
+from=$PWD
 cd "$(dirname "$0")"
 umask 077
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
 if [ "${1:-}" = restore ]; then
-  tar xzf "$2" -C "$work"
+  file=${2:?Say which backup file}
+  # As typed from where you are, or as a backup printed it.
+  for try in "$from/$file" "../$file"; do [ "${file:0:1}" != / ] && [ -f "$try" ] && file=$try && break; done
+  tar xzf "$file" -C "$work"
   docker compose stop api rest
   trap 'rm -rf "$work"; docker compose up -d' EXIT # whatever happens, the app gets its backend back
   # Unpacked beside the live photos first, so a bad backup never costs the ones we have.

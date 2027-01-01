@@ -1,0 +1,124 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+:root {
+  --background: #ffffff;
+  --foreground: #09090b;
+  --card: #ffffff;
+  --card-foreground: #09090b;
+  --popover: #ffffff;
+  --popover-foreground: #09090b;
+  --primary: #172a4d;
+  --primary-foreground: #ffffff;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #09090b;
+  --muted: #f4f4f5;
+  --muted-foreground: #3f3f46;
+  --placeholder: #52525b;
+  --accent: #f4f4f5;
+  --accent-foreground: #09090b;
+  --destructive: #7f1d1d;
+  --border: #e4e4e7;
+  --input: #71717a;
+  --ring: #172a4d;
+  --butter: #f2c14e;
+  --butter-foreground: #172a4d;
+  --warning: #854d0e;
+  --info-fill: #e3eaf6;
+  --success: #14532d;
+  --success-fill: #dcf1e3;
+  --warning-strong: #713f12;
+  --warning-fill: #fbebc3;
+  --error-fill: #fbe0de;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-placeholder: var(--placeholder);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-butter: var(--butter);
+  --color-butter-foreground: var(--butter-foreground);
+  --color-warning: var(--warning);
+  --color-info-fill: var(--info-fill);
+  --color-success: var(--success);
+  --color-success-fill: var(--success-fill);
+  --color-warning-strong: var(--warning-strong);
+  --color-warning-fill: var(--warning-fill);
+  --color-error-fill: var(--error-fill);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces Variable", Georgia, serif;
+  /* Buttons, inputs and small photos 6px; tab bars and card photos 8px; alerts and large photos 10px. */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.04);
+  --shadow-menu: 0 8px 24px rgb(0 0 0 / 0.14);
+  --shadow-dialog: 0 16px 40px rgb(0 0 0 / 0.18);
+  /* 1rem is 18px, or 24px with large text. Nothing is smaller than text-sm. */
+  --text-sm: 0.8333rem;
+  --text-sm--line-height: 1.45;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5;
+  --text-lg: 1.1667rem;
+  --text-lg--line-height: 1.4;
+  --text-xl: 1.4rem;
+  --text-xl--line-height: 1.25;
+  --text-2xl: 1.6667rem;
+  --text-2xl--line-height: 1.2;
+  --text-4xl: 2.5rem;
+  --text-4xl--line-height: 1.12;
+}
+
+@utility font-display {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-variation-settings: "SOFT" 100, "WONK" 0;
+  letter-spacing: -0.01em;
+}
+
+@utility control-height {
+  height: max(2.5em, 48px);
+}
+
+@utility focus-outline {
+  @apply outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  html {
+    font-size: 112.5%;
+  }
+  html[data-text="large"] {
+    font-size: 150%;
+  }
+}
+
+@media print {
+  html,
+  html[data-text="large"] {
+    font-size: 100%;
+  }
+}
