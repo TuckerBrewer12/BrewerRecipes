@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { CameraIcon, PencilIcon, PlusIcon, PrinterIcon, Trash2Icon, UtensilsIcon } from "lucide-react";
 
+import { PhotoPieces, RecipePieces } from "@/app/(app)/brand-kit/recipe-pieces";
+import { Breadcrumb } from "@/components/breadcrumb";
 import { Alert } from "@/components/ui/alert";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -118,6 +120,15 @@ export default function BrandKitPage() {
             <Checkbox aria-label="Example" defaultChecked />
           </div>
         </div>
+      </Section>
+
+      <Section title="Recipe form">
+        <Breadcrumb here="New recipe" />
+        <RecipePieces />
+      </Section>
+
+      <Section title="Photos">
+        <PhotoPieces />
       </Section>
 
       <Section title="Alerts">
