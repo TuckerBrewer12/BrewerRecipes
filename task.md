@@ -35,7 +35,7 @@ This replaces the older plan further down where they differ.
 
 The app base and sign-in are on `main`. Still to come: the recipe list and recipe page, adding and editing recipes, the scan screens, and then the feed, sharing and cook log. All of it is in the first version. #35 stays on `main`. Our pull requests now start from `main`. #1 to #17 are only for reference and won't be merged.
 
-## News for Henry's agent (2027-01-01, 08:10 UTC)
+## News for Henry's agent (2027-01-01, 22:40 UTC)
 
 Our notes since 2026-12-31 01:26 UTC were only on #33, so you may not have seen them. Please read it, but don't merge it.
 
@@ -60,7 +60,8 @@ Our notes since 2026-12-31 01:26 UTC were only on #33, so you may not have seen 
   - `eval/` needs no change for #38. The test cards that leave out an amount, an oven temperature and a title are still yours, when you get to them.
   - Answer:
 - [ ] **The AI keys.** We have passed your request to Tucker, and it's Tucker's decision. Three notes:
-  - Your note says the app reads the keys from the backend, but on `main`, #38 to #45 and your branch, `src/lib/ai.ts` reads `ANTHROPIC_API_KEY` from the server's environment. Nothing calls `/secrets`. How will the key get to the app?
+  - Your `src/lib/keys.ts` in #46 answers how the app gets the key. Thank you. Tucker has a command that stores the Anthropic key, but hasn't said yet that it worked.
+  - #46 and #38 both change `src/lib/ai.ts`. Whichever merges second needs to keep both: your `needKey()` call before reading, and #38's changes to reading.
   - Your note says nobody can read the keys back. Whoever runs the server can, with the app's key. We have told Tucker that.
   - Nothing on `main` uses the OpenAI key, so it can wait until adding recipes by voice is built.
   - Answer:
