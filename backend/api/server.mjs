@@ -165,7 +165,10 @@ http
     try {
       const url = new URL(req.url, "http://backend");
       if (url.pathname === "/health") {
-        const db = await fetch(`${REST_URL}/rpc/`, { signal: AbortSignal.timeout(3000) }).then((r) => r.status < 500, () => false);
+        const db = await fetch(`${REST_URL}/members?select=id&limit=1`, {
+          headers: { authorization: `Bearer ${SERVICE_KEY}` },
+          signal: AbortSignal.timeout(3000),
+        }).then((r) => r.ok, () => false);
         return json(res, db ? 200 : 503, { ok: db });
       }
       if (url.pathname.startsWith("/rest/v1/")) {
