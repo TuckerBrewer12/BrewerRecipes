@@ -7,12 +7,16 @@ import { SESSION_COOKIE, signSession } from "../src/lib/sign-in/session";
 // From database/made-up-family.sql.
 const MEMBER = "00000000-0000-4000-8000-000000000001";
 const LARGE_TEXT_MEMBER = "00000000-0000-4000-8000-000000000002";
+const ADMIN = "00000000-0000-4000-8000-000000000003";
+const LARGE_TEXT_ADMIN = "00000000-0000-4000-8000-000000000004";
 
 export type Options = {
   /** Set by the project in playwright.config.ts. */
   largeText: boolean;
   /** On unless a file says `test.use({ signedIn: false })`. */
   signedIn: boolean;
+  /** Signed in as an admin: `test.use({ admin: true })`. */
+  admin: boolean;
 };
 
 type Fixtures = {
@@ -23,14 +27,16 @@ type Fixtures = {
 export const test = base.extend<Options & Fixtures>({
   largeText: [false, { option: true }],
   signedIn: [true, { option: true }],
+  admin: [false, { option: true }],
 
   // Each test is its own visitor, so wrong numbers in one never lock out another.
   extraHTTPHeaders: async ({}, provide) => provide({ "x-forwarded-for": randomUUID() }),
 
-  context: async ({ context, baseURL, largeText, signedIn }, provide) => {
+  context: async ({ context, baseURL, largeText, signedIn, admin }, provide) => {
     const cookies = [{ name: LARGE_TEXT_COOKIE, value: largeText ? "1" : "0", url: baseURL! }];
     if (signedIn) {
-      cookies.push({ name: SESSION_COOKIE, value: await signSession(largeText ? LARGE_TEXT_MEMBER : MEMBER), url: baseURL! });
+      const member = admin ? (largeText ? LARGE_TEXT_ADMIN : ADMIN) : largeText ? LARGE_TEXT_MEMBER : MEMBER;
+      cookies.push({ name: SESSION_COOKIE, value: await signSession(member), url: baseURL! });
     }
     await context.addCookies(cookies);
     await provide(context);

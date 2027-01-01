@@ -27,12 +27,14 @@ The design is Tucker's Theme and Brand kit boards. Colors, text sizes and corner
 - Start every page, server action and API route that reads or changes anything with `requireMember()` (or `requireAdmin()`) from `src/lib/sign-in/current-member.ts`, and use the `id` it returns. The layout's check doesn't run again when someone moves between pages.
 - Both send people to another page when they can't continue. In an API route, call `getCurrentMember()` and answer 401 when it returns null.
 - Never take a member's id from the browser.
+- **Who may change what:** an admin may add and remove members and change any recipe. Everyone else may change only the recipes they added. `save_recipe_if_unchanged` in the database checks this on every edit, and `writeRecipe` then returns `refused`.
+- `/admin` is for admins only. Make the first admin in the database: `update members set is_admin = true where phone = '...'`.
 
 ## Screenshot tests
 
 Every page is compared with its saved picture in `screenshots/pictures`, three ways: on a phone, on a phone with Large text, and on a computer. On GitHub the tests are split across 3 runners (`.github/workflows/screenshots.yml`).
 
-- **Adding a page:** add a test to a `*.shots.ts` file in `screenshots/pages`, then run `pnpm screenshots --update-snapshots` and commit the new pictures. Tests start signed in, as a made-up member. Pages that show recipes or posts need made-up ones in `screenshots/database/made-up-family.sql`, with fixed dates.
+- **Adding a page:** add a test to a `*.shots.ts` file in `screenshots/pages`, then run `pnpm screenshots --update-snapshots` and commit the new pictures. Tests start signed in, as a made-up member. Use `test.use({ admin: true })` for an admin. Pages that show recipes or posts need made-up ones in `screenshots/database/made-up-family.sql`, with fixed dates.
 - **When a picture changes:** if you meant it, run the same command and commit the result, so the pull request shows before and after. If a test fails on GitHub, its run has a `screenshots` download with the old picture, the new one and the difference.
 - **This repo is public, and so are the pictures.** Never put real names, numbers, photos or recipe cards in them.
 - There is no photo storage in the test setup yet. The first page that shows photos will need it.
@@ -56,5 +58,6 @@ Every page is compared with its saved picture in `screenshots/pictures`, three w
 | `pnpm typecheck` | Route types and `tsc` |
 | `pnpm eval:scan` | Reads the test cards and compares them with what they really say. Passes only at 100%. Needs `ANTHROPIC_API_KEY` in `.env.local` |
 | `pnpm eval:cards` | Redraws the drawn test cards from `eval/truth.json` (uses Chrome, or set `CHROMIUM_PATH`) |
+| `pnpm recipes:load DIR` | Adds a folder of typed-out recipes and their photos to the app. Says what it would add until you give `--as=NAME`, the member who publishes them. The folder stays outside this repo |
 
 `eval/cards` holds 12 cards drawn with cursive fonts. `eval/real` holds real handwritten cards, with credit and licences in [SOURCES.md](eval/real/SOURCES.md).
