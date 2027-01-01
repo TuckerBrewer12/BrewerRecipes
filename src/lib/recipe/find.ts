@@ -76,3 +76,23 @@ export async function findRecipes(f: RecipeFilters = {}, { limit = 60, offset = 
   const ideas = await ideasFor(groups.map((g) => g[0]).join(" "));
   return ideas.length ? page([ideas], f, limit, offset) : found;
 }
+
+/** What the filters offer: whose recipes and which categories there are, with how many of each. */
+export async function recipeChoices() {
+  const { data, error } = await db()
+    .from("recipes")
+    .select("category, owner:people!recipes_owner_person_id_fkey(id, name)")
+    .is("deleted_at", null);
+  if (error) throw error;
+  const rows = data as unknown as { category: string; owner: { id: string; name: string } | null }[];
+  const tally = (pairs: [value: string, label: string][]) => {
+    const counts = new Map<string, { value: string; label: string; count: number }>();
+    for (const [value, label] of pairs) counts.set(value, { value, label, count: (counts.get(value)?.count ?? 0) + 1 });
+    return [...counts.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+  };
+  return {
+    total: rows.length,
+    owners: tally(rows.flatMap((r) => (r.owner ? [[r.owner.id, r.owner.name] as [string, string]] : []))),
+    categories: tally(rows.map((r) => [r.category, r.category])),
+  };
+}

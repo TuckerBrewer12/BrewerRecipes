@@ -1,7 +1,7 @@
 import { expect, test } from "../test";
 
 // Every test shares one family, so nothing here may really save or delete the recipe.
-const EDIT = "/recipes/00000000-0000-4000-8000-000000000102/edit";
+const EDIT = "/recipes/00000000-0000-4000-8000-000000000201/edit";
 
 test.describe("as an admin", () => {
   test.use({ admin: true });

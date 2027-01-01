@@ -58,5 +58,6 @@ Every page is compared with its saved picture in `screenshots/pictures`, three w
 | `pnpm typecheck` | Route types and `tsc` |
 | `pnpm eval:scan` | Reads the test cards and compares them with what they really say. Passes only at 100%. Needs `ANTHROPIC_API_KEY` in `.env.local` |
 | `pnpm eval:cards` | Redraws the drawn test cards from `eval/truth.json` (uses Chrome, or set `CHROMIUM_PATH`) |
+| `pnpm recipes:load DIR` | Adds a folder of typed-out recipes and their photos to the app. Says what it would add until you give `--as=NAME`, the member who publishes them. The folder stays outside this repo |
 
 `eval/cards` holds 12 cards drawn with cursive fonts. `eval/real` holds real handwritten cards, with credit and licences in [SOURCES.md](eval/real/SOURCES.md).
