@@ -1,0 +1,64 @@
+# Everything the screenshot tests need, the same in CI and on a laptop: a throwaway database, the data API in
+# front of it, and a browser. Pictures only match when they are drawn by this exact browser and system.
+name: brewer-screenshots
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: screenshots
+    tmpfs: /var/lib/postgresql/data
+    volumes:
+      - ./database/setup.sh:/docker-entrypoint-initdb.d/setup.sh:ro
+      - ./database:/database:ro
+      - ../supabase/migrations:/migrations:ro
+    healthcheck:
+      # Over TCP, because the first start runs a temporary server that only has a socket.
+      test: pg_isready -h 127.0.0.1 -U postgres
+      interval: 1s
+      retries: 60
+
+  rest:
+    image: postgrest/postgrest:v14.1
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      PGRST_DB_URI: postgres://postgres:screenshots@db:5432/postgres
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: &secret only-for-screenshot-tests-never-for-the-site
+
+  tests:
+    # Keep this version the same as @playwright/test in package.json.
+    image: mcr.microsoft.com/playwright:v1.66.1-noble
+    platform: linux/amd64
+    depends_on: [rest]
+    init: true
+    ipc: host
+    working_dir: /site
+    environment:
+      CI: ${CI:-}
+      REST_URL: http://rest:3000
+      SESSION_SECRET: *secret
+      NEXT_TELEMETRY_DISABLED: 1
+      npm_config_store_dir: /pnpm-store
+    volumes:
+      - ..:/site
+      # Kept apart from the ones on your computer, which may be for another system.
+      - node_modules:/site/node_modules
+      - next:/site/.next
+      - pnpm-store:/pnpm-store
+    # Anything after the command goes to Playwright, such as --update-snapshots or --shard=1/3.
+    entrypoint:
+      - sh
+      - -ec
+      - |
+        npm install --global --silent "$$(node -p 'require("./package.json").packageManager')"
+        pnpm install --frozen-lockfile
+        pnpm build
+        exec pnpm exec playwright test "$$@"
+      - screenshots
+
+volumes:
+  node_modules:
+  next:
+  pnpm-store:
