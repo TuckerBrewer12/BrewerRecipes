@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# ./backup.sh                 saves the database and photos to backups/<time>.tar.gz and keeps the newest 14
+# ./backup.sh restore <file>  replaces everything in this backend with that backup (on a new machine, run ./up.sh first)
+# Copy backups off this machine. One that only lives here is lost with it.
+set -euo pipefail
+cd "$(dirname "$0")"
+umask 077
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+if [ "${1:-}" = restore ]; then
+  tar xzf "$2" -C "$work"
+  docker compose stop api rest
+  trap 'rm -rf "$work"; docker compose up -d' EXIT # whatever happens, the app gets its backend back
+  docker compose exec -T db dropdb -U postgres --force --if-exists restoring
+  docker compose exec -T db createdb -U postgres -T template0 restoring
+  docker compose exec -T db pg_restore -U postgres -d restoring --exit-on-error < "$work/db.dump"
+  docker compose exec -T db psql -U postgres -d template1 -v ON_ERROR_STOP=1 -q \
+    -c 'drop database postgres with (force)' -c 'alter database restoring rename to postgres'
+  docker compose run --rm --no-deps -T --user root api sh -c 'find /home/node/photos -mindepth 1 -delete && tar xf - -C /home/node/photos' < "$work/photos.tar"
+  ./up.sh
+  exit
+fi
+
+mkdir -p backups
+docker compose exec -T db pg_dump -U postgres -Fc postgres > "$work/db.dump"
+docker compose run --rm --no-deps -T api tar cf - -C /home/node/photos . > "$work/photos.tar"
+file="backups/$(date -u +%Y%m%dT%H%M%SZ).tar.gz"
+tar czf "$file.part" -C "$work" db.dump photos.tar && mv "$file.part" "$file"
+ls -1t backups/*.tar.gz | tail -n +15 | xargs -r rm --
+echo "backend/$file"

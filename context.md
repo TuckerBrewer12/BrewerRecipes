@@ -44,3 +44,4 @@ A private recipe book for the Brewer family. People will use it from different U
 - **The two-model scan has not been measured yet.** It needs an Anthropic API key. See task 1.
 - 12 of the test cards are drawn with cursive fonts, and 2 are real handwriting. Another 12 real ones are kept outside this repo, because we could not confirm their copyright. See task 2.
 - We typed out the real cards by eye. If the scan disagrees with `eval/real/truth.json`, look at the photo before calling it a mistake.
+| 2026-12-31 | The app runs on our own backend in `backend/`, laid out like InsForge, on a Hornet server. It replaces Supabase and keeps its web addresses, so the app code stays the same. | Henry asked for it. |
