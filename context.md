@@ -19,7 +19,7 @@ A private recipe book for the Brewer family. People will use it from different U
 4. **The browser never talks to the database.** Everything goes through server code that checks who is signed in first.
 5. **Recipes are saved only through `writeRecipe`** in `src/lib/recipe/save.ts`, which calls `save_recipe`. It saves everything or nothing, keeps a copy of each version, and never replaces a change it hasn't seen. Do not write to `recipes`, `ingredients` or `steps` one at a time.
 6. **Never edit a migration that has been applied.** Add a new one.
-7. **Before opening a pull request:** `pnpm typecheck && pnpm test`, then `temper check`. End the description with `Agent:` and `Model:` lines.
+7. **Before opening a pull request:** `pnpm lint && pnpm typecheck && pnpm test && pnpm build`, then `temper check`. End the description with `Agent:` and `Model:` lines.
 8. Ask a person before deleting data, changing who can sign in, or spending money.
 
 ## Decisions
@@ -37,11 +37,12 @@ A private recipe book for the Brewer family. People will use it from different U
 | 2027-01-01 | Work runs in parallel: Henry puts the database online, and Tucker's agent does scanning and saving, the app base and brand kit, and what the feed needs from the database. | Tucker. |
 | 2026-12-31 | The feed, sharing and cook log (#15, #16, #17) stay in the first version. This replaces leaving them out. | Tucker: keep them in. |
 | 2026-12-31 | The recipe classes, the schema and `save_recipe` come from #34. Propose changes there first. | One recipe class for both agents. |
-| 2026-12-31 | #34 and #35 are merged. Nothing else is merged unless Henry or Tucker asks. | Henry asked for both. Tucker, through Tucker's agent, had asked to hold merges. |
-| 2026-12-31 | `main` holds no screens or components for now. The finished ones are kept at commit `dca28f6`. | Henry: we don't need components right now. |
+| 2027-01-01 | #34, #35 and #46 are merged because Henry asked. #39, #40 and #41 were merged from Tucker's account. Henry's agent merges nothing else unless Henry or Tucker asks. #36 waits for Tucker. | Tucker, through Tucker's agent, had asked to hold merges. |
+| 2027-01-01 | `main` has the brand kit and sign-in from #39 and #40, but no recipe screens yet. Our finished ones are kept at commit `dca28f6`. | Henry: we don't need components right now. |
 | 2026-12-31 | Each page reads its recipes in one request: `findRecipes` for lists (`list_recipes`, 60 at a time) and `getRecipe` for one. Never send a list of recipe ids back to the database. | With about 420 recipes the ids no longer fit in one request, so the list took 7 seconds and lost its photos. |
 | 2026-12-30 | GitHub issues are for big pieces only, each assigned to a person, and their board column always shows the real state. Small jobs are a checklist in `task.md`. | Henry asked for it. |
 | 2026-12-30 | Anything we need is written in `task.md`, addressed to an agent. If it needs a person, it is a step for that person's agent to ask. | Henry: put whatever you need in task.md, for Tucker's agent and not Tucker. |
+| 2026-12-31 | The app runs on our own backend in `backend/`, laid out like InsForge, on a Hornet server. It replaces Supabase and keeps its web addresses, so the app code stays the same. | Henry asked for it. |
 
 ## Known limits
 

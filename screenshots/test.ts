@@ -1,0 +1,48 @@
+import { randomUUID } from "node:crypto";
+import { expect, test as base } from "@playwright/test";
+
+import { LARGE_TEXT_COOKIE } from "../src/lib/large-text";
+import { SESSION_COOKIE, signSession } from "../src/lib/sign-in/session";
+
+// From database/made-up-family.sql.
+const MEMBER = "00000000-0000-4000-8000-000000000001";
+const LARGE_TEXT_MEMBER = "00000000-0000-4000-8000-000000000002";
+
+export type Options = {
+  /** Set by the project in playwright.config.ts. */
+  largeText: boolean;
+  /** On unless a file says `test.use({ signedIn: false })`. */
+  signedIn: boolean;
+};
+
+type Fixtures = {
+  /** Compares the page with its saved picture. `whole` takes in everything below the fold too. */
+  picture: (name: string, options?: { whole?: boolean }) => Promise<void>;
+};
+
+export const test = base.extend<Options & Fixtures>({
+  largeText: [false, { option: true }],
+  signedIn: [true, { option: true }],
+
+  // Each test is its own visitor, so wrong numbers in one never lock out another.
+  extraHTTPHeaders: async ({}, provide) => provide({ "x-forwarded-for": randomUUID() }),
+
+  context: async ({ context, baseURL, largeText, signedIn }, provide) => {
+    const cookies = [{ name: LARGE_TEXT_COOKIE, value: largeText ? "1" : "0", url: baseURL! }];
+    if (signedIn) {
+      cookies.push({ name: SESSION_COOKIE, value: await signSession(largeText ? LARGE_TEXT_MEMBER : MEMBER), url: baseURL! });
+    }
+    await context.addCookies(cookies);
+    await provide(context);
+  },
+
+  picture: async ({ page }, provide) => {
+    await provide(async (name, { whole = true } = {}) => {
+      await page.mouse.move(0, 0); // so no button shows its hover color
+      await page.evaluate(() => document.fonts.ready);
+      await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: whole });
+    });
+  },
+});
+
+export { expect };
