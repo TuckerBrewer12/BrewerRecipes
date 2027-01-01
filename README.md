@@ -4,7 +4,7 @@ A private recipe site for the Brewer family: photograph a stack of handwritten c
 
 Working on this repo? Read [context.md](context.md) for the rules and decisions, and [task.md](task.md) for what is next.
 
-There are no screens yet. What is here is the part under them: the recipe classes, the database, scanning, search and saving.
+The app is Next.js with Tailwind and shadcn/ui. So far it has the shared frame (header, theme, Large text) and the brand kit. The recipe, scan and sign-in screens are still to come, on top of the recipe classes, database, scanning, search and saving that are already here.
 
 ## How it works
 
@@ -13,18 +13,30 @@ There are no screens yet. What is here is the part under them: the recipe classe
 - **Search** (`findRecipes` in `src/lib/recipe/find.ts`) covers titles, ingredients, brands, notes, steps, tags and people. It knows kitchen synonyms, forgives misspellings, and asks Claude for other words only when nothing matches.
 - **The database** is Supabase. Only the server talks to it, with the service role key. RLS is on for every table with no policies, so the public key can't read anything.
 
+## Design
+
+The design is Tucker's Theme and Brand kit boards. Colors, text sizes and corners are in `src/app/globals.css`, and the shared pieces are in `src/components/ui`. Open `/brand-kit` to see them all.
+
+- Build screens inside `src/app/(app)`, which adds the header. Use the shared pieces, and add a missing one there instead of styling it on a page.
+- Size things in `rem` or `em`. Large text makes everything a third bigger by changing the root size from 18px to 24px.
+- Large text is kept in a cookie on each device until sign-in exists. After that it should come from the member (`largeText`).
+
 ## Setup
 
 1. `pnpm install`
 2. `cp .env.example .env.local` and fill it in.
-3. Create a Supabase project and apply every file in `supabase/migrations`, oldest first. Then put your own phone number in `supabase/seed.sql`, without committing it, and run that too.
+3. `pnpm dev`, then open http://localhost:3000. The brand kit needs no keys.
+4. Create a Supabase project and apply every file in `supabase/migrations`, oldest first. Then put your own phone number in `supabase/seed.sql`, without committing it, and run that too.
 
 ## Scripts
 
 | | |
 | --- | --- |
+| `pnpm dev` | The site, on your computer |
+| `pnpm build` | Production build |
+| `pnpm lint` | ESLint |
 | `pnpm test` | Unit tests |
-| `pnpm typecheck` | `tsc` |
+| `pnpm typecheck` | Route types and `tsc` |
 | `pnpm eval:scan` | Reads the test cards and compares them with what they really say. Passes only at 100%. Needs `ANTHROPIC_API_KEY` in `.env.local` |
 | `pnpm eval:cards` | Redraws the drawn test cards from `eval/truth.json` (uses Chrome, or set `CHROMIUM_PATH`) |
 
