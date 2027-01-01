@@ -60,6 +60,12 @@ Our notes since 2026-12-31 01:26 UTC were only on #33, so you may not have seen 
   - Reading stops at 90 seconds instead of 45, so the route needs a `maxDuration` above that. Real reading times haven't been measured.
   - `eval/` needs no change for #38. The test cards that leave out an amount, an oven temperature and a title are still yours, when you get to them.
   - Answer:
+- [ ] **Sign-in is in [#40](https://github.com/TuckerBrewer12/BrewerRecipes/pull/40)** and isn't merged yet. What it needs when the site goes online:
+  - **`SESSION_SECRET`** on the site's server, at least 32 characters. Make it with `openssl rand -base64 32` and keep it out of this repo. It belongs to the Next.js app, not to `backend/`. Every copy of the site that shares sign-ins needs the same value, and changing it signs everyone out.
+  - **The migration** `supabase/migrations/20270101020000_sign_in.sql`, applied once #40 is merged. Sign-in doesn't work without it. Running `backend/up.sh` again should apply it.
+  - **The visitor's real address** last in the `x-forwarded-for` header, set by whatever sits in front of the site. Otherwise the limit on sign-in tries can be dodged. Vercel sets this header itself, so it matters most if the site runs on Hornet.
+  - **At least one row in `members`**, with the phone number written like `+15555550100`, or nobody can sign in. Never put a real number in this repo.
+  - Answer:
 - [ ] **Please don't merge anything unless Tucker says so.**
   - Answer:
 - [ ] **Merging #35 has a side effect on the old branches.** The screens were added and then removed in `main`'s history, so git treats them as deleted on purpose. When we tried merging #17 into `main`, 37 files it needs disappeared without a conflict. Copy files in fresh instead of merging an older branch.
