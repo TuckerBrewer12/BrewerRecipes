@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { PlusIcon, ZoomInIcon } from "lucide-react";
 
 import { saveNewRecipe, saveRecipeChanges } from "@/app/actions/recipes";
@@ -78,15 +79,9 @@ export function RecipeForm({
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState(0);
   const [photoProblem, setPhotoProblem] = useState<string>();
-  const [problems, setProblems] = useState(0);
   const picker = useRef<HTMLInputElement>(null);
   const title = useRef<HTMLInputElement>(null);
   const top = useRef<HTMLDivElement>(null);
-
-  // After the alert is on the page: until then there is nothing to scroll to.
-  useEffect(() => {
-    if (problems) top.current?.scrollIntoView();
-  }, [problems]);
 
   const set = (patch: Partial<RecipeDraft>) => setDraft((d) => ({ ...d, ...patch }));
   const setIngredient = (key: string, patch: Partial<IngredientDraft>) =>
@@ -127,18 +122,21 @@ export function RecipeForm({
     setError(undefined);
     setNewer(undefined);
     const missingTitle = !draft.title.trim();
-    setNeedsTitle(missingTitle);
-    if (missingTitle) return setProblems((n) => n + 1);
+    // The alert has to be on the page before it can be scrolled to.
+    flushSync(() => setNeedsTitle(missingTitle));
+    if (missingTitle) return top.current?.scrollIntoView();
     setSaving(true);
     const sent = editing && openedAt ? saveRecipeChanges(current(), { id: editing.id, openedAt }) : saveNewRecipe(current());
     const result = await sent.catch(() => ({ error: FAILED }) as Submitted);
     setSaving(false);
     if (result.id) return onSaved(draft.title.trim());
-    if (result.newer) setNewer(result.newer);
-    else if (result.deleted) setError("Someone deleted it while you were editing. An admin can bring it back.");
-    else if (result.refused) setError("Only an admin or the person who added this recipe can change it.");
-    else setError(("error" in result && result.error) || FAILED);
-    setProblems((n) => n + 1);
+    flushSync(() => {
+      if (result.newer) setNewer(result.newer);
+      else if (result.deleted) setError("Someone deleted it while you were editing. An admin can bring it back.");
+      else if (result.refused) setError("Only an admin or the person who added this recipe can change it.");
+      else setError(("error" in result && result.error) || FAILED);
+    });
+    top.current?.scrollIntoView();
   }
 
   const toCheck = linesToCheck(draft).length;
@@ -225,7 +223,7 @@ export function RecipeForm({
         <div className="@container flex min-w-0 flex-col gap-[1.75em]">
           {notice}
           {photos && toCheck > 0 && (
-            <Button type="button" variant="outline" className="sm:self-start" onClick={() => setComparing(true)}>
+            <Button type="button" variant="outline" className="h-auto! min-h-[max(2.5em,48px)] py-[0.4em] whitespace-normal sm:self-start" onClick={() => setComparing(true)}>
               <ZoomInIcon aria-hidden />
               Compare {toCheck} {toCheck === 1 ? "line" : "lines"} with the card
             </Button>
