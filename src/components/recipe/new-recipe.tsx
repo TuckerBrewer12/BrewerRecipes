@@ -11,12 +11,12 @@ import { emptyDraft } from "@/lib/models";
 
 export function NewRecipe({ people }: { people: string[] }) {
   const [blank, setBlank] = useState(() => emptyDraft());
-  const [saved, setSaved] = useState<string>();
+  const [saved, setSaved] = useState<{ id: string; title: string }>();
 
   if (saved) {
     return (
       <RecipeSaved
-        title={saved}
+        {...saved}
         again="Add another recipe"
         onAgain={() => {
           setBlank(emptyDraft());
@@ -34,7 +34,7 @@ export function NewRecipe({ people }: { people: string[] }) {
           Scan photos
         </Link>
       </Button>
-      <RecipeForm initial={blank} people={people} onSaved={(title) => setSaved(title)} />
+      <RecipeForm initial={blank} people={people} onSaved={(title, id) => setSaved({ id, title })} />
     </>
   );
 }

@@ -1,12 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect } from "react";
 
 import { BackToMeal } from "@/components/feed/back-to-meal";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 
-export function RecipeSaved({ title, again, onAgain }: { title: string; again: string; onAgain: () => void }) {
+export function RecipeSaved({ id, title, again, onAgain }: { id: string; title: string; again: string; onAgain: () => void }) {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
@@ -16,9 +17,14 @@ export function RecipeSaved({ title, again, onAgain }: { title: string; again: s
         {title} is in the library for everyone to see.
       </Alert>
       <BackToMeal />
-      <Button type="button" onClick={onAgain}>
-        {again}
-      </Button>
+      <div className="flex w-full flex-col gap-[0.5em] sm:flex-row">
+        <Button asChild>
+          <Link href={`/recipes/${id}`}>See the recipe</Link>
+        </Button>
+        <Button type="button" variant="outline" onClick={onAgain}>
+          {again}
+        </Button>
+      </div>
     </div>
   );
 }
