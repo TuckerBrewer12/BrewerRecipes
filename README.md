@@ -4,7 +4,7 @@ A private recipe site for the Brewer family: photograph a stack of handwritten c
 
 Working on this repo? Read [context.md](context.md) for the rules and decisions, and [task.md](task.md) for what is next.
 
-The app is Next.js with Tailwind and shadcn/ui. So far it has sign-in, the shared frame (header, theme, Large text) and the brand kit. The recipe and scan screens are still to come, on top of the recipe classes, database, scanning, search and saving that are already here.
+The app is Next.js with Tailwind and shadcn/ui. So far it has sign-in, the shared frame (header, theme, Large text), the brand kit and the family feed. The recipe and scan screens, and sharing a meal, are still to come, on top of the recipe classes, database, scanning, search and saving that are already here.
 
 ## How it works
 
@@ -12,6 +12,7 @@ The app is Next.js with Tailwind and shadcn/ui. So far it has sign-in, the share
 - **Saving** (`writeRecipe` in `src/lib/recipe/save.ts`) goes through the `save_recipe` database function, so a recipe is saved completely or not at all, and every save is kept in `recipe_versions`. If someone else saved the recipe while it was open, nothing is replaced and the caller is told who.
 - **Search** (`findRecipes` in `src/lib/recipe/find.ts`) covers titles, ingredients, brands, notes, steps, tags and people. It knows kitchen synonyms, forgives misspellings, and asks Claude for other words only when nothing matches.
 - **Signing in** takes a phone number on the family list (`members`), with no password and no code sent. After 10 different wrong numbers in 15 minutes, a visitor has to wait (`sign_in` in the database keeps count). A signed cookie keeps that device signed in for a year. `src/proxy.ts` turns away anyone without the cookie, and `requireMember` reads the member again on every request, so a removed member is signed out at once.
+- **The feed** is the home page (`src/lib/feed.ts`, `src/app/actions/posts.ts`). Anyone can react and comment. Only the person who wrote a post or comment, or an admin, can delete it.
 - **The database** is our own backend, in [backend/](backend/README.md). It answers the same addresses as Supabase. Only the server talks to it, with a secret key. RLS is on for every table with no policies, so the public key can't read anything.
 
 ## Design
@@ -35,7 +36,7 @@ Every page is compared with its saved picture in `screenshots/pictures`, three w
 - **Adding a page:** add a test to a `*.shots.ts` file in `screenshots/pages`, then run `pnpm screenshots --update-snapshots` and commit the new pictures. Tests start signed in, as a made-up member. Pages that show recipes or posts need made-up ones in `screenshots/database/made-up-family.sql`, with fixed dates.
 - **When a picture changes:** if you meant it, run the same command and commit the result, so the pull request shows before and after. If a test fails on GitHub, its run has a `screenshots` download with the old picture, the new one and the difference.
 - **This repo is public, and so are the pictures.** Never put real names, numbers, photos or recipe cards in them.
-- There is no photo storage in the test setup yet. The first page that shows photos will need it.
+- Made-up photos are drawings in `screenshots/photos/photos`. A row's `path` is the file's name there.
 
 ## Setup
 

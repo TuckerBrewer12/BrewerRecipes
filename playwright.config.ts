@@ -31,7 +31,12 @@ export default defineConfig<Options>({
     { name: "computer", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } } },
   ],
   webServer: [
-    { command: "node screenshots/data-api.mjs", url: "http://localhost:7130/rest/v1/" },
+    {
+      // The real backend, with made-up photos from screenshots/photos.
+      command: "node backend/api/server.mjs",
+      url: "http://localhost:7130/health",
+      env: { SERVICE_KEY: serviceKey, JWT_SECRET: SESSION_SECRET, REST_URL, PHOTOS_DIR: "screenshots/photos" },
+    },
     {
       command: "pnpm start",
       url: "http://localhost:3000/login",
