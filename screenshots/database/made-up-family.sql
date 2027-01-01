@@ -87,6 +87,12 @@ insert into comments (post_id, author_id, body, created_at) values
 insert into cook_logs (recipe_id, member_id) values
   ('00000000-0000-4000-8000-000000000111', '00000000-0000-4000-8000-000000000005');
 
+-- Something for the Large text Robin to edit. Only authors can.
+insert into posts (id, author_id, caption, created_at) values
+  ('00000000-0000-4000-8000-000000000304', '00000000-0000-4000-8000-000000000002', 'Soup again, because it was that good.', '2026-06-01 20:00Z');
+insert into post_photos (post_id, path) values ('00000000-0000-4000-8000-000000000304', 'soup.jpg');
+insert into post_recipes (post_id, recipe_id) values ('00000000-0000-4000-8000-000000000304', '00000000-0000-4000-8000-000000000112');
+
 -- The grid. Steps say what they use, so this recipe has one.
 insert into ingredients (id, recipe_id, position, quantity, quantity_text, unit, name, original_text) values
   ('00000000-0000-4000-8000-000000000221', '00000000-0000-4000-8000-000000000203', 0, 2, '2', 'cups', 'flour', '2 cups flour'),
