@@ -65,7 +65,7 @@ export function RecipeForm({
   editing?: Editing;
   /** Links to the photos already saved with it, to look at while changing it. */
   cards?: string[];
-  onSaved: (title: string) => void;
+  onSaved: (title: string, id: string) => void;
 }) {
   const router = useRouter();
   const [draft, setDraft] = useState<RecipeDraft>(() => ({ ...initial, ingredients: headingsOnce(initial.ingredients) }));
@@ -129,7 +129,7 @@ export function RecipeForm({
     const sent = editing && openedAt ? saveRecipeChanges(current(), { id: editing.id, openedAt }) : saveNewRecipe(current());
     const result = await sent.catch(() => ({ error: FAILED }) as Submitted);
     setSaving(false);
-    if (result.id) return onSaved(draft.title.trim());
+    if (result.id) return onSaved(draft.title.trim(), result.id);
     flushSync(() => {
       if (result.newer) setNewer(result.newer);
       else if (result.deleted) setError("Someone deleted it while you were editing. An admin can bring it back.");
