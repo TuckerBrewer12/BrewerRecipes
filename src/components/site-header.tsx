@@ -4,13 +4,14 @@ import { CameraIcon, PlusIcon } from "lucide-react";
 import { AccountMenu } from "@/components/account-menu";
 import { NavLinks } from "@/components/nav-links";
 import { Button } from "@/components/ui/button";
+import type { Member } from "@/lib/models";
 
 const ACTIONS = [
   { href: "/recipes/new", label: "Add recipe", icon: PlusIcon, variant: "outline" },
   { href: "/share", label: "Share a meal", icon: CameraIcon, variant: "default" },
 ] as const;
 
-export function SiteHeader({ name, largeText }: { name?: string; largeText: boolean }) {
+export function SiteHeader({ member }: { member: Member }) {
   return (
     <header className="border-b bg-background text-[1.1111rem] print:hidden">
       <div className="flex flex-wrap items-center px-[16px] pt-2.5 lg:gap-x-[2em] lg:gap-y-[0.75em] lg:px-8 lg:py-[0.85em]">
@@ -37,7 +38,7 @@ export function SiteHeader({ name, largeText }: { name?: string; largeText: bool
               </Link>
             </Button>
           ))}
-          <AccountMenu name={name} largeText={largeText} />
+          <AccountMenu member={member} />
         </div>
       </div>
     </header>
