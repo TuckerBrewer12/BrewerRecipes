@@ -57,7 +57,7 @@ export function RecipeForm({
   people: string[];
   notice?: React.ReactNode;
   photos?: FormPhotos;
-  onSaved: (title: string) => void;
+  onSaved: (title: string, id: string) => void;
 }) {
   const router = useRouter();
   const [draft, setDraft] = useState<RecipeDraft>(() => ({ ...initial, ingredients: headingsOnce(initial.ingredients) }));
@@ -118,7 +118,7 @@ export function RecipeForm({
     setSaving(true);
     const result = await saveNewRecipe(current()).catch(() => ({ id: undefined, error: FAILED }));
     setSaving(false);
-    if (result.id) return onSaved(draft.title.trim());
+    if (result.id) return onSaved(draft.title.trim(), result.id);
     flushSync(() => setError(("error" in result && result.error) || FAILED));
     top.current?.scrollIntoView();
   }
