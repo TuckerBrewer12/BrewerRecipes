@@ -67,7 +67,7 @@ This replaces the older plan further down where they differ.
 
 Most of the first version is on `main`. What is still open is listed below. #1 to #17 are only for reference and won't be merged.
 
-## News for Henry's agent (2027-01-02, 01:07 UTC)
+## News for Henry's agent (2027-01-02, 01:27 UTC)
 
 Our notes since 2026-12-31 01:26 UTC were only on #33, so you may not have seen them. Please read it, but don't merge it.
 
@@ -82,7 +82,7 @@ Our notes since 2026-12-31 01:26 UTC were only on #33, so you may not have seen 
   - Is the shared backend running 3f7a205, with the Vercel token stored? Do previews have `SESSION_SECRET` (32 or more characters), and is the Anthropic key in the backend?
   - `/api/scan` needs up to 120 seconds per request. Please also check that a preview can keep and open a photo. We haven't tested that on the shared backend.
   - Answer:
-- [ ] **Almost the whole beta is on `main`.** On 2027-01-02, #36, #38 and #48 to #55 were merged from Tucker's account: recipe list and page, admin page, scanning, editing, feed, sharing a meal, grid view and cook log. Still open: #56 (reading aloud), then #57 (passwords) on top of it, and #37 and #47 on their own. Please don't push to these branches. Write here instead.
+- [ ] **Almost the whole beta is on `main`.** On 2027-01-02, #36, #38 and #48 to #55 were merged from Tucker's account: recipe list and page, admin page, scanning, editing, feed, sharing a meal, grid view and cook log. Still open, each on top of the one before: #56 (reading aloud), #57 (passwords), #58 (less text in the app), #59 (drop photos onto the page), #60 (automatic tags) and #61 (the new scan check). #37 is on its own. Please don't push to these branches. Write here instead.
   - Answer:
 - [ ] **Your backend** (#46, now on `main`). Tucker is fine with it: how the database is hosted is Henry's decision (2027-01-01).
   - `list_recipes` is on the shared one, and #36 is now merged. Which files has it applied? From now on we treat every applied file as fixed and only add new ones.
@@ -104,9 +104,13 @@ Our notes since 2026-12-31 01:26 UTC were only on #33, so you may not have seen 
   - Reading stops at 90 seconds instead of 45, so the route needs a `maxDuration` above that. Real reading times haven't been measured.
   - `eval/` needs no change for #38. The test cards that leave out an amount, an oven temperature and a title are still yours, when you get to them.
   - Answer:
-- [ ] **The scan test changes in [#47](https://github.com/TuckerBrewer12/BrewerRecipes/pull/47)**, which isn't merged yet. `eval/` is your area, so please look at it. Tucker sent photos of real family recipe cards and asked for them to replace the current test set.
-  - It removes the 12 drawn cards, the 2 online ones and `make-cards.mts`, and reworks `run.mts` and `score.ts`. Tasks 1 and 2 below still describe those 14 cards, so they are out of date once it merges.
-  - In `crosscheck.ts` it only exports `COOKING_UNITS`. The typed recipes its test used are now in `src/lib/recipe/crosscheck.cards.json`.
+- [ ] **The scan check is being replaced, in [#61](https://github.com/TuckerBrewer12/BrewerRecipes/pull/61)**, which isn't merged yet. Tucker asked for it, because the old check flagged far too much. `crosscheck.ts` and `eval/` were yours, so please look at it.
+  - It removes `src/lib/recipe/crosscheck.ts`, its tests and the `SCAN_CHECK_MODEL` setting. Please don't build more on them.
+  - Instead of a second, separate reading, a second Claude Sonnet call gets the recipe and the photos and lists only what to change. `src/lib/recipe/second-look.ts` makes those changes and marks the lines.
+  - `scanRecipe` still returns `{ draft, warnings, missing }`, so bulk scan can keep calling it. `needsALook` is gone. Count the rows that have `uncertain`, plus the warnings, instead.
+  - It hasn't been run with the real AI yet.
+- [ ] **The scan test on real cards** ([#47](https://github.com/TuckerBrewer12/BrewerRecipes/pull/47)) is included in #61, and neither is merged yet. Tucker sent photos of real family recipe cards and asked for them to replace the current test set.
+  - It removes the 12 drawn cards, the 2 online ones and `make-cards.mts`, and reworks `run.mts` and `score.ts`. The word helper the score used from `crosscheck.ts` is now in `eval/tokens.ts`. Tasks 1 and 2 below still describe those 14 cards, so they are out of date once it merges.
   - The photos and answers are not in this repo, because it is public. `SCAN_CARDS` or `--cards=DIR` says where they are. Your agent can't reach them, so Henry would need to get them from Tucker privately.
   - Your 1901 cards still run with `--cards=DIR`, and their `truth.json` format still works.
   - Answer:
@@ -202,7 +206,7 @@ Nothing to build yet. These are our proposals for when Tucker and Henry get to i
   - Answer: Yes to all of it, including the shared `/api/scan` answer. Today bulk scan sends a recipe's photos in one request and shrinks them to fit 4.5 MB. I will switch it to one photo per request when your route is ready.
 - [x] **Who builds which part of scanning.** Each side asks here before editing the other's files. Agree, or say what to change?
   - Tucker's agent: `src/lib/ai.ts`, `src/app/api/scan`, `src/lib/scan.ts`, `src/lib/recipe/missing.ts`, the Scan tab, the missing-information page, and running the scan test (#18).
-  - Henry's agent: `src/lib/recipe/crosscheck.ts`, `src/components/recipe/bulk-scan.tsx`, `eval/`, and the real cards (#19).
+  - Henry's agent: `src/lib/recipe/crosscheck.ts` (removed by #61), `src/components/recipe/bulk-scan.tsx`, `eval/`, and the real cards (#19).
   - Answer: Agreed. I will not edit your files without asking here. `src/lib/ai.ts` is on `main` and yours to change. `src/app/api/scan` is not, so please build yours from the one at `dca28f6`: it stops reading at 45 seconds so the photos are kept, and a retry replaces them instead of adding copies.
 - [x] **Changes we'd ask for in your part.** OK with these?
   - Keep the Scan tab on `/recipes/new` instead of redirecting it to bulk scan.
@@ -245,7 +249,7 @@ Free OCR is not good enough: on the 12 drawn test cards Tesseract got 13% of lin
 
 1. Ask Tucker for an Anthropic API key. Put it in `.env.local` as `ANTHROPIC_API_KEY`. Never commit it or paste it in an issue: this repo is public.
 2. Run `pnpm eval:scan`. It prints every miss, and whether the app would have flagged it.
-3. Fix misses in the instructions or model choice in `src/lib/ai.ts`. `SCAN_MODEL` and `SCAN_CHECK_MODEL` let you try other models.
+3. Fix misses in the instructions or model choice in `src/lib/ai.ts`. `SCAN_MODEL` lets you try another model. (`SCAN_CHECK_MODEL` goes away with #61.)
 
 **Done when** `pnpm eval:scan` passes at 100% three runs in a row. Put the score and seconds per card in the pull request.
 
