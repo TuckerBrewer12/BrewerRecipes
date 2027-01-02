@@ -28,7 +28,7 @@ export function PostCard({ post, me, comments = false }: { post: Post; me: Membe
             {post.editedAt && " · Edited"}
           </div>
         </div>
-        {(me.isAdmin || me.id === post.author.id) && <PostOptions postId={post.id} recipes={post.recipes} canEdit={me.id === post.author.id} />}
+        {(me.isAdmin || me.id === post.author.id) && <PostOptions postId={post.id} canEdit={me.id === post.author.id} />}
       </div>
 
       <PhotoGrid urls={post.photos} by={post.author.name} />

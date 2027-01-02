@@ -38,7 +38,7 @@ export function EditRecipe({ editing, initial, people, cards }: { editing: Editi
       <div className="mt-[1.75em] flex flex-col gap-[1em] border-t pt-[1.25em]">
         {failed && (
           <Alert kind="error" title="We couldn’t delete this recipe">
-            Nothing was changed. Check your connection and try again.
+            Check your connection and try again.
           </Alert>
         )}
         <Dialog>
@@ -48,10 +48,7 @@ export function EditRecipe({ editing, initial, people, cards }: { editing: Editi
               Delete recipe
             </Button>
           </DialogTrigger>
-          <DialogContent
-            title={`Delete ${initial.title}?`}
-            description="It will disappear from the library for everyone. An admin can bring it back from the Admin page."
-          >
+          <DialogContent title={`Delete ${initial.title}?`}>
             <DialogFooter>
               <DialogClose asChild>
                 <Button variant="outline">Keep it</Button>

@@ -48,7 +48,6 @@ export function AdminPanel({ me, members, deleted }: { me: Member; members: Memb
         )}
         {notice?.kind === "removed" && (
           <Alert kind="success" title={`${notice.member.name} was removed`}>
-            <p>Their recipes and posts are still here.</p>
             <Button variant="outline" className="mt-3" disabled={pending} onClick={() => run(() => undoRemoveMember(notice.member.id))}>
               Undo
             </Button>
@@ -56,7 +55,6 @@ export function AdminPanel({ me, members, deleted }: { me: Member; members: Memb
         )}
         {notice?.kind === "restored" && (
           <Alert kind="success" title={`${notice.recipe.title} is back in the library`}>
-            <p>Everyone can see it again.</p>
             <Button asChild variant="outline" className="mt-3">
               <Link href={`/recipes/${notice.recipe.id}`}>Open the recipe</Link>
             </Button>
@@ -64,17 +62,12 @@ export function AdminPanel({ me, members, deleted }: { me: Member; members: Memb
         )}
         {notice?.kind === "failed" && (
           <Alert kind="error" title="That didn’t work">
-            Nothing was changed. Check your connection and try again.
+            Check your connection and try again.
           </Alert>
         )}
       </div>
 
-      <div>
-        <h1 className="text-2xl font-semibold tracking-[-0.015em]">Admin</h1>
-        <p className="mt-[0.4em] text-muted-foreground">
-          {members.some((m) => m.isAdmin && m.id !== me.id) ? "Only admins can see this page." : "Only you can see this page."}
-        </p>
-      </div>
+      <h1 className="text-2xl font-semibold tracking-[-0.015em]">Admin</h1>
 
       <section className="@container">
         <h2 className="mb-[0.75em] text-lg leading-[1.3] font-semibold">Members</h2>

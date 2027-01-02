@@ -51,7 +51,7 @@ function Empty({
 }: {
   icon: LucideIcon;
   title: string;
-  description: string;
+  description?: string;
   children?: React.ReactNode;
 }) {
   return (
@@ -60,7 +60,7 @@ function Empty({
         <Icon aria-hidden className="size-[1.75em]" />
       </span>
       <h2 className="mt-[1em] text-lg leading-[1.3] font-semibold">{title}</h2>
-      <p className="mt-[0.4em] max-w-[24em] text-muted-foreground">{description}</p>
+      {description && <p className="mt-[0.4em] max-w-[24em] text-muted-foreground">{description}</p>}
       {children && <div className="mt-[1.5em] flex flex-wrap justify-center gap-[0.5em]">{children}</div>}
     </div>
   );

@@ -7,7 +7,6 @@ import { copyToDraft } from "@/lib/models";
 import { peopleNames, personName } from "@/lib/people";
 import { getRecipe } from "@/lib/recipe/get";
 import { requireMember } from "@/lib/sign-in/current-member";
-import { whoseTitle } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Make a copy" };
 
@@ -19,12 +18,7 @@ export default async function CopyRecipePage({ params }: PageProps<"/recipes/[id
   return (
     <div className="mx-auto max-w-[760px]">
       <Breadcrumb here={recipe.title} />
-      <CopyRecipe
-        id={id}
-        original={whoseTitle(recipe.title, recipe.owner?.name)}
-        initial={copyToDraft(recipe, myName)}
-        people={people}
-      />
+      <CopyRecipe id={id} initial={copyToDraft(recipe, myName)} people={people} />
     </div>
   );
 }

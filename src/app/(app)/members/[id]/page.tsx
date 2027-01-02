@@ -78,7 +78,6 @@ const TABS: Record<keyof typeof PAGE, Tab> = {
         <Nothing
           icon={BookIcon}
           title="No cooks yet"
-          description={mine ? "Press “I made this” on a recipe, or share a meal, and it will show up here." : `What ${profile.name} makes will show up here.`}
           action={mine && { href: "/recipes", label: "Browse recipes" }}
         />
       ),
@@ -106,7 +105,6 @@ const TABS: Record<keyof typeof PAGE, Tab> = {
         <Nothing
           icon={BookOpenIcon}
           title="No recipes yet"
-          description={`Recipes ${mine ? "you add" : `${profile.name} adds`} will show up here.`}
           action={mine && { href: "/recipes/new", label: "Add recipe" }}
         />
       ),
@@ -132,7 +130,6 @@ const TABS: Record<keyof typeof PAGE, Tab> = {
         <Nothing
           icon={CameraIcon}
           title="Nothing shared yet"
-          description={`Meals ${mine ? "you share" : `${profile.name} shares`} will show up here.`}
           action={mine && { href: "/share", label: "Share a meal" }}
         />
       ),

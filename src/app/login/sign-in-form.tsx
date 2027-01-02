@@ -47,12 +47,10 @@ export function SignInForm({ next }: { next: string }) {
           <Alert kind="warning" title="Too many tries">Wait 15 minutes and try again, or text Tucker for help.</Alert>
         ) : problem === "no-answer" ? (
           <Alert kind="error" title="We couldn’t check your number">
-            Nothing is wrong with the number. Wait a minute and try again.
+            Wait a minute and try again.
           </Alert>
         ) : (
           <p className="text-center text-sm text-muted-foreground">
-            Only numbers on the family list can sign in.
-            <br />
             Not working? Text Tucker to get added.
           </p>
         )}

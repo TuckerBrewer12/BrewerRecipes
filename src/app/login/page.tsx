@@ -16,7 +16,6 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         <h1 className="font-display text-[min(2.5rem,46px,12vw)] leading-[1.15] whitespace-nowrap text-primary sm:text-4xl">
           Family Recipes
         </h1>
-        <p className="mt-2 text-muted-foreground">Sign in with your phone number.</p>
         <SignInForm next={next} />
       </div>
     </main>

@@ -26,7 +26,7 @@ test("a member's profile", async ({ page, picture }) => {
 
 test("a profile with nothing on it", async ({ page, picture }) => {
   await page.goto(`/members/${id("004")}`);
-  await expect(page.getByText("What Alex Example makes will show up here.")).toBeVisible();
+  await expect(page.getByText("No cooks yet")).toBeVisible();
   await picture("profile-empty");
 });
 
@@ -41,7 +41,7 @@ test("I made this", async ({ page, picture }) => {
 // The pictures share one database, so this opens an entry that is already there instead of adding one.
 test("added to the cook log", async ({ page, picture, largeText }) => {
   await page.goto(`${LEMON_BARS}?just=made&cook=${id(largeText ? "402" : "401")}`);
-  await expect(page.getByText("That’s 3 times for Made-up Lemon Bars.")).toBeVisible();
+  await expect(page.getByText("Added to the cook log")).toBeVisible();
   await picture("cook-added", { whole: false });
 });
 

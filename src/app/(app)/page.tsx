@@ -25,7 +25,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       <div className="mx-auto max-w-[712px]">
         <h1 className={title}>Feed</h1>
         <div className="py-[3em]">
-          <Empty icon={CameraIcon} title="Nothing shared yet" description="Post a photo of something you cooked, and the whole family will see it here.">
+          <Empty icon={CameraIcon} title="Nothing shared yet">
             <Button asChild className="max-sm:w-full sm:order-last">
               <Link href="/share">
                 <CameraIcon aria-hidden />

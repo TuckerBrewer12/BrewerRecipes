@@ -7,10 +7,9 @@ import { CameraIcon } from "lucide-react";
 import { undoCook } from "@/app/actions/cook-log";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import type { RecipeRef } from "@/lib/models";
 
 /** Shown at the top of a recipe right after "I made this". Undoing reads the page again, and by then the address no longer asks for this. */
-export function CookAdded({ cookId, recipe, times }: { cookId: string; recipe: RecipeRef; times: number }) {
+export function CookAdded({ cookId, recipeId }: { cookId: string; recipeId: string }) {
   const [failed, setFailed] = useState(false);
   const [undoing, startTransition] = useTransition();
 
@@ -29,12 +28,9 @@ export function CookAdded({ cookId, recipe, times }: { cookId: string; recipe: R
   return (
     <div ref={box} tabIndex={-1} className="flex flex-col gap-[0.75em] outline-none">
       <Alert kind="success" title="Added to the cook log">
-        <p>
-          {times === 1 ? "That’s the first time for" : `That’s ${times} times for`} {recipe.title}.
-        </p>
         <div className="mt-[0.75em] flex flex-wrap gap-[0.5em]">
           <Button asChild variant="outline">
-            <Link href={`/share?recipe=${recipe.id}`}>
+            <Link href={`/share?recipe=${recipeId}`}>
               <CameraIcon aria-hidden />
               Share a photo
             </Link>

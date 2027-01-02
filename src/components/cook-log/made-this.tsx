@@ -77,12 +77,9 @@ export function MadeThis({ recipe }: { recipe: RecipeRef }) {
           <Field label="When">
             <Input type="date" required max={today} value={day} readOnly={adding} onChange={(e) => setDay(e.target.value)} />
           </Field>
-          <div>
-            <Field label="Note">
-              <Textarea rows={3} maxLength={2000} placeholder="How did it turn out?" value={note} readOnly={adding} onChange={(e) => setNote(e.target.value)} />
-            </Field>
-            <p className="mt-[0.4em] text-sm text-muted-foreground">Optional. Everyone sees notes on the recipe page.</p>
-          </div>
+          <Field label="Note">
+            <Textarea rows={3} maxLength={2000} placeholder="How did it turn out?" value={note} readOnly={adding} onChange={(e) => setNote(e.target.value)} />
+          </Field>
           <DialogFooter>
             <DialogClose asChild>
               <Button type="button" variant="ghost">

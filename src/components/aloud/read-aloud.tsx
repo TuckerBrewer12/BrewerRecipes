@@ -22,7 +22,7 @@ type Stage =
   | { at: "writing" }
   | { at: "missing"; draft: RecipeDraft; missing: MissingInfo }
   | { at: "review"; draft: RecipeDraft }
-  | { at: "saved"; title: string; id: string };
+  | { at: "saved"; id: string };
 
 const NOT_SENT: Problem = { title: "We couldn’t send this", text: "Check your connection and try again." };
 const NOT_WRITTEN: Problem = { title: "We couldn’t make the recipe", text: "Something went wrong on our side. Try again." };
@@ -136,7 +136,7 @@ export function ReadAloud({ people }: { people: string[] }) {
     return <MissingForm draft={stage.draft} missing={stage.missing} people={people} heard={said} onDone={(draft) => setStage({ at: "review", draft })} />;
   }
 
-  if (stage.at === "saved") return <RecipeSaved id={stage.id} title={stage.title} again="Read another recipe" onAgain={again} />;
+  if (stage.at === "saved") return <RecipeSaved id={stage.id} again="Read another recipe" onAgain={again} />;
 
   return (
     <RecipeForm
@@ -145,7 +145,7 @@ export function ReadAloud({ people }: { people: string[] }) {
       people={people}
       heard={said}
       notice={<Alert title="Look it over before saving" />}
-      onSaved={(title, id) => setStage({ at: "saved", title, id })}
+      onSaved={(id) => setStage({ at: "saved", id })}
     />
   );
 }
