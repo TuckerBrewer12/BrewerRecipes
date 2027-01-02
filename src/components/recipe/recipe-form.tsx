@@ -17,6 +17,7 @@ import { Dialog, DialogClose, DialogContent } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
+import { PhotoDrop } from "@/components/ui/photo-drop";
 import { PhotoViewer } from "@/components/ui/photos";
 import { Working } from "@/components/ui/status";
 import { Textarea } from "@/components/ui/textarea";
@@ -114,10 +115,14 @@ export function RecipeForm({
     originalImagePaths: photos ? photos.paths : draft.originalImagePaths,
   });
 
-  async function addPhoto(e: React.ChangeEvent<HTMLInputElement>) {
+  function pickPhoto(e: React.ChangeEvent<HTMLInputElement>) {
     const files = [...(e.target.files ?? [])];
     e.target.value = "";
-    if (!files.length || !photos) return;
+    if (files.length) void addPhotos(files);
+  }
+
+  async function addPhotos(files: File[]) {
+    if (!photos) return;
     setAdding(true);
     const result = await photos.onAdd(files);
     setAdded((n) => n + result.added);
@@ -213,8 +218,9 @@ export function RecipeForm({
         )}
         {photos && (
           <div className="flex min-w-0 flex-col gap-[0.75em] lg:sticky lg:top-4">
-            <input ref={picker} type="file" accept="image/*" multiple hidden onChange={addPhoto} data-testid="add-photo" />
+            <input ref={picker} type="file" accept="image/*" multiple hidden onChange={pickPhoto} data-testid="add-photo" />
             <PhotoViewer urls={photos.urls} adding={adding} onAdd={photos.urls.length < MAX_PHOTOS ? () => picker.current?.click() : undefined} />
+            <PhotoDrop disabled={adding || photos.urls.length >= MAX_PHOTOS} onDrop={(files) => void addPhotos(files)} />
             {adding && <Working>Adding your photo</Working>}
             {photoProblem && <Alert kind="warning" title={photoProblem} />}
             {added > 0 && (

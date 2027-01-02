@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { expect, test as base } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { expect, test as base, type Page } from "@playwright/test";
 
 import { LARGE_TEXT_COOKIE } from "../src/lib/large-text";
 import { SESSION_COOKIE, signSession } from "../src/lib/sign-in/session";
@@ -64,5 +65,24 @@ export const test = base.extend<Options & Fixtures>({
     });
   },
 });
+
+/** Drags photos from the computer over the page, and lets go unless `hold`. */
+export async function dropPhotos(page: Page, paths: string[], { hold = false } = {}) {
+  const photos = paths.map((path) => ({ name: path.split("/").pop()!, data: readFileSync(path, "base64") }));
+  // True once the page has taken the event, which it can't until its code has loaded.
+  const send = (type: string) =>
+    page.evaluate(
+      ({ photos, type }) => {
+        const dataTransfer = new DataTransfer();
+        for (const { name, data } of photos) {
+          dataTransfer.items.add(new File([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], name, { type: "image/jpeg" }));
+        }
+        return !document.body.dispatchEvent(new DragEvent(type, { dataTransfer, bubbles: true, cancelable: true }));
+      },
+      { photos, type },
+    );
+  await expect.poll(() => send("dragover")).toBe(true);
+  if (!hold) expect(await send("drop")).toBe(true);
+}
 
 export { expect };

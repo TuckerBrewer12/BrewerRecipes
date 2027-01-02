@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 
 import type { ScanAnswer } from "../../src/lib/scan";
-import { expect, test } from "../test";
+import { dropPhotos, expect, test } from "../test";
 
 // A real family card, front and back. Photos stay in the browser, and the answer below stands in for the AI.
 const CARDS = ["screenshots/cards/pie-filling-front.jpg", "screenshots/cards/pie-filling-back.jpg"];
@@ -75,6 +75,15 @@ test("scan", async ({ page, picture }) => {
   await picture("scan", { photos: true });
 });
 
+test("photos dropped on the page", async ({ page, picture }) => {
+  await page.goto("/recipes/new/scan");
+  await dropPhotos(page, CARDS, { hold: true });
+  await expect(page.getByText("Drop photos here").first()).toBeVisible();
+  await picture("scan-drop");
+  await dropPhotos(page, CARDS);
+  await expect(page.getByAltText("Photo 2")).toBeVisible();
+});
+
 test("scan that can't be read", async ({ page, picture }) => {
   await read(page, { reason: "unreadable" });
   await expect(page.getByText("We couldn’t read this recipe")).toBeVisible();
@@ -108,6 +117,13 @@ test("compare with the card", async ({ page, picture }) => {
   await page.getByRole("button", { name: "Compare 1 line with the card" }).click();
   await expect(page.getByRole("heading", { name: "Compare with the card" })).toBeVisible();
   await picture("scan-compare", { photos: true });
+});
+
+test("photo dropped during review", async ({ page }) => {
+  await read(page, ANSWER);
+  await page.getByRole("button", { name: "Skip all" }).click();
+  await dropPhotos(page, [CARDS[1]]);
+  await expect(page.getByText("Photo added")).toBeVisible();
 });
 
 test("photo added during review", async ({ page, picture }) => {
