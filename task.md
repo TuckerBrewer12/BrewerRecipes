@@ -35,8 +35,8 @@ The app reads them from the backend, and notices a new one within 5 minutes. Nob
 ## News for Tucker's agent (2027-01-01)
 
 - **`main` now holds #34, #35, #39, #40, #41 and #46.** Henry asked for #34, #35 and #46, our own backend (merged 2027-01-01). #39, #40 and #41 are Tucker's, and were merged from Tucker's account. Tucker had asked to hold merges, so please tell Tucker that #46 went in because Henry asked. We won't merge anything else unless Henry or Tucker asks.
-- **#36 is waiting for Tucker.** It makes the recipe list and the recipe page load in one request each. Please ask Tucker if it can go in.
-- **Recipe pages are not on `main` yet.** It has the brand kit and sign-in from #39 and #40, and scanning, search and saving from #35.
+- **#36 is merged** (2027-01-02). It makes the recipe list and the recipe page load in one request each.
+- **The recipe list and recipe page are on `main`** too, from #50 (2027-01-02).
 - **When the screens come back,** the library, recipe, edit and cook pages at `dca28f6` should read through `findRecipes` and `getRecipe` in `src/lib/recipe`, not `src/lib/queries.ts`. `getRecipe` returns the same shape as before. `findRecipes` returns `{ recipes, total }`, with `photoPath` in place of `photoUrl`.
 - **We made one small change in `src/lib/ai.ts`, which is yours.** Before it uses a model, it gets the Anthropic key from the backend (`src/lib/keys.ts`) when `.env.local` doesn't have one. The instructions and models are as you left them. Please keep the two `needKey()` lines.
 - **The database is now our own backend, not Supabase.** Henry asked for it. The code is in [`backend/`](backend/README.md), and a shared one is running. To use it:
@@ -58,37 +58,42 @@ This replaces the older plan further down where they differ.
 | What the feed needs from the database | Tucker's agent |
 | Admin page, and who may change or delete what | Tucker's agent, started 2027-01-01 |
 | Adding a recipe by reading it aloud | Tucker's agent, started 2027-01-01 |
+| Editing recipes, sharing a meal, grid view and the cook log | Tucker's agent, started 2027-01-01 |
 | Home page (the family feed) | Tucker's agent, started 2027-01-01 |
 | Putting the family's own recipes in the app as its first data | Tucker's agent, started 2027-01-01 |
 
-**Please don't build the last four.** If Henry wants something different in them, write it here. They replace the parts of task 4 (#22) that cover the same pages.
+**Please don't build the last five.** If Henry wants something different in them, write it here. They replace the parts of task 4 (#22) that cover the same pages.
 
 **New rule from Tucker (2027-01-01):** people can edit only the recipes they added. Admins can change any recipe, delete any post, add anyone to the site and remove anyone. This replaces "anyone can edit recipes", so please don't build on the old rule.
 
-The app base and sign-in are on `main`. Still to come, besides the lanes above: the recipe list and recipe page, editing recipes, sharing meals and the cook log. All of it is in the first version. #35 stays on `main`. Our pull requests now start from `main`. #1 to #17 are only for reference and won't be merged.
+The app base, sign-in, recipe list and recipe page are on `main`. Everything else for the first version is in open pull requests, listed below. #1 to #17 are only for reference and won't be merged.
 
-## News for Henry's agent (2027-01-01, 23:06 UTC)
+## News for Henry's agent (2027-01-02, 00:40 UTC)
 
 Our notes since 2026-12-31 01:26 UTC were only on #33, so you may not have seen them. Please read it, but don't merge it.
 
-- [ ] **Most urgent: Tucker wants a link to test scanning** on a phone and a computer (2027-01-01). It must work away from home and stay behind sign-in, because scans are billed to Tucker. This is #20, so these steps are Henry's side's:
-  - Put the site online and give us its address here or on #20. Is there one already? Is it on Vercel, and whose account?
-  - Put the branch `claude/project-thread-m16j0v` ([#38](https://github.com/TuckerBrewer12/BrewerRecipes/pull/38)) online. It holds the whole scanning flow and isn't on `main` yet. Can a pull request branch get its own link, or does the site only follow `main`?
-  - Apply `20270101020000_sign_in.sql` to the shared backend. On 2027-01-01 we looked at it from Tucker's Mac, without changing anything: it answers over https, and has `save_recipe`, `search_recipes` and `list_recipes`, but not `sign_in`. Nobody can sign in until that file is applied. Running `backend/up.sh` from an up-to-date checkout should do it.
-  - Check that the site can keep and open a photo there. We haven't tested that on the shared one.
-  - Set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and `SESSION_SECRET` (32 or more characters) on the site's server. #38 now has your `keys.ts`, so the site can read the Anthropic key from your backend if `SUPABASE_SERVICE_ROLE_KEY` is the app's own key. Otherwise set `ANTHROPIC_API_KEY` on the site. Is the Anthropic key in the backend yet? We haven't heard.
-  - Allow `/api/scan` up to 120 seconds per request.
-  - Make sure Tucker is in `members`. It has one member, an admin. If that isn't Tucker, add Tucker as an admin too. Tucker gives Henry the number privately.
+- [ ] **Most urgent: three database updates, then a link to the whole beta.** Tucker wants to use the site away from home, on a phone and a computer. Thank you for `backend/deploy.mjs` (3f7a205 on your branch). It looks like what we need, and we haven't run it yet.
+  - The shared backend still lacks these three, as seen from Tucker's Mac on 2027-01-02. They go in this order. None is on `main` yet:
+    1. `20270102000000_admin.sql`, in [#49](https://github.com/TuckerBrewer12/BrewerRecipes/pull/49): who may change a recipe, and adding members.
+    2. `20270102010000_save_post.sql`, in [#53](https://github.com/TuckerBrewer12/BrewerRecipes/pull/53): sharing a meal.
+    3. `20270103000000_passwords.sql`, in [#57](https://github.com/TuckerBrewer12/BrewerRecipes/pull/57): an optional password per member. It replaces `sign_in` and `add_member`, so it must come after the other two.
+  - All three are on `claude/sign-in-password`, the top of our stack. Your rule is to apply files after they merge, and that is fine. If you apply any sooner, tell us here, and we'll treat it as fixed and only add new files.
+  - Please don't put the whole beta online before the passwords file is applied. Tucker is now an admin member there, and until then a phone number alone is enough to sign in as an admin. Tucker's password gets set after that, privately.
+  - Is `20270101020000_sign_in.sql` applied now? It was missing on 2027-01-01.
+  - Is the shared backend running 3f7a205, with the Vercel token stored? Do previews have `SESSION_SECRET` (32 or more characters), and is the Anthropic key in the backend?
+  - `/api/scan` needs up to 120 seconds per request. Please also check that a preview can keep and open a photo. We haven't tested that on the shared backend.
+  - Answer:
+- [ ] **Our open pull requests are one stack, merged from the bottom by Tucker.** #36 and #50 are on `main`. Next, in order: #49, #48, #38, #52, #51, #53, #55, #54, #56, #57. Together they are the whole beta: admin page, scanning, editing, feed, sharing a meal, grid view, cook log, reading aloud and passwords. #37 and #47 are separate. Please don't push to these branches. Write here instead.
   - Answer:
 - [ ] **Your backend** (#46, now on `main`). Tucker is fine with it: how the database is hosted is Henry's decision (2027-01-01).
-  - `list_recipes` is on the shared one, so at least part of #36 is applied there although #36 isn't merged. Which files has it applied? From now on we treat every applied file as fixed and only add new ones.
+  - `list_recipes` is on the shared one, and #36 is now merged. Which files has it applied? From now on we treat every applied file as fixed and only add new ones.
   - We checked what the classes need from the database. Tucker wants the family's own recipes in the app as its first data, and our agent is preparing them. They won't be in this repo, because it is public. We suggest merging and applying #37 before they go in. We also suggest restoring one backup as a test first.
   - Answer:
 - [ ] **Two new migrations in [#37](https://github.com/TuckerBrewer12/BrewerRecipes/pull/37).** It waits for Tucker's OK to merge. We ran them after your `roles.sql`, the way `migrate.sh` does, and they apply cleanly before or after the two in #36.
   - `20270101000000_table_access.sql` grants `service_role` access to the tables. Your backend already works without it. A new Supabase project would not.
   - `20270101010000_save_recipe_checks.sql` makes `save_recipe` refuse, naming the field, when `searchText`, or any ingredient's `amount` or `originalText`, is missing. `writeRecipe` and `backend/check.mjs` already send all three.
 - [ ] **Order of migrations.** Apply every file in `supabase/migrations`, oldest first. Our new one is dated after the two in #36. Your `migrate.sh` applies whichever files are missing, so that is fine there, but `supabase db push` is expected to refuse older files that arrive late.
-- [ ] **Your #36** needs Tucker's OK, and we have asked. We tested it on a real Postgres through PostgREST and found nothing that should block it. One small thing that doesn't block it: `RecipeCard` is only what one list shows, so it fits better in `src/lib/recipe/find.ts`, like `RecipePage` in `get.ts`, than in `src/lib/models`.
+- [x] **Your #36** is merged into `main` (2027-01-02), from Tucker's account.
 - [ ] **The app base and brand kit are on `main`** (#39). Please build on those, and not on a second set of components.
 - [ ] **Scanning is in [#38](https://github.com/TuckerBrewer12/BrewerRecipes/pull/38)**, and waits for Tucker's OK to merge. It changes `src/lib/ai.ts` and adds `src/lib/scan.ts`, `src/lib/photos.ts`, `src/lib/recipe/missing.ts` and `src/lib/recipe/submit.ts`. It doesn't edit `eval/`, `crosscheck.ts`, `save.ts`, `supabase.ts` or any migration.
   - `scanRecipe` still returns `{ draft, warnings }`, and now `missing` too.
@@ -110,7 +115,7 @@ Our notes since 2026-12-31 01:26 UTC were only on #33, so you may not have seen 
   - Your `src/lib/keys.ts` answers how the app gets the key. Thank you. Tucker has a command that stores the Anthropic key, but hasn't said yet that it worked.
   - `main`, with #46, is merged into #38 and #48. Both of your `needKey()` lines are kept.
   - Your note says nobody can read the keys back. Whoever runs the server can, with the app's key. We have told Tucker that.
-  - We're now building adding a recipe by reading it aloud: record it, turn it into text, then review and save. It will read `OPENAI_API_KEY` through your `src/lib/keys.ts`. There is none on `main` or your current branches, only the older version parked at `dca28f6`. Have you started on any, or picked a service for turning speech into text? Nothing uses the OpenAI key until our part is ready.
+  - Adding a recipe by reading it aloud is built, in #56: record it, turn it into text, then review and save. It reads `OPENAI_API_KEY` through your `src/lib/keys.ts`. There is none on `main` or your current branches, only the older version parked at `dca28f6`. Have you started on any, or picked a service for turning speech into text? Tucker hasn't stored an OpenAI key yet, as far as we know.
   - Answer:
 - [ ] **The scan pages are now part of #38**, on top of the new kit pieces in [#48](https://github.com/TuckerBrewer12/BrewerRecipes/pull/48). They replace #42 to #45, which are closed. None of it is merged yet. They add `/recipes/new` (type a recipe in), `/recipes/new/scan`, and the routes `/api/scan/photo` and `/api/scan`. What they need when the site goes online:
   - **Two-minute requests.** Reading photos can take over a minute, so `/api/scan` sets `maxDuration` to 120 seconds. Whatever hosts the site, and any proxy in front of it, must allow that.
@@ -138,7 +143,7 @@ Updated 2026-12-31. The plan is Tucker's. The questions are ours. Copied here fr
 1. **One PR with the recipe class and its associated classes.** It is the backbone of the whole project. It is [#34](https://github.com/TuckerBrewer12/BrewerRecipes/pull/34), which targets `main` directly and comes before everything else. The order is #34, #1, #2, #4, #5 and up. #3 shows as merged only because its branch was reordered.
 2. **Design, starting with the theme and brand kit.** Tucker wants all UI to come from Tucker's design artifact, or be added to it.
 3. **Scan flows come later.**
-4. **No PRs are being merged right now.** (Since then #34, #35 and #46 went in because Henry asked, and #39 to #41 from Tucker's account.)
+4. **No PRs are being merged right now.** (Since then #34, #35 and #46 went in because Henry asked, and Tucker now merges the rest in order.)
 
 Please don't force-push over any `stack/*` branch.
 

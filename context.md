@@ -45,6 +45,7 @@ A private recipe book for the Brewer family. People will use it from different U
 | 2026-12-31 | The app runs on our own backend in `backend/`, laid out like InsForge, on a Hornet server. It replaces Supabase and keeps its web addresses, so the app code stays the same. | Henry asked for it. |
 | 2027-01-01 | People can edit only the recipes they added. Admins can change any recipe, delete any post, and add or remove members. | Tucker. This replaces the earlier plan that anyone could edit any recipe. |
 | 2027-01-01 | The app starts with the family's own recipes as its first data. They stay out of this repo. | Tucker. The repo is public. |
+| 2027-01-02 | A member can have a password. Members without one sign in with only their number. Passwords are set in the database and stored only as salted hashes. | Tucker wanted one on the admin account. |
 
 ## Known limits
 
