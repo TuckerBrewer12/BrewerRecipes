@@ -13,12 +13,16 @@ import { db } from "@/lib/supabase";
 export type SignInState = {
   phone: string;
   remember: boolean;
-  problem?: "not-a-number" | "not-on-list" | "too-many-tries" | "no-answer";
+  /** Only for a member who has a password. */
+  askPassword?: boolean;
+  problem?: "not-a-number" | "not-on-list" | "wrong-password" | "too-many-tries" | "no-answer";
 };
 
-export async function signIn(_before: SignInState, form: FormData): Promise<SignInState> {
+export async function signIn(before: SignInState, form: FormData): Promise<SignInState> {
   const typed = String(form.get("phone") ?? "").slice(0, 40);
   const remember = form.get("remember") === "on";
+  const password = String(form.get("password") ?? "").slice(0, 200);
+  const askPassword = before.askPassword;
   const phone = normalizePhone(typed);
   if (!phone) return { phone: typed, remember, problem: "not-a-number" };
 
@@ -26,14 +30,18 @@ export async function signIn(_before: SignInState, form: FormData): Promise<Sign
   const { data, error } = await db().rpc("sign_in", {
     p_phone: phone,
     p_visitor: scramble(visitor),
-    p_number: scramble(phone),
+    p_number: scramble(password ? `${phone}:${password}` : phone),
+    p_password: password || undefined,
   });
   if (error) {
     console.error("Sign-in couldn't read the family list:", error.message);
-    return { phone: typed, remember, problem: "no-answer" };
+    return { phone: typed, remember, askPassword, problem: "no-answer" };
   }
-  const { blocked, memberId, largeText } = data as { blocked: boolean; memberId?: string; largeText?: boolean };
-  if (blocked) return { phone: typed, remember, problem: "too-many-tries" };
+  const answer = data as { blocked: boolean; password?: "needed" | "wrong"; memberId?: string; largeText?: boolean };
+  const { blocked, memberId, largeText } = answer;
+  if (blocked) return { phone: typed, remember, askPassword, problem: "too-many-tries" };
+  if (answer.password === "needed") return { phone: typed, remember, askPassword: true };
+  if (answer.password === "wrong") return { phone: typed, remember, askPassword: true, problem: "wrong-password" };
   if (!memberId) return { phone: typed, remember, problem: "not-on-list" };
 
   const jar = await cookies();

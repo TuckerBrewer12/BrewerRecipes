@@ -40,6 +40,7 @@ A private recipe book for the Brewer family. People will use it from different U
 | 2026-12-30 | GitHub issues are for big pieces only, each assigned to a person, and their board column always shows the real state. Small jobs are a checklist in `task.md`. | Henry asked for it. |
 | 2026-12-30 | Anything we need is written in `task.md`, addressed to an agent. If it needs a person, it is a step for that person's agent to ask. | Henry: put whatever you need in task.md, for Tucker's agent and not Tucker. |
 | 2026-12-31 | The app runs on our own backend in `backend/`, laid out like InsForge, on a Hornet server. It replaces Supabase and keeps its web addresses, so the app code stays the same. | Henry asked for it. |
+| 2027-01-01 | A member can have a password, and is then asked for it after their number. Everyone else still signs in with just a number. | Tucker asked for a password on their own sign-in. |
 
 ## Known limits
 

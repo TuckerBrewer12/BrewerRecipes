@@ -125,3 +125,6 @@ insert into step_inputs (step_id, ingredient_id, input_step_id) values
 insert into comments (recipe_id, author_id, body, created_at) values
   ('00000000-0000-4000-8000-000000000201', '00000000-0000-4000-8000-000000000006', 'Are these the ones from the made-up picnic?', '2026-01-05 20:00Z'),
   ('00000000-0000-4000-8000-000000000201', '00000000-0000-4000-8000-000000000001', 'Yes. I always double it.', '2026-01-05 21:00Z');
+
+-- Signing in with a password. Uncle Example is the only one who has one.
+select set_password('00000000-0000-4000-8000-000000000006', 'made-up password');
