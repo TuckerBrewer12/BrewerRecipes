@@ -43,7 +43,7 @@ function PhotoDrop({ onDrop, disabled = false }: { onDrop: (files: File[]) => vo
 
   if (!over) return null;
   return (
-    <div className="pointer-events-none fixed inset-0 z-50 bg-background/90 p-5">
+    <div className="pointer-events-none fixed inset-0 z-50 bg-background p-5">
       <div className="relative flex size-full flex-col items-center justify-center gap-[0.5em] text-xl font-semibold text-primary">
         <DashedOutline />
         <ImagePlusIcon aria-hidden className="size-[2em]" />
