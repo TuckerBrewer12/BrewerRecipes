@@ -2,7 +2,7 @@ import type { IngredientDraft, RecipeDraft, StepDraft } from "../models";
 
 export type DetailField = "title" | "ownerName" | "makes" | "prepTime" | "cookTime";
 
-/** What neither reading found. Ingredients and steps are listed by key. */
+/** What the recipe leaves out. Ingredients and steps are listed by key. */
 export type MissingInfo = {
   details: DetailField[];
   ingredients: string[];

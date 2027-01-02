@@ -1,4 +1,4 @@
-import { COOKING_UNITS, tokens } from "../src/lib/recipe/crosscheck";
+import { COOKING_UNITS, tokens } from "./tokens";
 import { emptyDraft, type RecipeDraft } from "../src/lib/models";
 
 /**

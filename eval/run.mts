@@ -1,6 +1,6 @@
 // Reads photos of real family cards and compares them with what the cards really say.
 // The cards stay out of this public repo. Put their folder in SCAN_CARDS in .env.local, or pass --cards=DIR.
-//   pnpm eval:scan             the app's own two-reader scan (needs ANTHROPIC_API_KEY, and costs money)
+//   pnpm eval:scan             the app's own scan, before and after its second look (needs ANTHROPIC_API_KEY, and costs money)
 //   pnpm eval:scan --check     free: checks the photos and answers fit together, without reading anything
 //   pnpm eval:scan --tesseract the free Tesseract OCR model, for comparison
 //   pnpm eval:scan pumpkin     only cards with "pumpkin" in the name
@@ -18,6 +18,7 @@ if (!folder) {
   console.error("Say where the family cards are: set SCAN_CARDS in .env.local, or pass --cards=DIR. Nothing was tested.");
   process.exit(2);
 }
+let firstRight = 0, marks = 0;
 const cards = loadCards(folder).filter((c) => c.name.includes(only ?? ""));
 const checkOnly = process.argv.includes("--check");
 const free = process.argv.includes("--tesseract");
@@ -44,8 +45,11 @@ if (checkOnly) {
   }
   const { scanRecipe, READ_ONCE } = await import("../src/lib/ai");
   read = async (truth, photos) => {
-    const { draft, warnings } = await scanRecipe(photos, []);
-    if (warnings.includes(READ_ONCE)) throw new Error("only one of the two models read it, so this card was not really tested");
+    let first: Score | undefined;
+    const { draft, warnings } = await scanRecipe(photos, [], undefined, (d) => (first = scoreDraft(truth, d, [])));
+    if (warnings.includes(READ_ONCE)) throw new Error("the second look failed, so this card was not really tested");
+    firstRight += first!.right;
+    marks += warnings.length + [...draft.ingredients, ...draft.steps].filter((row) => row.uncertain).length;
     return scoreDraft(truth, draft, warnings);
   };
 }
@@ -82,5 +86,6 @@ await done();
 times.sort((a, b) => a - b);
 console.log(`\n${right}/${total} lines right (${total ? ((100 * right) / total).toFixed(1) : 0}%), ${perfect}/${cards.length} cards perfect, ${failed} failed`);
 if (!free) console.log(`${total - right - reworded} misread, lost or made up, ${reworded} only moved or reordered. ${silent} silent misses`);
+if (marks || firstRight) console.log(`${firstRight} lines right before the second look. ${marks} things marked for a person to check`);
 if (times.length) console.log(`median ${times[Math.floor(times.length / 2)].toFixed(1)}s a card, slowest ${times.at(-1)!.toFixed(1)}s`);
 process.exit(cards.length > 0 && failed === 0 && right === total ? 0 : 1);

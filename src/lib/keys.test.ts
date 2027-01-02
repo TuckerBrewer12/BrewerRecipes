@@ -34,7 +34,7 @@ const useEveryModel = async () => {
 it("gives every model the key stored in the backend, and asks for it once", async () => {
   backend.mockImplementation(() => Response.json({ value: "stored" }));
   await useEveryModel();
-  expect(ai.mock.calls.map(([model]) => model).sort()).toEqual(["claude-haiku-5-5", "claude-opus-5-6", "claude-sonnet-5-6"]);
+  expect(ai.mock.calls.map(([model]) => model).sort()).toEqual(["claude-haiku-5-5", "claude-sonnet-5-6"]);
   expect(new Set(ai.mock.calls.map(([, key]) => key))).toEqual(new Set(["stored"]));
   expect(backend).toHaveBeenCalledTimes(1);
 });

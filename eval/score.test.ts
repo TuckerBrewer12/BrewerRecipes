@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { crossCheck } from "../src/lib/recipe/crosscheck";
+import { applyChanges } from "../src/lib/recipe/second-look";
 import { groupPhotos } from "./cards";
 import example from "./example.json";
 import { perfectDraft, scoreDraft, type Truth } from "./score";
@@ -69,13 +69,12 @@ describe("scoreDraft", () => {
     expect(scoreDraft(t, d, ["A second reading saw something that isn’t here: “milk, not cream”"]).misses).toMatchObject([{ flagged: true }]);
   });
 
-  it("lets the app keep quiet only when nothing is lost", () => {
+  it("counts a line that the second look removed as flagged", () => {
     const d = perfect();
-    d.ingredients.splice(3, 1);
-    const checked = crossCheck(d, t.card);
-    const { misses } = scoreDraft(t, checked.draft, checked.warnings);
-    expect(misses.length).toBeGreaterThan(0);
-    expect(misses.every((m) => m.flagged)).toBe(true);
+    d.ingredients.push({ key: "x", quantity: "1", unit: "cup", name: "coconut", note: "" });
+    const row = { section: null, quantity: "", unit: "", name: "", brand: "", note: "", step: -1 };
+    const checked = applyChanges(d, { details: [], ingredients: [{ ...row, at: d.ingredients.length - 1, change: "remove" }], steps: [] });
+    expect(scoreDraft(t, checked.draft, checked.warnings).misses).toMatchObject([{ flagged: true }]);
   });
 });
 
