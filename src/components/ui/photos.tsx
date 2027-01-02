@@ -5,21 +5,46 @@ import { PlusIcon, XIcon, ZoomInIcon, ZoomOutIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { DashedButton } from "@/components/ui/dashed-button";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 
-const ZOOMS = [1, 1.75, 3];
+const ZOOMS = [100, 150, 200, 300];
 
-/** Photos of a recipe, one at a time, close enough to read. With `onAdd`, one more can be added. */
-function PhotoViewer({ urls, onAdd, adding }: { urls: string[]; onAdd?: () => void; adding?: boolean }) {
-  const [at, setAt] = useState(0);
+/** Photos of a recipe, one at a time, close enough to read. Everything that shows a card up close uses this. */
+function PhotoViewer({
+  urls,
+  names,
+  start = 0,
+  large = false,
+  onAdd,
+  adding,
+  children,
+}: {
+  urls: string[];
+  /** What each photo is, like Front and Back. Switches between them with tabs instead of small pictures. */
+  names?: string[];
+  start?: number;
+  /** For a dialog: a bigger photo, with every button in one bar where there is room. */
+  large?: boolean;
+  onAdd?: () => void;
+  adding?: boolean;
+  /** More buttons for the photo being shown. */
+  children?: (url: string) => React.ReactNode;
+}) {
+  const [at, setAt] = useState(start);
   const [zoom, setZoom] = useState(0);
   return (
-    <div className="flex min-w-0 flex-col gap-[0.5em]">
-      <div tabIndex={0} role="group" aria-label="Photo of the card" className="focus-outline aspect-4/3 overflow-auto rounded-xl border border-input bg-muted">
+    <div className={cn("flex min-w-0 gap-[0.5em]", large ? "flex-wrap items-center" : "flex-col")}>
+      <div
+        tabIndex={0}
+        role="group"
+        aria-label="Photo of the card"
+        className={cn("focus-outline overflow-auto bg-muted", large ? "max-h-[65dvh] min-h-[30dvh] w-full" : "aspect-4/3 rounded-xl border border-input")}
+      >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={urls[at]} alt={`Photo ${at + 1} of the card`} className="block max-w-none" style={{ width: `${ZOOMS[zoom] * 100}%` }} />
+        <img src={urls[at]} alt={names ? `${names[at]} of the card` : `Photo ${at + 1} of the card`} className="block max-w-none" style={{ width: `${ZOOMS[zoom]}%` }} />
       </div>
-      <div className="flex flex-wrap gap-[0.5em] *:flex-auto">
+      <div className={cn("flex flex-wrap gap-[0.5em] *:flex-auto", large && "max-sm:w-full")}>
         <Button type="button" variant="outline" disabled={zoom === 0} onClick={() => setZoom(zoom - 1)}>
           <ZoomOutIcon aria-hidden />
           Zoom out
@@ -29,7 +54,18 @@ function PhotoViewer({ urls, onAdd, adding }: { urls: string[]; onAdd?: () => vo
           Zoom in
         </Button>
       </div>
-      {(urls.length > 1 || onAdd) && (
+      {names && urls.length > 1 && (
+        <Tabs className="max-sm:w-full" value={String(at)} onValueChange={(v) => setAt(Number(v))}>
+          <TabsList aria-label="Side of the card">
+            {names.map((name, i) => (
+              <TabsTrigger key={name} value={String(i)}>
+                {name}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+      )}
+      {!names && (urls.length > 1 || onAdd) && (
         <div className="grid grid-cols-3 gap-[0.5em]">
           {urls.map((url, i) => (
             <button
@@ -52,6 +88,7 @@ function PhotoViewer({ urls, onAdd, adding }: { urls: string[]; onAdd?: () => vo
           )}
         </div>
       )}
+      {children?.(urls[at])}
     </div>
   );
 }
