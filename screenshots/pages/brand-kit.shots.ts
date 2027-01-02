@@ -17,3 +17,15 @@ test("menu", async ({ page, picture }) => {
   await expect(page.getByRole("menu")).toBeVisible();
   await picture("menu", { whole: false });
 });
+
+test("original card", async ({ page, picture }) => {
+  await page.goto("/brand-kit");
+  await page.getByRole("button", { name: "View original card, back" }).click();
+  const photo = page.getByRole("dialog").getByRole("img", { name: "Back of the card" });
+  await expect(photo).toBeVisible();
+  await picture("original-card", { whole: false });
+  await page.getByRole("button", { name: "Zoom in" }).last().click();
+  await expect(photo).toHaveAttribute("style", "width: 150%;");
+  await page.getByRole("tab", { name: "Front" }).click();
+  await expect(page.getByRole("dialog").getByRole("img", { name: "Front of the card" })).toBeVisible();
+});
