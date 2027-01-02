@@ -11,11 +11,13 @@ export type Editing = { id: string; openedAt: string };
 /**
  * `newer` means someone else saved first: who, and the time to send back to save over it on purpose.
  * `deleted` means the recipe was deleted while it was open.
+ * `refused` means this member may not change it: only an admin or whoever added it can.
  */
 export type Written =
-  | { id: string; newer?: undefined; deleted?: undefined }
-  | { id?: undefined; newer: { by: string; openedAt: string }; deleted?: undefined }
-  | { id?: undefined; newer?: undefined; deleted: true };
+  | { id: string; newer?: undefined; deleted?: undefined; refused?: undefined }
+  | { id?: undefined; newer: { by: string; openedAt: string }; deleted?: undefined; refused?: undefined }
+  | { id?: undefined; newer?: undefined; deleted: true; refused?: undefined }
+  | { id?: undefined; newer?: undefined; deleted?: undefined; refused: true };
 
 /** The only way to save a recipe. It fills in what `save_recipe` needs and the draft doesn't hold. Check who is signed in first. */
 export async function writeRecipe(draft: RecipeDraft, memberId: string, opts: { editing?: Editing; basedOn?: string } = {}): Promise<Written> {
@@ -41,6 +43,7 @@ export async function writeRecipe(draft: RecipeDraft, memberId: string, opts: { 
     p_opened_at: editing.openedAt,
   });
   if (error?.message === "recipe not found") return { deleted: true };
+  if (error?.message === "not allowed") return { refused: true };
   if (error) throw error;
   if (id) return { id: id as string };
 
