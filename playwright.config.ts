@@ -40,8 +40,7 @@ export default defineConfig<Options>({
     {
       command: "pnpm start",
       url: "http://localhost:3000/login",
-      // A made-up key, so the page offers reading aloud. The tests never call the AI.
-      env: { SUPABASE_URL: "http://localhost:7130", SUPABASE_SERVICE_ROLE_KEY: serviceKey, OPENAI_API_KEY: "made-up" },
+      env: { SUPABASE_URL: "http://localhost:7130", SUPABASE_SERVICE_ROLE_KEY: serviceKey },
     },
   ],
 });
