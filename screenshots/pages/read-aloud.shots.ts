@@ -1,9 +1,9 @@
 import type { Page } from "@playwright/test";
 
-import type { VoiceAnswer } from "../../src/lib/voice";
+import type { VoiceAnswer } from "../../src/lib/voice-answer";
 import { expect, test } from "../test";
 
-// The family's ice cream card, read aloud. The microphone is silent, and the answers below stand in for the AI.
+// The family's ice cream card, as a phone's dictation would type it. The answer below stands in for the AI.
 const SAID =
   "Ice cream. Rock salt, 4 cups sugar, 2 cans Eagle Brand sweetened condensed milk, 1 gallon milk, 12 eggs, a pinch of salt and 2 teaspoons vanilla. " +
   "Whip everything without the milk. Put half the milk, mix, put half the milk, mix.";
@@ -37,66 +37,42 @@ const ANSWER: VoiceAnswer = {
   missing: { details: ["ownerName"], ingredients: ["rock-salt"], steps: [] },
 };
 
-/** A microphone that hums, or that the browser blocks. */
-async function microphone(page: Page, allowed: boolean) {
-  await page.addInitScript((allowed) => {
-    navigator.mediaDevices.getUserMedia = async () => {
-      if (!allowed) throw new DOMException("blocked", "NotAllowedError");
-      const audio = new AudioContext();
-      const out = audio.createMediaStreamDestination();
-      const hum = audio.createOscillator();
-      hum.connect(out);
-      hum.start();
-      return out.stream;
-    };
-  }, allowed);
+async function say(page: Page, answer?: VoiceAnswer) {
+  await page.route("**/api/voice", (route) => (answer ? route.fulfill({ json: answer }) : undefined));
+  await page.goto("/recipes/new/aloud");
+  await page.getByLabel("Your recipe").fill(SAID);
+  await page.getByRole("button", { name: "Make the recipe" }).click();
 }
 
-async function record(page: Page, { said = SAID, wait = false }: { said?: string; wait?: boolean } = {}) {
-  await microphone(page, true);
-  await page.route("**/api/voice/piece", (route) => route.fulfill({ json: { text: said } }));
-  await page.route("**/api/voice", (route) => (wait ? undefined : route.fulfill({ json: ANSWER })));
+test("read aloud", async ({ page, picture }) => {
   await page.goto("/recipes/new/aloud");
-  await expect(page.getByRole("timer")).toHaveText("0:01");
-  await page.getByRole("button", { name: "Stop and write it down" }).click();
-}
-
-test("listening", async ({ page, picture }) => {
-  await microphone(page, true);
-  // Stops the clock and the bars, which only move on a timer.
-  await page.addInitScript(() => (window.setInterval = (() => 0) as unknown as typeof window.setInterval));
-  await page.goto("/recipes/new/aloud");
-  await expect(page.getByRole("heading", { name: "Listening" })).toBeVisible();
-  await picture("aloud-listening");
+  await expect(page.getByLabel("Your recipe")).toBeVisible();
+  await picture("aloud");
 });
 
-test("writing it down", async ({ page, picture }) => {
-  await record(page, { wait: true });
-  await expect(page.getByRole("heading", { name: "Writing it down" })).toBeVisible();
+test("making the recipe", async ({ page, picture }) => {
+  await say(page);
+  await expect(page.getByRole("heading", { name: "Making the recipe" })).toBeVisible();
   await picture("aloud-writing");
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByLabel("Your recipe")).toHaveValue(SAID);
 });
 
-test("nothing heard", async ({ page, picture }) => {
-  await record(page, { said: "" });
-  await expect(page.getByText("We didn’t hear anything")).toBeVisible();
-  await picture("aloud-nothing-heard");
-});
-
-test("microphone is off", async ({ page, picture }) => {
-  await microphone(page, false);
-  await page.goto("/recipes/new/aloud");
-  await expect(page.getByRole("heading", { name: "Turn on the microphone" })).toBeVisible();
-  await picture("aloud-microphone-off");
+test("not a recipe", async ({ page, picture }) => {
+  await say(page, { reason: "not-a-recipe" });
+  await expect(page.getByText("That didn’t sound like a recipe")).toBeVisible();
+  await expect(page.getByLabel("Your recipe")).toHaveValue(SAID);
+  await picture("aloud-failed");
 });
 
 test("missing from what was said", async ({ page, picture }) => {
-  await record(page);
+  await say(page, ANSWER);
   await expect(page.getByRole("heading", { name: "A few things you didn’t say" })).toBeVisible();
   await picture("aloud-missing");
 });
 
 test("review what was said", async ({ page, picture }) => {
-  await record(page);
+  await say(page, ANSWER);
   await page.getByRole("button", { name: "Skip all" }).click();
   await expect(page.getByRole("heading", { name: "Review recipe" })).toBeVisible();
   await picture("aloud-review");

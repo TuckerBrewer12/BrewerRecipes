@@ -2,10 +2,11 @@ import { z } from "zod";
 
 import { getCurrentMember } from "@/lib/sign-in/current-member";
 import { recipeFromWords } from "@/lib/voice";
+import { MAX_SAID } from "@/lib/voice-answer";
 
 export const maxDuration = 120;
 
-const bodySchema = z.object({ said: z.string().trim().min(1).max(30_000) });
+const bodySchema = z.object({ said: z.string().trim().min(1).max(MAX_SAID) });
 
 export async function POST(request: Request) {
   const me = await getCurrentMember();

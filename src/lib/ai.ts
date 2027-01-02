@@ -1,7 +1,6 @@
 import "server-only";
 import { anthropic } from "@ai-sdk/anthropic";
-import { openai, type OpenAITranscriptionModelOptions } from "@ai-sdk/openai";
-import { generateText, Output, transcribe, type ModelMessage } from "ai";
+import { generateText, Output, type ModelMessage } from "ai";
 import { z } from "zod";
 
 import { hasKey } from "@/lib/keys";
@@ -13,11 +12,10 @@ const PARSE_MODEL = anthropic(process.env.SCAN_MODEL || "claude-sonnet-5-6");
 // A different model on purpose: two readers rarely misread the same word the same way.
 const CHECK_MODEL = anthropic(process.env.SCAN_CHECK_MODEL || "claude-opus-5-6");
 const SEARCH_MODEL = anthropic("claude-haiku-5-5");
-const LISTEN_MODEL = openai.transcription(process.env.LISTEN_MODEL || "gpt-transcribe");
 
 /** Call before using any model: it gets the key from our backend when it isn't set here. */
-async function needKey(name: "ANTHROPIC_API_KEY" | "OPENAI_API_KEY" = "ANTHROPIC_API_KEY") {
-  if (!(await hasKey(name))) throw new Error(`${name} is not set, here or in the backend`);
+async function needKey() {
+  if (!(await hasKey("ANTHROPIC_API_KEY"))) throw new Error("ANTHROPIC_API_KEY is not set, here or in the backend");
 }
 
 const aiRecipeSchema = z.object({
@@ -92,7 +90,7 @@ Rules:
 - If the photos are not a recipe, set "isRecipe" to false and return empty text and lists.`;
 
 const SPOKEN = `You turn family recipes into structured data for a family recipe website.
-The input is what someone said while reading a recipe aloud, written down by a computer. Where a field says "card", it means what they said.
+The input is what someone said while reading a recipe aloud, written down by a phone or computer, or typed. It may have no punctuation. Where a field says "card", it means what they said.
 
 Rules:
 - Use their own words, in the order they said them. Don't explain, reword or add words.
@@ -109,7 +107,7 @@ Rules:
 - Only ask about things the recipe can't be cooked without. Most steps need no question.
 - If it is not a recipe, set "isRecipe" to false and return empty text and lists.`;
 
-/** The photos or the recording hold something else, or nothing that can be made out. */
+/** The photos or the words hold something else, or nothing that can be made out. */
 export class NotARecipe extends Error {
   constructor() {
     super("no recipe in this");
@@ -179,23 +177,6 @@ export async function scanRecipe(images: Photo[], knownPeople: string[], signal:
   ]);
   const checked = second === null ? { draft, warnings: [READ_ONCE] } : crossCheck(draft, second);
   return { ...checked, missing: findMissing(checked.draft, hints) };
-}
-
-/** Writes down one piece of a recording. Empty if nobody spoke. */
-export async function writeDown(audio: Uint8Array, signal: AbortSignal): Promise<string> {
-  await needKey("OPENAI_API_KEY");
-  const { text } = await transcribe({
-    model: LISTEN_MODEL,
-    audio,
-    abortSignal: signal,
-    providerOptions: {
-      openai: {
-        languages: ["en"],
-        prompt: "Part of a recording of someone reading a family recipe aloud: its title, ingredients with amounts, then the steps.",
-      } satisfies OpenAITranscriptionModelOptions,
-    },
-  });
-  return text.trim();
 }
 
 /** Turns what someone said into a recipe, and lists what they left out. */
