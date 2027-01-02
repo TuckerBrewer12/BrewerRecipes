@@ -8,6 +8,7 @@ export * from "./recipe/recipe";
 export * from "./recipe/recipe-card";
 export * from "./recipe/recipe-ref";
 export * from "./recipe/step";
+export * from "./recipe/tag";
 
 export * from "./activity/comment";
 export * from "./activity/cook-log";

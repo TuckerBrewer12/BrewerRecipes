@@ -1,17 +1,17 @@
 import "server-only";
-import { anthropic } from "@ai-sdk/anthropic";
+import { anthropic, type AnthropicLanguageModelOptions } from "@ai-sdk/anthropic";
 import { generateText, Output, type ModelMessage } from "ai";
 import { z } from "zod";
 
 import { hasKey } from "@/lib/keys";
 import { crossCheck, type CrossCheck } from "@/lib/recipe/crosscheck";
-import { CATEGORIES, newKey, type RecipeDraft } from "@/lib/models";
+import { CATEGORIES, ingredientLine, newKey, TAG_BANK, TAGS, type RecipeDraft } from "@/lib/models";
 import { findMissing, type MissingInfo } from "@/lib/recipe/missing";
 
 const PARSE_MODEL = anthropic(process.env.SCAN_MODEL || "claude-sonnet-5-6");
 // A different model on purpose: two readers rarely misread the same word the same way.
 const CHECK_MODEL = anthropic(process.env.SCAN_CHECK_MODEL || "claude-opus-5-6");
-const SEARCH_MODEL = anthropic("claude-haiku-5-5");
+const SMALL_MODEL = anthropic("claude-haiku-5-5");
 
 /** Call before using any model: it gets the key from our backend when it isn't set here. */
 async function needKey() {
@@ -186,12 +186,50 @@ export async function recipeFromSpeech(transcript: string, knownPeople: string[]
   return { draft, missing: findMissing(draft, hints) };
 }
 
+const MAX_TAGS = 6;
+const TAGGING = `You tag recipes for a family recipe website, so people can find them.
+Pick the tags that plainly fit, at most ${MAX_TAGS}, most useful first. Two or three good ones are better than six. None is fine.
+- Tag a main ingredient or a flavor only when the dish is known for it, not for everything in it.
+- Tag an occasion or a style only when the recipe names it or is well known for it.
+- "Quick" means 30 minutes or less in all, and "Vegetarian" means no meat, fish, broth or gelatin. When the recipe doesn't say enough, leave them out.
+
+The tags:
+${Object.entries(TAG_BANK).map(([kind, tags]) => `${kind}: ${tags.join(", ")}`).join("\n")}`;
+
+/** Picks tags from the bank. Gives none if the AI is off or slow, because a recipe is fine without them. */
+export async function pickTags(draft: RecipeDraft): Promise<string[]> {
+  try {
+    await needKey();
+    const { title, category, prepTime, cookTime, notes, ingredients, steps } = draft;
+    const { output } = await generateText({
+      model: SMALL_MODEL,
+      system: TAGGING,
+      messages: [
+        {
+          role: "user",
+          content: [title, category, prepTime && `Prep: ${prepTime}`, cookTime && `Cook: ${cookTime}`, ...ingredients.map(ingredientLine), ...steps.map((s) => s.text), notes]
+            .filter(Boolean)
+            .join("\n")
+            .slice(0, 8000),
+        },
+      ],
+      providerOptions: { anthropic: { effort: "low" } satisfies AnthropicLanguageModelOptions },
+      output: Output.object({ schema: z.object({ tags: z.array(z.enum(TAGS)) }) }),
+      abortSignal: AbortSignal.timeout(5000),
+    });
+    return [...new Set(output.tags)].slice(0, MAX_TAGS);
+  } catch (err) {
+    console.error("tagging failed", err);
+    return [];
+  }
+}
+
 /** Other words to search for when nothing matched, like "something cozy" → stew, soup. Throws if the AI is off or slow. */
 export async function suggestSearchTerms(q: string): Promise<string[]> {
   await needKey();
   try {
     const { output } = await generateText({
-      model: SEARCH_MODEL,
+      model: SMALL_MODEL,
       system:
         "Someone searched their family's recipe book and nothing matched. Give up to 8 single words or short phrases likely to appear in the titles or ingredients of recipes they would be happy to find. Most likely first.",
       messages: [{ role: "user", content: q.slice(0, 200) }],

@@ -138,7 +138,10 @@ export function RecipeForm({
     flushSync(() => setNeedsTitle(missingTitle));
     if (missingTitle) return top.current?.scrollIntoView();
     setSaving(true);
-    const sent = editing && openedAt ? saveRecipeChanges(current(), { id: editing.id, openedAt }) : saveNewRecipe(current(), copyOf);
+    const now = current();
+    // Tags that someone took out stay out.
+    const addTags = initial.tags.length === 0 && now.tags.length === 0;
+    const sent = editing && openedAt ? saveRecipeChanges(now, { id: editing.id, openedAt }) : saveNewRecipe(now, { copyOf, addTags });
     const result = await sent.catch(() => ({ error: FAILED }) as Submitted);
     setSaving(false);
     if (result.id) return onSaved(result.id);

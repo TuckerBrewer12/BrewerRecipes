@@ -11,7 +11,7 @@ const ANSWER: ScanAnswer = {
     title: "Mamaw's Basic Pie Filling",
     ownerName: "",
     category: "Dessert",
-    tags: [],
+    tags: ["Pie", "Coconut", "Banana"],
     makes: "",
     prepTime: "",
     cookTime: "15 to 20 min",

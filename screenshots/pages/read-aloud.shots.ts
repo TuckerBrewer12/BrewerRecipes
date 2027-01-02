@@ -13,7 +13,7 @@ const ANSWER: VoiceAnswer = {
     title: "Ice Cream",
     ownerName: "",
     category: "Dessert",
-    tags: [],
+    tags: ["Ice cream"],
     makes: "",
     prepTime: "",
     cookTime: "",
