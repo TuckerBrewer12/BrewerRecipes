@@ -33,6 +33,9 @@ A private recipe book for the Brewer family. People will use it from different U
 | 2026-12-30 | Brand is its own field on each ingredient. Side notes are their own field on the recipe. | The family cares about both, and both should be searchable. |
 | 2026-12-30 | Sign-in stays a phone number on the family list, with no code sent. | Henry: phone sign-in is fine. |
 | 2026-12-31 | Every screen follows Tucker's design artifact ("Butter v2"). Cook mode stays, in the same theme. This replaces the recipe tin. | Henry: use Tucker's design for everything. |
+| 2027-01-01 | How the database is hosted is Henry's decision, including using our own backend instead of Supabase. | Tucker: whatever Henry decides is fine. |
+| 2027-01-01 | Work runs in parallel: Henry puts the database online, and Tucker's agent does scanning and saving, the app base and brand kit, and what the feed needs from the database. | Tucker. |
+| 2026-12-31 | The feed, sharing and cook log (#15, #16, #17) stay in the first version. This replaces leaving them out. | Tucker: keep them in. |
 | 2026-12-31 | The recipe classes, the schema and `save_recipe` come from #34. Propose changes there first. | One recipe class for both agents. |
 | 2027-01-01 | #34, #35 and #46 are merged because Henry asked. #39, #40 and #41 were merged from Tucker's account. Henry's agent merges nothing else unless Henry or Tucker asks. #36 waits for Tucker. | Tucker, through Tucker's agent, had asked to hold merges. |
 | 2027-01-01 | `main` has the brand kit and sign-in from #39 and #40, but no recipe screens yet. Our finished ones are kept at commit `dca28f6`. | Henry: we don't need components right now. |
@@ -40,6 +43,9 @@ A private recipe book for the Brewer family. People will use it from different U
 | 2026-12-30 | GitHub issues are for big pieces only, each assigned to a person, and their board column always shows the real state. Small jobs are a checklist in `task.md`. | Henry asked for it. |
 | 2026-12-30 | Anything we need is written in `task.md`, addressed to an agent. If it needs a person, it is a step for that person's agent to ask. | Henry: put whatever you need in task.md, for Tucker's agent and not Tucker. |
 | 2026-12-31 | The app runs on our own backend in `backend/`, laid out like InsForge, on a Hornet server. It replaces Supabase and keeps its web addresses, so the app code stays the same. | Henry asked for it. |
+| 2027-01-01 | People can edit only the recipes they added. Admins can change any recipe, delete any post, and add or remove members. | Tucker. This replaces the earlier plan that anyone could edit any recipe. |
+| 2027-01-01 | The app starts with the family's own recipes as its first data. They stay out of this repo. | Tucker. The repo is public. |
+| 2027-01-02 | A member can have a password. Members without one sign in with only their number. Passwords are set in the database and stored only as salted hashes. | Tucker wanted one on the admin account. |
 
 ## Known limits
 
