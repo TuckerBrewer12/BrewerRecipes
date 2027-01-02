@@ -14,7 +14,7 @@ import type { RecipeRef } from "@/lib/models";
 export function PostOptions({ postId, recipes, canEdit }: { postId: string; recipes: RecipeRef[]; canEdit: boolean }) {
   const [asking, setAsking] = useState(false);
   const router = useRouter();
-  const onFeed = usePathname() === "/";
+  const onItsPage = usePathname() === `/posts/${postId}`;
   const stays = recipes.length > 0 ? ` Any cook log entries for ${recipes.map((r) => r.title).join(" and ")} stay.` : "";
 
   return (
@@ -46,7 +46,7 @@ export function PostOptions({ postId, recipes, canEdit }: { postId: string; reci
         what="post"
         description={`The photos, caption and comments will be gone for good.${stays}`}
         onDelete={() => deletePost(postId)}
-        onDeleted={() => (onFeed ? router.refresh() : router.replace("/"))}
+        onDeleted={() => (onItsPage ? router.replace("/") : router.refresh())}
       />
     </>
   );

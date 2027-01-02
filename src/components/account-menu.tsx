@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { startTransition, useState } from "react";
-import { LogOutIcon, ShieldIcon } from "lucide-react";
+import { LogOutIcon, ShieldIcon, UserIcon } from "lucide-react";
 
 import { saveLargeText, signOut } from "@/app/actions/account";
 import { Avatar } from "@/components/ui/avatar";
@@ -56,6 +56,13 @@ export function AccountMenu({ member }: { member: Member }) {
         >
           Large text
         </DropdownMenuSwitch>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link href={`/members/${member.id}`}>
+            <UserIcon aria-hidden />
+            Your profile
+          </Link>
+        </DropdownMenuItem>
         {member.isAdmin && (
           <DropdownMenuItem asChild>
             <Link href="/admin">
@@ -64,7 +71,6 @@ export function AccountMenu({ member }: { member: Member }) {
             </Link>
           </DropdownMenuItem>
         )}
-        <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => startTransition(() => signOut())}>
           <LogOutIcon aria-hidden />
           Sign out

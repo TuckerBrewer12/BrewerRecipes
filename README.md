@@ -4,7 +4,7 @@ A private recipe site for the Brewer family: photograph a stack of handwritten c
 
 Working on this repo? Read [context.md](context.md) for the rules and decisions, and [task.md](task.md) for what is next.
 
-The app is Next.js with Tailwind and shadcn/ui. So far it has sign-in, the shared frame (header, theme, Large text), the brand kit, the family feed, the recipe list and recipe page, an admin page, and adding a recipe by typing it in (`/recipes/new`) or scanning photos of it (`/recipes/new/scan`), then editing it, and sharing a meal (`/share`). The cook log is still to come.
+The app is Next.js with Tailwind and shadcn/ui. So far it has sign-in, the shared frame (header, theme, Large text), the brand kit, the family feed, the recipe list and recipe page, an admin page, and adding a recipe by typing it in (`/recipes/new`) or scanning photos of it (`/recipes/new/scan`), then editing it, sharing a meal (`/share`), the cook log and a profile for each member.
 
 ## How it works
 

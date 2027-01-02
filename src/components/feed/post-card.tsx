@@ -20,7 +20,9 @@ export function PostCard({ post, me, comments = false }: { post: Post; me: Membe
       <div className="flex items-center gap-[0.625em]">
         <Avatar>{initials(post.author.name)}</Avatar>
         <div className="min-w-0 flex-1 leading-[1.35]">
-          <div className="font-medium">{post.author.name}</div>
+          <Link href={`/members/${post.author.id}`} className="focus-outline rounded-sm font-medium hover:underline">
+            {post.author.name}
+          </Link>
           <div className="text-sm text-muted-foreground">
             <When at={post.createdAt} />
             {post.editedAt && " · Edited"}
@@ -55,7 +57,11 @@ export function PostCard({ post, me, comments = false }: { post: Post; me: Membe
           <Link href={`/posts/${post.id}`} className="focus-outline inline-flex min-h-[48px] items-center rounded-md font-medium text-muted-foreground hover:text-foreground">
             {commentCount(post)}
           </Link>
-          <div className="font-medium">{newest.author.name}</div>
+          <p>
+            <Link href={`/members/${newest.author.id}`} className="focus-outline rounded-sm font-medium hover:underline">
+              {newest.author.name}
+            </Link>
+          </p>
           <p className="line-clamp-4 wrap-anywhere text-muted-foreground">{newest.body}</p>
         </div>
       )}

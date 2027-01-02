@@ -50,8 +50,12 @@ async function toPosts(rows: PostRow[]): Promise<Post[]> {
 }
 
 /** The newest posts, and whether there are older ones. */
-export async function getFeed(count: number): Promise<{ posts: Post[]; more: boolean }> {
-  const { data, error } = await posts()
+export const getFeed = (count: number) => newestPosts(posts(), count);
+
+export const getPostsBy = (memberId: string, count: number) => newestPosts(posts().eq("author_id", memberId), count);
+
+async function newestPosts(from: ReturnType<typeof posts>, count: number): Promise<{ posts: Post[]; more: boolean }> {
+  const { data, error } = await from
     .order("created_at", { ascending: false })
     .order("id")
     .limit(count + 1);
