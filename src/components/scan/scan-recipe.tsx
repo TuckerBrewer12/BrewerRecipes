@@ -190,9 +190,7 @@ export function ScanRecipe({ people }: { people: string[] }) {
 function ReadNotice({ count, warnings }: { count: string; warnings: string[] }) {
   return (
     <div className="flex flex-col gap-[0.75em]">
-      <Alert title={`Read from ${count}`}>
-        Look it over before saving. Anything marked <b className="font-semibold">Check</b> was hard to read.
-      </Alert>
+      <Alert title={`Read from ${count}`}>Look it over before saving.</Alert>
       {warnings.length > 0 && (
         <Alert kind="warning" title={warnings.length === 1 ? "1 thing to check" : `${warnings.length} things to check`}>
           <ul className="list-disc pl-[1.2em]">

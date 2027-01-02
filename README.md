@@ -8,7 +8,7 @@ The app is Next.js with Tailwind and shadcn/ui. So far it has sign-in, the share
 
 ## How it works
 
-- **Scanning** (`scanRecipe` in `src/lib/ai.ts`): two different Claude models read every photo separately, then plain code compares the readings (`src/lib/recipe/crosscheck.ts`). Any disagreement, and anything only one of them saw, is marked for a person to check.
+- **Scanning** (`scanRecipe` in `src/lib/ai.ts`): Claude Sonnet reads the photos into a recipe. A second Sonnet call gets that recipe and the photos, and lists what to add, change or remove (`src/lib/recipe/second-look.ts`). Only those lines, and lines the first call was unsure of, are marked for a person to check. If the second call fails, the page says the recipe wasn't double-checked.
 - **Reading aloud** (`/recipes/new/aloud`): people use the microphone on their phone's keyboard, so the site only ever gets text. Claude Sonnet turns it into a recipe (`src/lib/voice.ts`). No recording is made and no extra key is needed.
 - **Tags** (`pickTags` in `src/lib/ai.ts`): once a recipe is text, Claude Haiku picks up to 6 tags from the bank in `src/lib/models/recipe/tag.ts`. Scanned and read-aloud recipes show them on the review page. A typed recipe with no tags gets them when it is saved. If tagging fails, the recipe is saved without them.
 - **Saving** (`writeRecipe` in `src/lib/recipe/save.ts`) goes through the `save_recipe` database function, so a recipe is saved completely or not at all, and every save is kept in `recipe_versions`. If someone else saved the recipe while it was open, nothing is replaced and the caller is told who.
@@ -60,8 +60,8 @@ Every page is compared with its saved picture in `screenshots/pictures`, three w
 | `pnpm test` | Unit tests |
 | `pnpm screenshots` | Screenshot tests. Needs Docker, and nothing else running or filled in |
 | `pnpm typecheck` | Route types and `tsc` |
-| `pnpm eval:scan` | Reads the test cards and compares them with what they really say. Passes only at 100%. Needs `ANTHROPIC_API_KEY` in `.env.local` |
-| `pnpm eval:cards` | Redraws the drawn test cards from `eval/truth.json` (uses Chrome, or set `CHROMIUM_PATH`) |
+| `pnpm eval:scan` | Reads photos of real family cards and compares them with what they really say. Passes only at 100%. Needs `ANTHROPIC_API_KEY` and `SCAN_CARDS` in `.env.local`. Each run costs money |
+| `pnpm eval:scan --check` | Free. Checks that the card photos and answers fit together, without reading them |
 | `pnpm recipes:load DIR` | Adds a folder of typed-out recipes and their photos to the app. Says what it would add until you give `--as=NAME`, the member who publishes them. The folder stays outside this repo |
 
-`eval/cards` holds 12 cards drawn with cursive fonts. `eval/real` holds real handwritten cards, with credit and licences in [SOURCES.md](eval/real/SOURCES.md).
+The cards are the family's own, so they are never in this public repo. `SCAN_CARDS` is the folder they are in: the photos and a `truth.json` laid out like [eval/example.json](eval/example.json). `pie.1.jpg` and `pie.2.jpg` are two photos of one recipe. `pie.glare.1.jpg` is another photo of it, tested against the same answer.

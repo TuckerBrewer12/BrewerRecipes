@@ -23,7 +23,7 @@ const ANSWER: ScanAnswer = {
       { key: "flour", quantity: "3", unit: "tbsp", name: "all purpose flour", note: "or corn starch" },
       { key: "sugar", quantity: "1", unit: "cup", name: "sugar", note: "" },
       { key: "yolks", quantity: "4", unit: "", name: "egg yolks", note: "" },
-      { key: "vanilla", quantity: "1", unit: "tsp", name: "vanilla flavoring", note: "", uncertain: "a second reading saw “2 tsp vanilla flavoring”" },
+      { key: "vanilla", quantity: "1", unit: "tsp", name: "vanilla flavoring", note: "", uncertain: "first read as “2 tsp vanilla flavoring”" },
       { key: "butter", quantity: "2", unit: "tbsp", name: "butter", note: "" },
       { key: "bananas", quantity: "", unit: "", name: "bananas", note: "for banana pudding" },
       { key: "whites", quantity: "3 to 4", unit: "", name: "egg whites", note: "" },
@@ -38,7 +38,7 @@ const ANSWER: ScanAnswer = {
     ],
     originalImagePaths: [],
   },
-  warnings: ["A second reading didn’t see the cook time “15 to 20 min”"],
+  warnings: ["The cook time was first read as “15 to 25 min”"],
   missing: {
     details: ["ownerName", "makes", "prepTime"],
     ingredients: ["bananas"],

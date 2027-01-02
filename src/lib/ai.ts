@@ -4,13 +4,11 @@ import { generateText, Output, type ModelMessage } from "ai";
 import { z } from "zod";
 
 import { hasKey } from "@/lib/keys";
-import { crossCheck, type CrossCheck } from "@/lib/recipe/crosscheck";
 import { CATEGORIES, ingredientLine, newKey, TAG_BANK, TAGS, type RecipeDraft } from "@/lib/models";
 import { findMissing, type MissingInfo } from "@/lib/recipe/missing";
+import { applyChanges, changesSchema, forSecondLook, type Changes } from "@/lib/recipe/second-look";
 
 const PARSE_MODEL = anthropic(process.env.SCAN_MODEL || "claude-sonnet-5-6");
-// A different model on purpose: two readers rarely misread the same word the same way.
-const CHECK_MODEL = anthropic(process.env.SCAN_CHECK_MODEL || "claude-opus-5-6");
 const SMALL_MODEL = anthropic("claude-haiku-5-5");
 
 /** Call before using any model: it gets the key from our backend when it isn't set here. */
@@ -147,36 +145,55 @@ async function parseRecipe(input: {
 
 type Photo = { data: Uint8Array; mediaType: string };
 
-const TRANSCRIBE_CARD = `Copy out every word on this recipe card or page, exactly as written, one written line per line.
-It may be in cursive. Do not fix spelling, convert amounts, reorder, summarize or add anything.
-Write fractions like 1/2. Leave out words that are crossed out. If you cannot read a word, write [?].`;
+const SECOND_LOOK = `Someone read a family recipe card into the recipe below. Check their work against the photos, word by word and number by number.
+List only what has to change for the recipe to say what the card says: something misread, a line left out, or a line that isn't on the card.
+- The card's own words and spelling are right, even when they look odd. Words crossed out on the card don't count.
+- Don't reword, tidy up, reorder, split or join lines, or move words to another field.
+- In a line you replace, give every field, also the ones that stay the same.
+- If everything is right, return empty lists.`;
 
-async function transcribeCard(images: Photo[], signal?: AbortSignal): Promise<string> {
-  const { text } = await generateText({
-    model: CHECK_MODEL,
-    system: TRANSCRIBE_CARD,
-    messages: [{ role: "user", content: images.map((i) => ({ type: "file" as const, mediaType: i.mediaType, data: i.data })) }],
+/** Checks a recipe against the photos it was read from, and lists what to change. */
+export async function lookAgain(images: Photo[], draft: RecipeDraft, signal: AbortSignal): Promise<Changes> {
+  const { output } = await generateText({
+    model: PARSE_MODEL,
+    system: SECOND_LOOK,
+    messages: [
+      {
+        role: "user",
+        content: [
+          ...images.map((i) => ({ type: "file" as const, mediaType: i.mediaType, data: i.data })),
+          { type: "text", text: JSON.stringify(forSecondLook(draft)) },
+        ],
+      },
+    ],
+    output: Output.object({ schema: changesSchema }),
     abortSignal: signal,
   });
-  return text;
+  return output;
 }
 
-export const READ_ONCE = "This one was only read once, so check it closely against the photo.";
+export const READ_ONCE = "This wasn’t double-checked, so compare it with the photo.";
 
-export type Scan = CrossCheck & { missing: MissingInfo };
+export type Scan = { draft: RecipeDraft; warnings: string[]; missing: MissingInfo };
 
-/** Reads the photos twice, at the same time, with two models. Flags every disagreement, and lists what the recipe leaves out. */
-export async function scanRecipe(images: Photo[], knownPeople: string[], signal: AbortSignal = AbortSignal.timeout(45_000)): Promise<Scan> {
+/** Reads the photos into a recipe, then checks it against them. `onFirst` gets the recipe before it is checked. */
+export async function scanRecipe(
+  images: Photo[],
+  knownPeople: string[],
+  signal: AbortSignal = AbortSignal.timeout(90_000),
+  onFirst?: (draft: RecipeDraft) => void,
+): Promise<Scan> {
   await needKey();
-  const [{ draft, hints }, second] = await Promise.all([
-    parseRecipe({ images, knownPeople, signal }),
-    transcribeCard(images, signal).catch((err) => {
-      console.error("second reading failed", err);
-      return null;
-    }),
-  ]);
-  const checked = second === null ? { draft, warnings: [READ_ONCE] } : crossCheck(draft, second);
-  return { ...checked, missing: findMissing(checked.draft, hints) };
+  const { draft: first, hints } = await parseRecipe({ images, knownPeople, signal });
+  onFirst?.(first);
+  const changes = await lookAgain(images, first, signal).catch((err) => {
+    console.error("second look failed", err);
+    return null;
+  });
+  const { draft, warnings } = changes ? applyChanges(first, changes) : { draft: first, warnings: [READ_ONCE] };
+  // A step that now says something else may have answered its question.
+  const stepQuestions = hints.stepQuestions.filter((q) => draft.steps.find((s) => s.key === q.key)?.text === first.steps.find((s) => s.key === q.key)?.text);
+  return { draft, warnings, missing: findMissing(draft, { ...hints, stepQuestions }) };
 }
 
 /** Turns what someone said into a recipe, and lists what they left out. */
