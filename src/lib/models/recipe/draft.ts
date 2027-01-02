@@ -39,9 +39,12 @@ export const recipeDraftSchema = z.object({
   originalImagePaths: z.array(z.string()),
 });
 
-export type IngredientDraft = z.infer<typeof ingredientDraftSchema>;
+/** Another way to read an ingredient line, and the lines to use if it's the right one. */
+export type Reading = { label: string; lines: Pick<IngredientDraft, "quantity" | "unit" | "name" | "brand" | "note">[] };
+/** `readings` are only for the review page. The schema drops them, so they are never saved. */
+export type IngredientDraft = z.infer<typeof ingredientDraftSchema> & { readings?: Reading[] };
 export type StepDraft = z.infer<typeof stepDraftSchema>;
-export type RecipeDraft = z.infer<typeof recipeDraftSchema>;
+export type RecipeDraft = Omit<z.infer<typeof recipeDraftSchema>, "ingredients"> & { ingredients: IngredientDraft[] };
 
 export function newKey() {
   return Math.random().toString(36).slice(2, 10);

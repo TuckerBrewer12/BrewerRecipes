@@ -23,7 +23,7 @@ const ANSWER: ScanAnswer = {
       { key: "flour", quantity: "3", unit: "tbsp", name: "all purpose flour", note: "or corn starch" },
       { key: "sugar", quantity: "1", unit: "cup", name: "sugar", note: "" },
       { key: "yolks", quantity: "4", unit: "", name: "egg yolks", note: "" },
-      { key: "vanilla", quantity: "1", unit: "tsp", name: "vanilla flavoring", note: "", uncertain: "first read as “2 tsp vanilla flavoring”" },
+      { key: "vanilla", quantity: "1", unit: "tsp", name: "vanilla flavoring", note: "", uncertain: "changed by a second look", readings: [{ label: "Use “2 tsp vanilla flavoring”", lines: [{ quantity: "2", unit: "tsp", name: "vanilla flavoring", note: "" }] }] },
       { key: "butter", quantity: "2", unit: "tbsp", name: "butter", note: "" },
       { key: "bananas", quantity: "", unit: "", name: "bananas", note: "for banana pudding" },
       { key: "whites", quantity: "3 to 4", unit: "", name: "egg whites", note: "" },
@@ -109,6 +109,17 @@ test("what a step uses", async ({ page, picture }) => {
   await page.getByRole("button", { name: "Add what step 2 uses" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await picture("scan-uses", { whole: false, photos: true });
+});
+
+test("use another reading, and undo it", async ({ page, picture }) => {
+  await read(page, ANSWER);
+  await page.getByRole("button", { name: "Skip all" }).click();
+  await page.getByRole("button", { name: "Use “2 tsp vanilla flavoring”" }).click();
+  await expect(page.getByLabel("Amount, ingredient 6")).toHaveValue("2");
+  await picture("scan-picked", { photos: true });
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByLabel("Amount, ingredient 6")).toHaveValue("1");
+  await expect(page.getByRole("button", { name: "Use “2 tsp vanilla flavoring”" })).toBeVisible();
 });
 
 test("compare with the card", async ({ page, picture }) => {

@@ -43,7 +43,7 @@ export function applyAnswers(draft: RecipeDraft, answers: MissingAnswers): Recip
   next.ingredients = draft.ingredients.map((i): IngredientDraft => {
     const a = answers.ingredients[i.key];
     if (!a?.quantity.trim() && !a?.unit.trim()) return i;
-    return { ...i, quantity: a.quantity.trim() || i.quantity, unit: a.unit.trim() || i.unit };
+    return { ...i, readings: undefined, quantity: a.quantity.trim() || i.quantity, unit: a.unit.trim() || i.unit };
   });
   next.steps = draft.steps.map((s): StepDraft => {
     const text = answers.steps[s.key]?.trim();

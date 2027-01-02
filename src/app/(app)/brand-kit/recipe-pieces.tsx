@@ -45,7 +45,7 @@ export function PhotoPieces() {
 export function RecipePieces() {
   const [person, setPerson] = useState("");
   const [ingredients, setIngredients] = useState<IngredientDraft[]>([
-    { key: "espresso", quantity: "1", unit: "shot", name: "espresso", note: "", uncertain: "the unit was hard to read" },
+    { key: "espresso", quantity: "1", unit: "shot", name: "espresso", note: "", uncertain: "the unit was hard to read", readings: [{ label: "1 cup?", lines: [{ quantity: "1", unit: "cup", name: "espresso", note: "" }] }] },
   ]);
   const [step, setStep] = useState<StepDraft>({ key: "mix", text: "Mix in the espresso.", uses: ["espresso"] });
   return (
@@ -59,6 +59,7 @@ export function RecipePieces() {
           onChange={(patch) => setIngredients([{ ...ingredient, ...patch }])}
           onMove={() => {}}
           onRemove={() => {}}
+          onPick={({ lines }) => setIngredients([{ ...ingredient, ...lines[0], uncertain: null }])}
         />
       ))}
       <StepRow step={step} number={1} ingredients={ingredients} earlier={[]} onChange={(patch) => setStep({ ...step, ...patch })} onRemove={() => {}} />

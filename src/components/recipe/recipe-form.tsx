@@ -26,9 +26,13 @@ import {
   headingsOnce,
   moveRow,
   newKey,
+  pickReading,
   removeRow,
+  undoPick,
   type Category,
   type IngredientDraft,
+  type Picked,
+  type Reading,
   type RecipeDraft,
   type StepDraft,
 } from "@/lib/models";
@@ -83,6 +87,7 @@ export function RecipeForm({
   const [saving, setSaving] = useState(false);
   const [newer, setNewer] = useState<{ by: string; openedAt: string }>();
   const [leaving, setLeaving] = useState(false);
+  const [picks, setPicks] = useState<Picked[]>([]);
   const [comparing, setComparing] = useState(false);
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState(0);
@@ -92,16 +97,31 @@ export function RecipeForm({
   const top = useRef<HTMLDivElement>(null);
 
   const set = (patch: Partial<RecipeDraft>) => setDraft((d) => ({ ...d, ...patch }));
-  const setIngredient = (key: string, patch: Partial<IngredientDraft>) =>
+  const forgetPick = (key: string) => setPicks((all) => all.filter((p) => !p.keys.includes(key)));
+  function pick(key: string, reading: Reading) {
+    const result = pickReading(draft, key, reading);
+    if (!result) return;
+    setDraft(result.draft);
+    setPicks((all) => [...all, result.picked]);
+  }
+  function undo(picked: Picked) {
+    setDraft((d) => undoPick(d, picked));
+    setPicks((all) => all.filter((p) => p !== picked));
+  }
+  const setIngredient = (key: string, patch: Partial<IngredientDraft>) => {
+    forgetPick(key);
     setDraft((d) => ({ ...d, ingredients: d.ingredients.map((i) => (i.key === key ? { ...i, uncertain: null, ...patch } : i)) }));
+  };
   const setStep = (key: string, patch: Partial<StepDraft>) =>
     setDraft((d) => ({ ...d, steps: d.steps.map((s) => (s.key === key ? { ...s, ...patch } : s)) }));
-  const remove = (key: string) =>
+  const remove = (key: string) => {
+    forgetPick(key);
     setDraft((d) => ({
       ...d,
       ingredients: removeRow(d.ingredients, key),
       steps: removeRow(d.steps, key).map((s) => ({ ...s, uses: s.uses.filter((u) => u !== key) })),
     }));
+  };
 
   const text = (key: "prepTime" | "cookTime" | "makes" | "source", label: string, placeholder: string) => (
     <Field label={label} className="min-w-0">
@@ -162,13 +182,15 @@ export function RecipeForm({
       <CompareLines
         draft={draft}
         urls={photos.urls}
-        onChange={(key, patch) =>
+        onPick={pick}
+        onChange={(key, patch) => {
+          forgetPick(key);
           setDraft((d) => ({
             ...d,
             ingredients: d.ingredients.map((i) => (i.key === key ? { ...i, ...patch } : i)),
             steps: d.steps.map((s) => (s.key === key ? { ...s, ...patch } : s)),
-          }))
-        }
+          }));
+        }}
         onDone={() => setComparing(false)}
       />
     );
@@ -285,16 +307,21 @@ export function RecipeForm({
 
           <section>
             <h2 className="mb-[0.5em] text-lg leading-[1.3] font-semibold">Ingredients</h2>
-            {draft.ingredients.map((ing, at) => (
-              <IngredientRow
-                key={ing.key}
-                ingredient={ing}
-                number={at + 1}
-                onChange={(patch) => setIngredient(ing.key, patch)}
-                onMove={(by) => set({ ingredients: moveRow(draft.ingredients, at, at + by) })}
-                onRemove={() => remove(ing.key)}
-              />
-            ))}
+            {draft.ingredients.map((ing, at) => {
+              const picked = picks.find((p) => p.keys.at(-1) === ing.key);
+              return (
+                <IngredientRow
+                  key={ing.key}
+                  ingredient={ing}
+                  number={at + 1}
+                  onChange={(patch) => setIngredient(ing.key, patch)}
+                  onMove={(by) => set({ ingredients: moveRow(draft.ingredients, at, at + by) })}
+                  onRemove={() => remove(ing.key)}
+                  onPick={(reading) => pick(ing.key, reading)}
+                  onUndo={picked && (() => undo(picked))}
+                />
+              );
+            })}
             <div className="flex flex-wrap gap-[0.5em] border-t pt-[1em] max-sm:*:flex-auto">
               <Button type="button" variant="outline" onClick={() => set({ ingredients: [...draft.ingredients, blankIngredient()] })}>
                 <PlusIcon aria-hidden />

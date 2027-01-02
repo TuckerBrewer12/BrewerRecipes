@@ -8,7 +8,7 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { PhotoViewer } from "@/components/ui/photos";
 import { Textarea } from "@/components/ui/textarea";
-import type { IngredientDraft, RecipeDraft, StepDraft } from "@/lib/models";
+import type { IngredientDraft, Reading, RecipeDraft, StepDraft } from "@/lib/models";
 
 type Patch = Partial<IngredientDraft> & Partial<StepDraft>;
 
@@ -27,11 +27,13 @@ export function CompareLines({
   draft,
   urls,
   onChange,
+  onPick,
   onDone,
 }: {
   draft: RecipeDraft;
   urls: string[];
   onChange: (key: string, patch: Patch) => void;
+  onPick: (key: string, reading: Reading) => void;
   onDone: () => void;
 }) {
   const [keys] = useState(() => linesToCheck(draft));
@@ -41,6 +43,11 @@ export function CompareLines({
   const stepAt = draft.steps.findIndex((s) => s.key === key);
   const step = draft.steps[stepAt];
   const last = at === keys.length - 1;
+
+  function next() {
+    if (last) onDone();
+    else setAt(at + 1);
+  }
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -63,8 +70,7 @@ export function CompareLines({
           onSubmit={(e) => {
             e.preventDefault();
             onChange(key, { uncertain: null });
-            if (last) onDone();
-            else setAt(at + 1);
+            next();
           }}
         >
           <h2 className="text-lg leading-[1.3] font-semibold">Is this right?</h2>
@@ -82,7 +88,14 @@ export function CompareLines({
               <Textarea rows={3} value={step.text} onChange={(e) => onChange(key, { text: e.target.value })} />
             </Field>
           )}
-          <CheckNote reason={(ingredient ?? step)?.uncertain} />
+          <CheckNote
+            reason={(ingredient ?? step)?.uncertain}
+            readings={ingredient?.readings}
+            onPick={(reading) => {
+              onPick(key, reading);
+              next();
+            }}
+          />
           <div className="flex flex-col gap-[0.5em] sm:flex-row-reverse">
             <Button type="submit">{last ? "Looks right, done" : "Looks right, next"}</Button>
             <Button type="button" variant="ghost" onClick={onDone}>
