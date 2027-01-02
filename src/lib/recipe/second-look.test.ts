@@ -41,6 +41,21 @@ describe("applyChanges", () => {
     expect({ draft, warnings }).toEqual({ draft: first(), warnings: [] });
   });
 
+  it.each([["T", "t"], ["t", "T"], ["T.", "t."], ["", "#"]])("marks a unit changed from “%s” to “%s”", (from, to) => {
+    const d = first();
+    d.ingredients[1].unit = from;
+    const { draft } = applyChanges(d, { ...none, ingredients: [{ ...row, at: 1, change: "replace", quantity: "4", unit: to, name: "hamburger meat" }] });
+    expect(draft.ingredients[1]).toMatchObject({ unit: to, uncertain: expect.stringContaining("") });
+  });
+
+  it("marks a tablespoon changed to a teaspoon in a step, and not a capital", () => {
+    const d = first();
+    d.steps[0].text = "DON'T ADD 1 T salt";
+    const step = (text: string) => applyChanges(d, { ...none, steps: [{ at: 0, change: "replace", text }] }).draft.steps[0].uncertain;
+    expect(step("Don't add 1 t salt")).toBeTruthy();
+    expect(step("Don't add 1 T salt")).toBeUndefined();
+  });
+
   it("keeps a line that should go, and marks it", () => {
     const { draft } = apply({ ingredients: [{ ...row, at: 0, change: "remove" }], steps: [{ at: 1, change: "remove", text: "" }] });
     expect(draft.ingredients[0]).toMatchObject({ name: "beans", uncertain: NOT_FOUND });

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { ingredientLine, newKey, type IngredientDraft, type RecipeDraft, type StepDraft } from "../models";
+import { ingredientLine, newKey, sameWords, type IngredientDraft, type RecipeDraft, type StepDraft } from "../models";
 
 const DETAILS = ["title", "ownerName", "makes", "prepTime", "cookTime", "source", "notes"] as const;
 const LABELS = { title: "title", ownerName: "person", makes: "yield", prepTime: "prep time", cookTime: "cook time", source: "source", notes: "side notes" };
@@ -32,9 +32,6 @@ export const NOT_FOUND = "a second look didn’t find this on the card";
 export const ADDED = "only a second look found this";
 const was = (before: string) => `first read as “${before}”`;
 
-const plain = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}/]+/gu, " ").trim();
-const same = (a: string, b: string) => plain(a) === plain(b);
-
 /** The recipe as the second look gets it, with each line numbered. */
 export function forSecondLook(draft: RecipeDraft) {
   return {
@@ -65,7 +62,7 @@ export function applyChanges(draft: RecipeDraft, changes: Changes): { draft: Rec
   const next = { ...draft };
   const warnings: string[] = [];
   for (const { field, value } of changes.details) {
-    if (same(draft[field], value)) continue;
+    if (sameWords(draft[field], value)) continue;
     next[field] = value.trim();
     const label = LABELS[field];
     if (!value.trim()) {
@@ -80,7 +77,7 @@ export function applyChanges(draft: RecipeDraft, changes: Changes): { draft: Rec
   next.ingredients = applyTo(draft.ingredients, changes.ingredients, {
     replace: (row, { section, quantity, unit, name, brand, note }): IngredientDraft => {
       const now = { ...row, section, quantity, unit, name, brand, note };
-      if (!name.trim() || same(ingredientLine(row), ingredientLine(now))) return row;
+      if (!name.trim() || sameWords(ingredientLine(row), ingredientLine(now))) return row;
       const { quantity: q, unit: u, name: n, brand: b, note: t } = row;
       return {
         ...now,
@@ -99,7 +96,7 @@ export function applyChanges(draft: RecipeDraft, changes: Changes): { draft: Rec
   }).filter((row) => row.name.trim());
 
   next.steps = applyTo(draft.steps, changes.steps, {
-    replace: (row, { text }): StepDraft => (!text.trim() || same(row.text, text) ? row : { ...row, text: text.trim(), uncertain: was(row.text) }),
+    replace: (row, { text }): StepDraft => (!text.trim() || sameWords(row.text, text) ? row : { ...row, text: text.trim(), uncertain: was(row.text) }),
     remove: (row) => ({ ...row, uncertain: NOT_FOUND }),
     add: ({ text }): StepDraft => ({ key: newKey(), text: text.trim(), uses: [], uncertain: ADDED }),
   }).filter((row) => row.text.trim());

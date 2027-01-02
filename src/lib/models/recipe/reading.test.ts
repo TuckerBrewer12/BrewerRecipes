@@ -44,4 +44,10 @@ it("only offers readings that change something", () => {
   expect(usableReadings([empty, same, nameless, { ...each, label: " " }, each], now)).toEqual([each]);
 });
 
+it("offers a teaspoon for a tablespoon", () => {
+  const powder = (unit: string) => ({ quantity: "1", unit, name: "baking powder", note: "" });
+  const teaspoon = { label: "1 teaspoon?", lines: [powder("t")] };
+  expect(usableReadings([teaspoon], { key: "p", ...powder("T") })).toEqual([teaspoon]);
+});
+
 it("isn't saved with the recipe", () => expect(JSON.stringify(recipeDraftSchema.parse(draft()))).not.toContain("readings"));

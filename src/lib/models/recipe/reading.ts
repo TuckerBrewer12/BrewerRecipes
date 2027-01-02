@@ -1,13 +1,13 @@
-import { ingredientLine, newKey, removeRow, type IngredientDraft, type Reading, type RecipeDraft } from "./draft";
+import { ingredientLine, newKey, removeRow, sameWords, type IngredientDraft, type Reading, type RecipeDraft } from "./draft";
 
 /** A picked reading. `keys` are the lines it put in place of `before`. */
 export type Picked = { before: IngredientDraft; keys: string[] };
 
 /** The readings worth offering: each one has lines, and says something the recipe doesn't say already. */
 export function usableReadings(readings: Reading[], now: IngredientDraft): Reading[] {
-  const text = (lines: Reading["lines"]) => lines.map(ingredientLine).join("\n").toLowerCase();
+  const text = (lines: Reading["lines"]) => lines.map(ingredientLine).join("\n");
   return readings
-    .filter(({ label, lines }) => label.trim() && lines.length > 0 && lines.every((l) => l.name.trim()) && text(lines) !== text([now]))
+    .filter(({ label, lines }) => label.trim() && lines.length > 0 && lines.every((l) => l.name.trim()) && !sameWords(text(lines), text([now])))
     .slice(0, 3);
 }
 
