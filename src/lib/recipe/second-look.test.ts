@@ -27,7 +27,7 @@ describe("applyChanges", () => {
 
   it("marks only the line that changed, with what it was", () => {
     const { draft, warnings } = apply({ ingredients: [{ ...row, at: 1, change: "replace", quantity: "5", unit: "lb", name: "hamburger meat" }] });
-    expect(draft.ingredients[1]).toMatchObject({ key: "beef", quantity: "5", uncertain: "first read as “4 lb hamburger meat”" });
+    expect(draft.ingredients[1]).toMatchObject({ key: "beef", quantity: "5", uncertain: "changed by a second look", readings: [{ label: "Use “4 lb hamburger meat”", lines: [{ quantity: "4", name: "hamburger meat" }] }] });
     expect(draft.ingredients[0]).toEqual(first().ingredients[0]);
     expect([draft.steps, warnings]).toEqual([first().steps, []]);
   });

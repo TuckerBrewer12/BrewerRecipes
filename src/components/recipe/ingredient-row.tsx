@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowDownIcon, ArrowUpIcon, GripVerticalIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon, GripVerticalIcon, PlusIcon, Trash2Icon, Undo2Icon } from "lucide-react";
 
 import { CheckNote } from "@/components/recipe/check-note";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import type { IngredientDraft } from "@/lib/models";
+import type { IngredientDraft, Reading } from "@/lib/models";
 import { cn } from "@/lib/utils";
 
 const WIDE_COLUMNS = "@[40rem]:grid-cols-[auto_5.25em_5em_minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1.5fr)_auto]";
@@ -19,12 +19,17 @@ export function IngredientRow({
   onChange,
   onMove,
   onRemove,
+  onPick,
+  onUndo,
 }: {
   ingredient: IngredientDraft;
   number: number;
   onChange: (patch: Partial<IngredientDraft>) => void;
   onMove: (by: -1 | 1) => void;
   onRemove: () => void;
+  onPick?: (reading: Reading) => void;
+  /** Set on the last line that a picked reading put here. */
+  onUndo?: () => void;
 }) {
   const [showAll, setShowAll] = useState(false);
   const mark = ingredient.uncertain ? "border-2 border-warning" : undefined;
@@ -95,7 +100,13 @@ export function IngredientRow({
           {showBrand ? "Add note" : showNote ? "Add brand" : "Add brand or note"}
         </Button>
       )}
-      <CheckNote reason={ingredient.uncertain} />
+      <CheckNote reason={ingredient.uncertain} readings={ingredient.readings} onPick={onPick} />
+      {onUndo && (
+        <Button type="button" variant="outline" className="self-start" onClick={onUndo}>
+          <Undo2Icon aria-hidden />
+          Undo
+        </Button>
+      )}
     </div>
   );
 }

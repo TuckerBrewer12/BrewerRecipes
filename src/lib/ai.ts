@@ -4,7 +4,7 @@ import { generateText, Output, type ModelMessage } from "ai";
 import { z } from "zod";
 
 import { hasKey } from "@/lib/keys";
-import { CATEGORIES, ingredientLine, newKey, TAG_BANK, TAGS, type RecipeDraft } from "@/lib/models";
+import { CATEGORIES, ingredientLine, newKey, TAG_BANK, TAGS, usableReadings, type IngredientDraft, type RecipeDraft } from "@/lib/models";
 import { findMissing, type MissingInfo } from "@/lib/recipe/missing";
 import { applyChanges, changesSchema, forSecondLook, type Changes } from "@/lib/recipe/second-look";
 
@@ -44,6 +44,14 @@ const aiRecipeSchema = z.object({
         .string()
         .nullable()
         .describe("If any part of this line was hard to read or ambiguous, say what in a few words. Otherwise null."),
+      otherReadings: z
+        .array(
+          z.object({
+            label: z.string().describe("What it would be instead, as a question of a few words: '1 cup?'"),
+            lines: z.array(z.object({ quantity: z.string(), unit: z.string(), name: z.string(), brand: z.string(), note: z.string() })).describe("The complete ingredient line or lines to use instead."),
+          }),
+        )
+        .describe("If this line is uncertain and could mean something else, each other meaning, most likely first. Otherwise empty."),
       amountMissing: z
         .boolean()
         .describe("True if the card gives no amount and a cook would need one. False for 'to taste', garnishes and greasing a pan."),
@@ -261,17 +269,20 @@ export async function suggestSearchTerms(q: string): Promise<string[]> {
 }
 
 function toDraft(ai: z.infer<typeof aiRecipeSchema>): { draft: RecipeDraft; hints: Hints } {
-  const ingredients = ai.ingredients.map((i) => ({
-    key: newKey(),
-    section: i.section,
-    quantity: i.quantity,
-    unit: i.unit,
-    name: i.name,
-    brand: i.brand ?? "",
-    note: i.note,
-    originalText: i.originalText,
-    uncertain: i.uncertain,
-  }));
+  const ingredients = ai.ingredients.map((i): IngredientDraft => {
+    const row: IngredientDraft = {
+      key: newKey(),
+      section: i.section,
+      quantity: i.quantity,
+      unit: i.unit,
+      name: i.name,
+      brand: i.brand ?? "",
+      note: i.note,
+      originalText: i.originalText,
+      uncertain: i.uncertain,
+    };
+    return i.uncertain ? { ...row, readings: usableReadings(i.otherReadings, row) } : row;
+  });
   const stepKeys = ai.steps.map(() => newKey());
   const steps = ai.steps.map((s, idx) => ({
     key: stepKeys[idx],

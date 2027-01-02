@@ -3,6 +3,7 @@ export * from "./people/person";
 
 export * from "./recipe/category";
 export * from "./recipe/draft";
+export * from "./recipe/reading";
 export * from "./recipe/ingredient";
 export * from "./recipe/recipe";
 export * from "./recipe/recipe-card";

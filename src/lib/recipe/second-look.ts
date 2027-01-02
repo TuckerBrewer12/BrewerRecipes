@@ -81,7 +81,13 @@ export function applyChanges(draft: RecipeDraft, changes: Changes): { draft: Rec
     replace: (row, { section, quantity, unit, name, brand, note }): IngredientDraft => {
       const now = { ...row, section, quantity, unit, name, brand, note };
       if (!name.trim() || same(ingredientLine(row), ingredientLine(now))) return row;
-      return { ...now, originalText: ingredientLine(now), uncertain: was(ingredientLine(row)) };
+      const { quantity: q, unit: u, name: n, brand: b, note: t } = row;
+      return {
+        ...now,
+        originalText: ingredientLine(now),
+        uncertain: "changed by a second look",
+        readings: [{ label: `Use “${ingredientLine(row)}”`, lines: [{ quantity: q, unit: u, name: n, brand: b, note: t }] }],
+      };
     },
     remove: (row) => ({ ...row, uncertain: NOT_FOUND }),
     add: ({ section, quantity, unit, name, brand, note, step }): IngredientDraft => {
