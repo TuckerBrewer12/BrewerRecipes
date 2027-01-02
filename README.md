@@ -36,7 +36,7 @@ Every page is compared with its saved picture in `screenshots/pictures`, three w
 
 - **Adding a page:** add a test to a `*.shots.ts` file in `screenshots/pages`, then run `pnpm screenshots --update-snapshots` and commit the new pictures. Tests start signed in, as a made-up member. Use `test.use({ admin: true })` for an admin. Pages that show recipes or posts need made-up ones in `screenshots/database/made-up-family.sql`, with fixed dates.
 - **When a picture changes:** if you meant it, run the same command and commit the result, so the pull request shows before and after. If a test fails on GitHub, its run has a `screenshots` download with the old picture, the new one and the difference.
-- **This repo is public, and so are the pictures.** Never put real names, numbers, photos or recipe cards in them.
+- **This repo is public, and so are the pictures.** Never put phone numbers or keys in them. Family recipe cards are fine (Tucker, January 2027).
 - There is no photo storage in the test setup yet. The first page that shows photos will need it.
 
 ## Setup

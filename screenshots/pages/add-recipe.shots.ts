@@ -3,35 +3,46 @@ import type { Page } from "@playwright/test";
 import type { ScanAnswer } from "../../src/lib/scan";
 import { expect, test } from "../test";
 
-// Made-up cards. Photos stay in the browser, and the answers below stand in for the AI.
-const CARDS = ["screenshots/cards/biscuits.jpg", "screenshots/cards/chili.jpg"];
+// A real family card, front and back. Photos stay in the browser, and the answer below stands in for the AI.
+const CARDS = ["screenshots/cards/pie-filling-front.jpg", "screenshots/cards/pie-filling-back.jpg"];
 
 const ANSWER: ScanAnswer = {
   draft: {
-    title: "Buttermilk Biscuits",
+    title: "Mamaw's Basic Pie Filling",
     ownerName: "",
-    category: "Bread",
+    category: "Dessert",
     tags: [],
     makes: "",
-    prepTime: "15 min",
-    cookTime: "",
+    prepTime: "",
+    cookTime: "15 to 20 min",
     source: "",
-    notes: "Do not twist the cutter!",
+    notes: "Use a glass or stainless steel bowl only, never plastic.",
     ingredients: [
-      { key: "flour", quantity: "", unit: "", name: "flour", brand: "White Lily", note: "", uncertain: "a second reading saw “2 cups White Lily flour”" },
-      { key: "milk", quantity: "3/4", unit: "cup", name: "buttermilk", note: "cold" },
+      { key: "milk", quantity: "1", unit: "12 oz can", name: "milk", brand: "Pet", note: "" },
+      { key: "water", quantity: "1", unit: "12 oz can", name: "water", note: "" },
+      { key: "flour", quantity: "3", unit: "tbsp", name: "all purpose flour", note: "or corn starch" },
+      { key: "sugar", quantity: "1", unit: "cup", name: "sugar", note: "" },
+      { key: "yolks", quantity: "4", unit: "", name: "egg yolks", note: "" },
+      { key: "vanilla", quantity: "1", unit: "tsp", name: "vanilla flavoring", note: "", uncertain: "a second reading saw “2 tsp vanilla flavoring”" },
+      { key: "butter", quantity: "2", unit: "tbsp", name: "butter", note: "" },
+      { key: "bananas", quantity: "", unit: "", name: "bananas", note: "for banana pudding" },
+      { key: "whites", quantity: "3 to 4", unit: "", name: "egg whites", note: "" },
+      { key: "meringue-sugar", quantity: "1/3", unit: "cup", name: "sugar", note: "for the meringue" },
+      { key: "tartar", quantity: "1/4", unit: "tsp", name: "cream of tartar", note: "optional" },
     ],
     steps: [
-      { key: "mix", text: "Stir in buttermilk with a fork.", uses: ["flour", "milk"] },
-      { key: "bake", text: "Bake until golden.", uses: ["mix"] },
+      { key: "cook", text: "Cook filling over low to med. heat and carefully stir. It will bubble up thick.", uses: ["milk", "water", "flour", "sugar", "yolks", "vanilla", "butter"] },
+      { key: "add", text: "Coconut or bananas are added after thick.", uses: ["cook", "bananas"] },
+      { key: "beat", text: "Mixer on high til frothy, then gradually add 1/3 cup sugar. Beat til stiff peaks.", uses: ["whites", "tartar", "meringue-sugar"] },
+      { key: "bake", text: "Cover meringue to edge of custard filling in the baked 9\" pie crust. Bake 15 to 20 min. in a 350° oven til browned.", uses: ["add", "beat"] },
     ],
     originalImagePaths: [],
   },
-  warnings: ["A second reading didn’t see the prep time “15 min”"],
+  warnings: ["A second reading didn’t see the cook time “15 to 20 min”"],
   missing: {
-    details: ["ownerName", "makes", "cookTime"],
-    ingredients: ["flour"],
-    steps: [{ key: "bake", question: "What oven temperature, and for how long?" }],
+    details: ["ownerName", "makes", "prepTime"],
+    ingredients: ["bananas"],
+    steps: [{ key: "cook", question: "About how long does the filling cook?" }],
   },
   photoUrls: [],
 };
@@ -43,7 +54,7 @@ async function addCards(page: Page) {
 }
 
 async function read(page: Page, answer: ScanAnswer) {
-  await page.route("**/api/scan/photo", (route) => route.fulfill({ json: { path: "made-up.jpg" } }));
+  await page.route("**/api/scan/photo", (route) => route.fulfill({ json: { path: "card.jpg" } }));
   await page.route("**/api/scan", (route) => route.fulfill({ json: answer }));
   await addCards(page);
   await page.getByRole("button", { name: "Done" }).click();
