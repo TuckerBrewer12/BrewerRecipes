@@ -3,12 +3,48 @@
 import { refresh } from "next/cache";
 
 import { REACTIONS, type Member, type Reaction } from "@/lib/models";
+import { MAX_PHOTOS } from "@/lib/photo-limits";
+import { isOwnPhoto } from "@/lib/photos";
 import { requireMember } from "@/lib/sign-in/current-member";
 import { db } from "@/lib/supabase";
 
 export type Done = { ok: boolean };
 
 const MAX_COMMENT = 2000;
+const MAX_CAPTION = 2000;
+
+export type PostDraft = { id: string; caption: string; photos: string[]; recipeIds: string[] };
+
+/** `cookedOn` is today where the person is, or null to leave the cook log alone. */
+export async function sharePost(draft: PostDraft, cookedOn: string | null): Promise<Done> {
+  const me = await requireMember();
+  if (!draft.photos.every((path) => isOwnPhoto("posts", path, me.id))) return { ok: false };
+  return savePost(draft, me, { p_new: true, p_cooked_on: cookedOn });
+}
+
+/** Only the author can. An admin can delete a post, but not change what someone said. */
+export async function editPost(draft: PostDraft): Promise<Done> {
+  const me = await requireMember();
+  const { data, error } = await db().from("post_photos").select("path").eq("post_id", draft.id);
+  if (error) return { ok: false };
+  const before = new Set(data.map((p) => p.path));
+  if (!draft.photos.every((path) => before.has(path) || isOwnPhoto("posts", path, me.id))) return { ok: false };
+  return savePost(draft, me, { p_new: false });
+}
+
+async function savePost(draft: PostDraft, me: Member, how: { p_new: boolean; p_cooked_on?: string | null }): Promise<Done> {
+  if (draft.photos.length === 0 || draft.photos.length > MAX_PHOTOS) return { ok: false };
+  const { data, error } = await db().rpc("save_post", {
+    p_id: draft.id,
+    p_member: me.id,
+    p_caption: draft.caption.trim().slice(0, MAX_CAPTION),
+    p_photos: draft.photos,
+    p_recipes: draft.recipeIds,
+    ...how,
+  });
+  if (error) console.error("saving a post failed", error);
+  return { ok: data === true };
+}
 
 export async function setReaction(postId: string, emoji: Reaction["emoji"], on: boolean): Promise<Done> {
   const me = await requireMember();
