@@ -4,6 +4,7 @@ import { useState } from "react";
 import { PlusIcon } from "lucide-react";
 
 import { IngredientRow } from "@/components/recipe/ingredient-row";
+import { OriginalCard } from "@/components/recipe/original-card";
 import { PersonSelect } from "@/components/recipe/person-select";
 import { StepRow } from "@/components/recipe/step-row";
 import { DashedButton } from "@/components/ui/dashed-button";
@@ -25,7 +26,10 @@ export function PhotoPieces() {
   return (
     <div className="grid items-start gap-8 md:grid-cols-2">
       <PhotoViewer urls={SAMPLES.map((p) => p.url)} onAdd={() => setPhotos(SAMPLES)} />
-      <PhotoGrid photos={photos} onRemove={(id) => setPhotos(photos.filter((p) => p.id !== id))} />
+      <div className="flex flex-col gap-8">
+        <PhotoGrid photos={photos} onRemove={(id) => setPhotos(photos.filter((p) => p.id !== id))} />
+        <OriginalCard title="Espresso Brownies" photos={SAMPLES.map((p) => p.url)} />
+      </div>
     </div>
   );
 }
