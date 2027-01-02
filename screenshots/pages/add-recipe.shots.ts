@@ -65,6 +65,25 @@ test("type a recipe in", async ({ page, picture }) => {
   await picture("add-recipe");
 });
 
+test("choose whose recipe it is", async ({ page, picture }) => {
+  await page.goto("/recipes/new");
+  const person = page.getByLabel("Whose recipe");
+  await page.getByRole("button", { name: "Show names" }).click();
+  await picture("person-list", { whole: false });
+  await page.getByRole("option", { name: "Grandma Example" }).click();
+  await expect(person).toHaveValue("Grandma Example");
+  await person.fill("nanna");
+  await expect(page.getByRole("listbox", { name: "Names" }).getByRole("option")).toHaveText(["Nana Example", "Add “nanna”"]);
+  await picture("person-typed", { whole: false });
+  await person.fill("nana example");
+  await page.getByLabel("Title").click();
+  await expect(person).toHaveValue("Nana Example");
+  await person.fill("Mamaw");
+  await page.getByRole("option", { name: "Add “Mamaw”" }).click();
+  await expect(person).toHaveValue("Mamaw");
+  await expect(page.getByText("New person")).toBeVisible();
+});
+
 test("scan before a photo", async ({ page, picture }) => {
   await page.goto("/recipes/new/scan");
   await picture("scan-start");

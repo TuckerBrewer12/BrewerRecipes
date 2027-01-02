@@ -1,4 +1,5 @@
 export * from "./people/member";
+export * from "./people/names";
 export * from "./people/person";
 
 export * from "./recipe/category";
