@@ -59,12 +59,22 @@ export async function setReaction(postId: string, emoji: Reaction["emoji"], on: 
 }
 
 export async function commentOnPost(postId: string, body: string): Promise<Done> {
+  return addComment("posts", postId, body);
+}
+
+export async function commentOnRecipe(recipeId: string, body: string): Promise<Done> {
+  return addComment("recipes", recipeId, body);
+}
+
+async function addComment(table: "posts" | "recipes", id: string, body: string): Promise<Done> {
   const me = await requireMember();
   const text = String(body).trim().slice(0, MAX_COMMENT);
   if (!text) return { ok: false };
-  const { data: post, error: unread } = await db().from("posts").select("id").eq("id", postId).is("deleted_at", null).maybeSingle();
-  if (unread || !post) return { ok: false };
-  const { error } = await db().from("comments").insert({ post_id: post.id, author_id: me.id, body: text });
+  const { data: about, error: unread } = await db().from(table).select("id").eq("id", id).is("deleted_at", null).maybeSingle();
+  if (unread || !about) return { ok: false };
+  const { error } = await db()
+    .from("comments")
+    .insert({ [table === "posts" ? "post_id" : "recipe_id"]: about.id, author_id: me.id, body: text });
   if (error) {
     console.error("comment failed", error);
     return { ok: false };
