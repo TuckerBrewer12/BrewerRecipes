@@ -60,18 +60,6 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
-      '@fontsource/cedarville-cursive':
-        specifier: ^6.0.0
-        version: 6.0.0
-      '@fontsource/dancing-script':
-        specifier: ^6.0.2
-        version: 6.0.2
-      '@fontsource/homemade-apple':
-        specifier: ^6.0.0
-        version: 6.0.0
-      '@fontsource/la-belle-aurore':
-        specifier: ^6.0.0
-        version: 6.0.0
       '@playwright/test':
         specifier: 1.66.1
         version: 1.66.1
@@ -96,9 +84,6 @@ importers:
       eslint-config-next:
         specifier: 16.5.3
         version: 16.5.3(@typescript-eslint/parser@8.79.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3)
-      playwright-core:
-        specifier: ^1.66.1
-        version: 1.66.1
       tailwindcss:
         specifier: 4.3.5
         version: 4.3.5
@@ -442,18 +427,6 @@ packages:
 
   '@fontsource-variable/fraunces@5.3.2':
     resolution: {integrity: sha512-OGyiJOTaae2Wf6PO26LGuXTAgZTV11gb0vqs+F6xpmk5OkUvnCArlIT//2yV78XgYGvrgDPUJzC4Gq9jdso7DQ==}
-
-  '@fontsource/cedarville-cursive@6.0.0':
-    resolution: {integrity: sha512-EFqRYPbHDO9y7ANDNs8nreToT/kn8qKdYN6jDqqauMmq6liUfBhUZf6wQln+DxmwzFkNcZ9JMEPMfnGuPz+CZQ==}
-
-  '@fontsource/dancing-script@6.0.2':
-    resolution: {integrity: sha512-SicSBzP73cWVMF7PEXRXxXMX3eqAiEZT/0DPaF3zUWI9UNfg9qdyRo1DPsS5YLeyYKCxYGRg4wZ3MkMawoCwqQ==}
-
-  '@fontsource/homemade-apple@6.0.0':
-    resolution: {integrity: sha512-3ICRn5sbEXNhVmEgwilg2S1awWwOW2sc9s0Rp1/BSkrIO7fMQvwvSmCFfjoFf1rGsRgMdvHGhY+M9CbElCejoQ==}
-
-  '@fontsource/la-belle-aurore@6.0.0':
-    resolution: {integrity: sha512-TFJOFs0xXoXS1Hda3gOQ5TFcFv7bawnDUkS/KYQ3yRKBgFux9OkBGdywk0XzwHKi+WMaOsWazQrpq6Zlv/1ZEA==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -3812,14 +3785,6 @@ snapshots:
   '@floating-ui/utils@0.2.13': {}
 
   '@fontsource-variable/fraunces@5.3.2': {}
-
-  '@fontsource/cedarville-cursive@6.0.0': {}
-
-  '@fontsource/dancing-script@6.0.2': {}
-
-  '@fontsource/homemade-apple@6.0.0': {}
-
-  '@fontsource/la-belle-aurore@6.0.0': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
