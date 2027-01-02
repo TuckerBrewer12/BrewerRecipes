@@ -6,6 +6,7 @@ import { flushSync } from "react-dom";
 import { PlusIcon, ZoomInIcon } from "lucide-react";
 
 import { saveNewRecipe, saveRecipeChanges } from "@/app/actions/recipes";
+import { Heard } from "@/components/aloud/heard";
 import { IngredientRow } from "@/components/recipe/ingredient-row";
 import { PersonSelect } from "@/components/recipe/person-select";
 import { StepRow } from "@/components/recipe/step-row";
@@ -52,6 +53,7 @@ export function RecipeForm({
   people,
   notice,
   photos,
+  heard,
   editing,
   copyOf,
   cards = [],
@@ -62,6 +64,8 @@ export function RecipeForm({
   people: string[];
   notice?: React.ReactNode;
   photos?: FormPhotos;
+  /** What someone said, for a recipe read aloud. Shown where a scan shows its photos. */
+  heard?: string;
   /** The saved recipe being changed. Left out for a new one. */
   editing?: Editing;
   /** The id of the recipe this new one starts from. */
@@ -202,7 +206,7 @@ export function RecipeForm({
         )}
       </div>
 
-      <div className={photos || cards.length ? "grid items-start gap-[1.75em] lg:grid-cols-[14rem_minmax(0,1fr)]" : undefined}>
+      <div className={photos || heard || cards.length ? "grid items-start gap-[1.75em] lg:grid-cols-[14rem_minmax(0,1fr)]" : undefined}>
         {cards.length > 0 && (
           <div className="min-w-0 lg:sticky lg:top-4">
             <PhotoViewer urls={cards} />
@@ -224,6 +228,7 @@ export function RecipeForm({
             )}
           </div>
         )}
+        {heard && <Heard text={heard} className="lg:sticky lg:top-4" />}
         <div className="@container flex min-w-0 flex-col gap-[1.75em]">
           {notice}
           {photos && toCheck > 0 && (

@@ -9,10 +9,11 @@ export const metadata: Metadata = { title: "Add a recipe" };
 
 export default async function NewRecipePage() {
   await requireMember();
+  const people = await peopleNames();
   return (
     <div className="mx-auto max-w-[760px]">
       <Breadcrumb here="New recipe" />
-      <NewRecipe people={await peopleNames()} />
+      <NewRecipe people={people} />
     </div>
   );
 }

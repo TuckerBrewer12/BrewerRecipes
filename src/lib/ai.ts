@@ -89,24 +89,44 @@ Rules:
 - Only ask about things the recipe can't be cooked without. Most steps need no question.
 - If the photos are not a recipe, set "isRecipe" to false and return empty text and lists.`;
 
-/** The photos show something else, or nothing on them can be read. */
+const SPOKEN = `You turn family recipes into structured data for a family recipe website.
+The input is what someone said while reading a recipe aloud, written down by a phone or computer, or typed. It may have no punctuation. Where a field says "card", it means what they said.
+
+Rules:
+- Use their own words, in the order they said them. Don't explain, reword or add words.
+- Write amounts the way a recipe card does: "one and a half cups" is quantity "1 1/2", unit "cups". Write temperatures and times in numbers too: "350°", "20 minutes". Do not convert or round.
+- Leave out everything that isn't the recipe: "um", "let me see", "next", and talk with someone else in the room.
+- When they correct themselves, keep only the correction.
+- The computer may have misheard a word. If the rest of the recipe makes the right word clear, such as "flour" for "flower", use it. If you are guessing, say so briefly in "uncertain". Never invent ingredients that aren't there.
+- Make each sentence of the method one step. Split a long run of "and then" into one step for each action.
+- List an ingredient that is only mentioned in the method just as they named it, with nothing added.
+- Steps that only prepare equipment ("Preheat the oven", "Grease a pan") use no ingredients and no earlier steps.
+- For every other step, list which ingredients it adds and which earlier step's result it continues with. This builds a diagram of the recipe, so be precise: an ingredient belongs to the step where it first goes in.
+- Stories and tips about the recipe go in "notes".
+- When an amount, temperature or time was not said, don't fill it in and don't call it "uncertain". Mark it with "amountMissing" or "question", so the family can answer.
+- Only ask about things the recipe can't be cooked without. Most steps need no question.
+- If it is not a recipe, set "isRecipe" to false and return empty text and lists.`;
+
+/** The photos or the words hold something else, or nothing that can be made out. */
 export class NotARecipe extends Error {
   constructor() {
-    super("no recipe in these photos");
+    super("no recipe in this");
   }
 }
 
 type Hints = Parameters<typeof findMissing>[1];
 
 async function parseRecipe(input: {
-  images: { data: Uint8Array; mediaType: string }[];
+  images?: { data: Uint8Array; mediaType: string }[];
+  transcript?: string;
   knownPeople: string[];
   signal?: AbortSignal;
 }): Promise<{ draft: RecipeDraft; hints: Hints }> {
   const content: Extract<ModelMessage, { role: "user" }>["content"] = [];
-  for (const img of input.images) {
+  for (const img of input.images ?? []) {
     content.push({ type: "file", mediaType: img.mediaType, data: img.data });
   }
+  if (input.transcript !== undefined) content.push({ type: "text", text: `<said>\n${input.transcript}\n</said>` });
   content.push({
     type: "text",
     text:
@@ -115,7 +135,7 @@ async function parseRecipe(input: {
 
   const { output } = await generateText({
     model: PARSE_MODEL,
-    system: INSTRUCTIONS,
+    system: input.transcript === undefined ? INSTRUCTIONS : SPOKEN,
     messages: [{ role: "user", content }],
     output: Output.object({ schema: aiRecipeSchema }),
     abortSignal: input.signal,
@@ -157,6 +177,13 @@ export async function scanRecipe(images: Photo[], knownPeople: string[], signal:
   ]);
   const checked = second === null ? { draft, warnings: [READ_ONCE] } : crossCheck(draft, second);
   return { ...checked, missing: findMissing(checked.draft, hints) };
+}
+
+/** Turns what someone said into a recipe, and lists what they left out. */
+export async function recipeFromSpeech(transcript: string, knownPeople: string[], signal: AbortSignal): Promise<{ draft: RecipeDraft; missing: MissingInfo }> {
+  await needKey();
+  const { draft, hints } = await parseRecipe({ transcript, knownPeople, signal });
+  return { draft, missing: findMissing(draft, hints) };
 }
 
 /** Other words to search for when nothing matched, like "something cozy" → stew, soup. Throws if the AI is off or slow. */
