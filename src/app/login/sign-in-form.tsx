@@ -9,13 +9,13 @@ import { CheckboxRow } from "@/components/ui/checkbox";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
-const ERRORS: Partial<Record<NonNullable<SignInState["problem"]>, string>> = {
+const PHONE_ERRORS: Partial<Record<NonNullable<SignInState["problem"]>, string>> = {
   "not-a-number": "Enter all 10 digits. Outside the US, start with + and the country code.",
   "not-on-list": "This number isn’t on the family list.",
 };
 
 export function SignInForm({ next }: { next: string }) {
-  const [{ phone, remember, problem }, action, pending] = useActionState<SignInState, FormData>(signIn, {
+  const [{ phone, remember, askPassword, problem }, action, pending] = useActionState<SignInState, FormData>(signIn, {
     phone: "",
     remember: true,
   });
@@ -23,9 +23,14 @@ export function SignInForm({ next }: { next: string }) {
     <>
       <form action={action} className="mt-8 rounded-xl border border-input p-5 text-left shadow-xs sm:p-8">
         <input type="hidden" name="next" value={next} />
-        <Field label="Phone number" error={problem && ERRORS[problem]}>
+        <Field label="Phone number" error={problem && PHONE_ERRORS[problem]}>
           <Input name="phone" type="tel" autoComplete="tel" placeholder="(555) 555-0123" required defaultValue={phone} />
         </Field>
+        {askPassword && (
+          <Field label="Password" error={problem === "wrong-password" && "That password isn’t right."} className="mt-[1em]">
+            <Input name="password" type="password" autoComplete="current-password" required autoFocus />
+          </Field>
+        )}
         <div className="my-2">
           <CheckboxRow key={String(remember)} name="remember" defaultChecked={remember}>
             Keep me signed in on this device

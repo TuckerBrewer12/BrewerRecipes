@@ -28,6 +28,22 @@ test("not on the family list", async ({ page, picture }) => {
   await picture("sign-in-not-on-list");
 });
 
+test("a member with a password", async ({ page, picture }) => {
+  await page.goto("/login");
+  await tryNumber(page, "(555) 555-0106");
+  await expect(page.getByLabel("Password")).toBeFocused();
+  await picture("sign-in-password");
+
+  await page.getByLabel("Password").fill("not the password");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByText("That password isn’t right.")).toBeVisible();
+  await picture("sign-in-wrong-password");
+
+  await page.getByLabel("Password").fill("made-up password");
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page).toHaveURL("/");
+});
+
 test("too many tries", async ({ page, picture }) => {
   await page.goto("/login");
   // Ten wrong numbers, then the one that is refused.
