@@ -9,7 +9,7 @@ import { RecipePicker } from "@/components/feed/recipe-picker";
 import { MEAL, usePhotos } from "@/components/scan/use-photos";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
+import { CheckboxRow } from "@/components/ui/checkbox";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { PhotoGrid } from "@/components/ui/photos";
@@ -140,13 +140,9 @@ export function MealForm({ memberId, recipes, chosen, post }: { memberId: string
       <RecipePicker recipes={recipes} chosen={made} search={search} onSearch={setSearch} onChange={setMade} onAddFirst={(href) => void addFirst(href)} />
 
       {!post && (
-        <label className="flex min-h-[48px] cursor-pointer items-start gap-[0.75em] leading-[1.45]">
-          <Checkbox className="mt-[0.1em]" checked={logCook} onCheckedChange={(on) => setLogCook(on === true)} />
-          <span>
-            <span className="font-medium">Log this as a cook</span>
-            <span className="block text-sm text-muted-foreground">Adds it to each recipe’s cook log.</span>
-          </span>
-        </label>
+        <CheckboxRow checked={logCook} onCheckedChange={(on) => setLogCook(on === true)}>
+          <span className="font-medium">Log this as a cook</span>
+        </CheckboxRow>
       )}
 
       <div className="flex flex-col gap-[0.5em] sm:flex-row-reverse">

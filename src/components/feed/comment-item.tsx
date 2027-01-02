@@ -34,7 +34,6 @@ export function CommentItem({ comment, canDelete }: { comment: Comment; canDelet
             open={asking}
             onOpenChange={setAsking}
             what="comment"
-            description="It will be gone for good."
             onDelete={() => deleteComment(comment.id)}
           />
         </>

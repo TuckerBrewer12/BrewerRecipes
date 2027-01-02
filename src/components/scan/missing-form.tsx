@@ -14,19 +14,18 @@ import { Textarea } from "@/components/ui/textarea";
 import type { RecipeDraft } from "@/lib/models";
 import { applyAnswers, type DetailField, type MissingAnswers, type MissingInfo } from "@/lib/recipe/missing";
 
-const DETAILS: Record<DetailField, { question: string; why?: string; label: string; placeholder: string }> = {
-  title: { question: "What is this recipe called?", why: "There’s no title on the card.", label: "Title", placeholder: "Espresso Brownies" },
-  ownerName: { question: "Whose recipe is it?", why: "There’s no name on the card.", label: "Person", placeholder: "" },
+const DETAILS: Record<DetailField, { question: string; label: string; placeholder: string }> = {
+  title: { question: "What is this recipe called?", label: "Title", placeholder: "Espresso Brownies" },
+  ownerName: { question: "Whose recipe is it?", label: "Person", placeholder: "" },
   makes: { question: "How much does it make?", label: "Makes", placeholder: "One 8×8 pan, or 12 cookies" },
   prepTime: { question: "How long is the prep?", label: "Prep", placeholder: "15 min" },
   cookTime: { question: "How long does it cook?", label: "Cook", placeholder: "30–40 min" },
 };
 
-function Question({ ask, why, children }: { ask: string; why: string; children: React.ReactNode }) {
+function Question({ ask, children }: { ask: string; children: React.ReactNode }) {
   return (
     <section className="border-t pt-[1.25em]">
-      <h2 className="leading-[1.4] font-medium">{ask}</h2>
-      <p className="mt-[0.15em] mb-[0.6em] text-sm text-muted-foreground">{why}</p>
+      <h2 className="mb-[0.6em] leading-[1.4] font-medium">{ask}</h2>
       {children}
     </section>
   );
@@ -73,11 +72,7 @@ export function MissingForm({
             {heard ? "See what we heard" : "Look at the card"}
           </Button>
         </DialogTrigger>
-        <DialogContent
-          title={heard ? "What we heard" : "The card"}
-          description={heard ? "Everything you said, as it was written down." : "Zoom in, then move the photo around."}
-          className="sm:max-w-[44em]"
-        >
+        <DialogContent title={heard ? "What we heard" : "The card"} className="sm:max-w-[44em]">
           {heard ? <p className="max-h-[50vh] overflow-y-auto whitespace-pre-line">{heard}</p> : <PhotoViewer urls={photoUrls ?? []} />}
           <DialogFooter>
             <DialogClose asChild>
@@ -88,10 +83,10 @@ export function MissingForm({
       </Dialog>
 
       {missing.details.map((field) => {
-        const { question, why, label, placeholder } = DETAILS[field];
+        const { question, label, placeholder } = DETAILS[field];
         const value = answers.details[field] ?? "";
         return (
-          <Question key={field} ask={question} why={heard ? "You didn’t say." : (why ?? "The card doesn’t say.")}>
+          <Question key={field} ask={question}>
             {field === "ownerName" ? (
               <PersonSelect label={label} people={people} value={value} onChange={(name) => setDetail(field, name)} />
             ) : (
@@ -108,7 +103,7 @@ export function MissingForm({
         if (!ingredient) return null;
         const answer = answers.ingredients[key];
         return (
-          <Question key={key} ask={`How much ${ingredient.name}?`} why={heard ? "You didn’t say an amount." : "It’s on the card with no amount."}>
+          <Question key={key} ask={`How much ${ingredient.name}?`}>
             <div className="grid grid-cols-2 gap-[0.75em]">
               <Field label="Amount" className="min-w-0">
                 <Input value={answer?.quantity ?? ""} autoComplete="off" onChange={(e) => setAmount(key, ingredient.unit, { quantity: e.target.value })} />
@@ -128,7 +123,7 @@ export function MissingForm({
         const at = draft.steps.findIndex((s) => s.key === key);
         if (at < 0) return null;
         return (
-          <Question key={key} ask={question} why={`Step ${at + 1} doesn’t say. Add it to the step below.`}>
+          <Question key={key} ask={question}>
             <Field label={`Step ${at + 1}`}>
               <Textarea
                 rows={2}

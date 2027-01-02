@@ -30,7 +30,7 @@ export function RecipeFilters(props: { q?: string; sort?: string; owner?: string
           Filters{on > 0 && ` (${on})`}
         </Button>
       </DialogTrigger>
-      <DialogContent title="Filters" description="Choose which recipes to show.">
+      <DialogContent title="Filters">
         <Form action="/recipes" onSubmit={() => setOpen(false)} className="flex flex-col gap-[1.25em]">
           {q && <input type="hidden" name="q" value={q} />}
           <Field label="Sort by">

@@ -12,14 +12,12 @@ export function DeleteDialog({
   open,
   onOpenChange,
   what,
-  description,
   onDelete,
   onDeleted,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   what: "post" | "comment";
-  description: string;
   onDelete: () => Promise<Done>;
   onDeleted?: () => void;
 }) {
@@ -37,7 +35,7 @@ export function DeleteDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title={`Delete this ${what}?`} description={description}>
+      <DialogContent title={`Delete this ${what}?`}>
         {failed && <Alert kind="error" title={`We couldn’t delete this ${what}. Try again.`} />}
         <DialogFooter>
           <DialogClose asChild>

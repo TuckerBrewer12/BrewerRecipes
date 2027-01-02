@@ -54,10 +54,7 @@ export function MemberRow({
                 Remove
               </Button>
             </DialogTrigger>
-            <DialogContent
-              title={`Remove ${member.name}?`}
-              description="They’ll be signed out and can’t sign back in. Their recipes, posts and comments stay on the site."
-            >
+            <DialogContent title={`Remove ${member.name}?`}>
               <DialogFooter>
                 <DialogClose asChild>
                   <Button variant="outline">Keep</Button>

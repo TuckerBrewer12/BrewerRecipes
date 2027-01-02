@@ -20,15 +20,12 @@ export default async function CookLogPage({ searchParams }: PageProps<"/cook-log
 
   return (
     <div className="mx-auto flex max-w-[712px] flex-col gap-[1.25em]">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-[-0.015em]">Cook log</h1>
-        <p className="mt-[0.4em] text-muted-foreground">What everyone has been making.</p>
-      </div>
+      <h1 className="text-2xl font-semibold tracking-[-0.015em]">Cook log</h1>
       {cooks.length > 0 ? (
         <CookList cooks={cooks} who />
       ) : (
         <div className="py-[3em]">
-          <Empty icon={BookIcon} title="No cooks yet" description="Press “I made this” on a recipe, or share a meal, and it will show up here.">
+          <Empty icon={BookIcon} title="No cooks yet">
             <Button asChild className="max-sm:w-full sm:order-last">
               <Link href="/recipes">Browse recipes</Link>
             </Button>

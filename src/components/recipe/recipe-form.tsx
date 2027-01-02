@@ -72,7 +72,7 @@ export function RecipeForm({
   copyOf?: string;
   /** Links to the photos already saved with it, to look at while changing it. */
   cards?: string[];
-  onSaved: (title: string, id: string) => void;
+  onSaved: (id: string) => void;
 }) {
   const router = useRouter();
   const [draft, setDraft] = useState<RecipeDraft>(() => ({ ...initial, ingredients: headingsOnce(initial.ingredients) }));
@@ -136,7 +136,7 @@ export function RecipeForm({
     const sent = editing && openedAt ? saveRecipeChanges(current(), { id: editing.id, openedAt }) : saveNewRecipe(current(), copyOf);
     const result = await sent.catch(() => ({ error: FAILED }) as Submitted);
     setSaving(false);
-    if (result.id) return onSaved(draft.title.trim(), result.id);
+    if (result.id) return onSaved(result.id);
     flushSync(() => {
       if (result.newer) setNewer(result.newer);
       else if (result.deleted) setError("Someone deleted it while you were editing. An admin can bring it back.");
@@ -179,7 +179,6 @@ export function RecipeForm({
       <div ref={top} className="scroll-mt-4 empty:hidden">
         {needsTitle && (
           <Alert kind="error" title="Add a title before saving">
-            <p>Everything else is ready. Nothing has been lost.</p>
             <Button type="button" variant="outline" className="mt-3" onClick={() => title.current?.focus()}>
               Go to title
             </Button>
@@ -270,7 +269,7 @@ export function RecipeForm({
               <Field label="Tags">
                 <Input value={tags} autoComplete="off" onChange={(e) => setTags(e.target.value)} />
               </Field>
-              <p className="mt-[0.4em] text-sm text-muted-foreground">Optional. Separate with commas.</p>
+              <p className="mt-[0.4em] text-sm text-muted-foreground">Separate with commas.</p>
             </div>
             {initial.source && text("source", "Where it came from", "")}
           </section>
@@ -300,8 +299,7 @@ export function RecipeForm({
           </section>
 
           <section>
-            <h2 className="text-lg leading-[1.3] font-semibold">Steps</h2>
-            <p className="mt-[0.2em] mb-[0.6em] text-sm text-muted-foreground">“Uses” builds the grid view</p>
+            <h2 className="mb-[0.5em] text-lg leading-[1.3] font-semibold">Steps</h2>
             {draft.steps.map((step, at) => (
               <StepRow
                 key={step.key}
@@ -335,7 +333,6 @@ export function RecipeForm({
                 onChange={(e) => set({ notes: e.target.value })}
               />
             </Field>
-            <p className="mt-[0.4em] text-sm text-muted-foreground">Optional. Shown under the steps on the recipe page.</p>
           </section>
 
           <div className="flex flex-col-reverse gap-[0.5em] border-t pt-[1.25em] sm:flex-row sm:justify-end">
@@ -348,14 +345,7 @@ export function RecipeForm({
       </div>
 
       <Dialog open={leaving} onOpenChange={setLeaving}>
-        <DialogContent
-          title={editing ? "Discard your changes?" : copyOf ? "Discard this copy?" : "Discard this recipe?"}
-          description={
-            editing
-              ? "The recipe will stay as it was before you opened it."
-              : `It hasn’t been saved yet, so ${photos ? "the photos and " : ""}everything you typed will be gone.`
-          }
-        >
+        <DialogContent title={editing ? "Discard your changes?" : copyOf ? "Discard this copy?" : "Discard this recipe?"}>
           <div className="flex flex-col gap-[0.5em] sm:flex-row-reverse">
             <DialogClose asChild>
               <Button type="button">Keep editing</Button>
@@ -367,7 +357,7 @@ export function RecipeForm({
         </DialogContent>
       </Dialog>
       <Dialog open={saving}>
-        <DialogContent title="Saving your recipe" description="This only takes a moment.">
+        <DialogContent title="Saving your recipe">
           <Working>{editing ? `Saving ${draft.title.trim()}` : `Adding ${draft.title.trim()} to the library`}</Working>
         </DialogContent>
       </Dialog>

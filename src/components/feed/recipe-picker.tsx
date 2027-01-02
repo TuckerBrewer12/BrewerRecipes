@@ -92,8 +92,7 @@ export function RecipePicker({
 
       {words.length > 0 && found.length === 0 && (
         <div className="mt-[0.75em] rounded-xl border border-input p-[16px]">
-          <p className="font-medium wrap-anywhere">“{search.trim()}” isn’t on the site yet</p>
-          <p className="mt-[0.2em] mb-[0.75em] text-sm text-muted-foreground">Add the recipe now and come back, or post without it.</p>
+          <p className="mb-[0.75em] font-medium wrap-anywhere">“{search.trim()}” isn’t on the site yet</p>
           <div className="flex flex-col gap-[0.5em] sm:flex-row">
             <Button type="button" variant="outline" onClick={() => onAddFirst("/recipes/new/scan")}>
               <CameraIcon aria-hidden />
@@ -104,7 +103,6 @@ export function RecipePicker({
               Type it in
             </Button>
           </div>
-          <p className="mt-[0.75em] text-sm text-muted-foreground">Your photos and caption will be waiting here.</p>
         </div>
       )}
     </div>

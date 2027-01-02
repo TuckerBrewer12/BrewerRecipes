@@ -27,7 +27,7 @@ type Stage =
   | { at: "failed"; problem: Problem }
   | { at: "missing"; draft: RecipeDraft; missing: MissingInfo; heard: string }
   | { at: "review"; draft: RecipeDraft; heard: string }
-  | { at: "saved"; title: string; id: string };
+  | { at: "saved"; id: string };
 
 const NOT_SENT: Problem = { title: "We couldn’t send your recording", text: "Check your connection and try again. Your recording is still here.", again: true };
 const NOT_WRITTEN: Problem = { title: "We couldn’t write this down", text: "Something went wrong on our side. Your recording is still here, so you can try again.", again: true };
@@ -190,7 +190,7 @@ export function ReadAloud({ people }: { people: string[] }) {
         <div role="status" className="flex flex-col items-center gap-[1.25em]">
           <Spinner className="size-[3.5em]" />
           <h1 className="text-2xl font-semibold tracking-[-0.015em]">Writing it down</h1>
-          <p className="text-muted-foreground">Turning what you said into a recipe. This takes about 20 seconds.</p>
+          <p className="text-muted-foreground">This takes about 20 seconds.</p>
         </div>
         <Button asChild variant="outline" className="w-full">
           <Link href="/recipes/new">Cancel</Link>
@@ -235,7 +235,7 @@ export function ReadAloud({ people }: { people: string[] }) {
     );
   }
 
-  if (stage.at === "saved") return <RecipeSaved id={stage.id} title={stage.title} again="Read another recipe" onAgain={() => void listen()} />;
+  if (stage.at === "saved") return <RecipeSaved id={stage.id} again="Read another recipe" onAgain={() => void listen()} />;
 
   return (
     <RecipeForm
@@ -248,7 +248,7 @@ export function ReadAloud({ people }: { people: string[] }) {
           Look it over before saving. Anything marked <b className="font-semibold">Check</b> was hard to hear.
         </Alert>
       }
-      onSaved={(title, id) => setStage({ at: "saved", title, id })}
+      onSaved={(id) => setStage({ at: "saved", id })}
     />
   );
 }

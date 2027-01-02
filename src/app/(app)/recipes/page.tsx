@@ -100,7 +100,7 @@ export default async function RecipesPage(props: PageProps<"/recipes">) {
               )}
             </Empty>
           ) : (
-            <Empty icon={BookOpenIcon} title="No recipes yet" description="The family’s recipes will show up here." />
+            <Empty icon={BookOpenIcon} title="No recipes yet" />
           )}
         </div>
       )}

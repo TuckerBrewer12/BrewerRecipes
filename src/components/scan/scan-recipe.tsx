@@ -23,11 +23,11 @@ type Review = { at: "review"; draft: RecipeDraft; readFrom?: string; warnings?: 
 
 type Stage =
   | { at: "add" }
-  | { at: "working"; title: string; text: string; back?: Review }
+  | { at: "working"; title: string; text?: string; back?: Review }
   | { at: "failed"; problem: Problem; back?: Review }
   | { at: "missing"; draft: RecipeDraft; missing: MissingInfo; readFrom: string; warnings: string[] }
   | Review
-  | { at: "saved"; title: string; id: string };
+  | { at: "saved"; id: string };
 
 const NOT_SENT: Problem = { title: "We couldn’t send your photos", text: "Check your connection and try again. Your photos are still here." };
 const UNREADABLE: Problem = { title: "We couldn’t read this recipe", text: "The photo may be blurry, dark or cut off. Your photos are still here." };
@@ -58,7 +58,7 @@ export function ScanRecipe({ people }: { people: string[] }) {
   useEffect(() => () => running.current?.abort(), []);
 
   /** Sends the photos, then does the next thing with them, unless the person cancels. */
-  async function withPhotos(working: Problem, next: (paths: string[], signal: AbortSignal) => Promise<Stage>, back?: Review) {
+  async function withPhotos(working: { title: string; text?: string }, next: (paths: string[], signal: AbortSignal) => Promise<Stage>, back?: Review) {
     const control = new AbortController();
     running.current = control;
     setStage({ at: "working", ...working, back });
@@ -71,7 +71,7 @@ export function ScanRecipe({ people }: { people: string[] }) {
 
   const read = (back?: Review) =>
     withPhotos(
-      { title: `Reading ${count}`, text: "This can take a minute or so. Keep this page open. Nothing is added to the site until you save." },
+      { title: `Reading ${count}`, text: "This can take a minute or so. Keep this page open." },
       async (paths, signal) => {
         const res = await fetch("/api/scan", {
           method: "POST",
@@ -88,7 +88,7 @@ export function ScanRecipe({ people }: { people: string[] }) {
     );
 
   const typeItIn = () =>
-    withPhotos({ title: "Keeping your photos", text: "They’ll be saved with the recipe." }, async (paths) => ({
+    withPhotos({ title: "Keeping your photos" }, async (paths) => ({
       at: "review",
       draft: { ...emptyDraft(), originalImagePaths: paths },
     }));
@@ -106,7 +106,7 @@ export function ScanRecipe({ people }: { people: string[] }) {
         <Working>
           <h1 className="text-2xl font-semibold tracking-[-0.015em]">{stage.title}</h1>
         </Working>
-        <p className="text-muted-foreground">{stage.text}</p>
+        {stage.text && <p className="text-muted-foreground">{stage.text}</p>}
         <PhotoGrid photos={photos} />
         <Button type="button" variant="outline" className="sm:self-start" onClick={cancel}>
           Cancel
@@ -161,7 +161,6 @@ export function ScanRecipe({ people }: { people: string[] }) {
     return (
       <RecipeSaved
         id={stage.id}
-        title={stage.title}
         again="Scan another recipe"
         onAgain={() => {
           clear();
@@ -183,7 +182,7 @@ export function ScanRecipe({ people }: { people: string[] }) {
         onReadAgain: (draft) => void read({ ...stage, draft }),
       }}
       notice={stage.readFrom && stage.warnings && <ReadNotice count={stage.readFrom} warnings={stage.warnings} />}
-      onSaved={(title, id) => setStage({ at: "saved", title, id })}
+      onSaved={(id) => setStage({ at: "saved", id })}
     />
   );
 }

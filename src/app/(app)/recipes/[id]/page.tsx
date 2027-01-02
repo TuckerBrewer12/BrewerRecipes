@@ -54,21 +54,17 @@ export default async function RecipePage(props: PageProps<"/recipes/[id]">) {
     <article className="-mt-6 sm:-mt-4">
       {just === "edited" && (
         <JustDone>
-          <Alert kind="success" title="Your changes are saved">
-            Everyone in the family sees the new version.
-          </Alert>
+          <Alert kind="success" title="Your changes are saved" />
         </JustDone>
       )}
       {just === "copied" && (
         <JustDone>
-          <Alert kind="success" title="Your copy is saved">
-            It’s in the library for everyone to see.
-          </Alert>
+          <Alert kind="success" title="Your copy is saved" />
         </JustDone>
       )}
       {myCook && (
         <JustDone key={myCook}>
-          <CookAdded cookId={myCook} recipe={{ id: recipe.id, title: recipe.title }} times={recipe.timesMade} />
+          <CookAdded cookId={myCook} recipeId={recipe.id} />
         </JustDone>
       )}
       <nav aria-label="Breadcrumb" className="flex items-center gap-[0.35em] text-sm text-muted-foreground print:hidden">

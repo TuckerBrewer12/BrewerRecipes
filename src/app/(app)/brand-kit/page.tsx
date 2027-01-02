@@ -134,7 +134,7 @@ export default function BrandKitPage() {
       <Section title="Alerts">
         <div className="grid gap-5 md:grid-cols-2">
           <Alert title="Read from 2 photos">Look it over before saving.</Alert>
-          <Alert kind="success" title="Recipe saved">Espresso Brownies is in the library for everyone to see.</Alert>
+          <Alert kind="success" title="Recipe saved" />
           <Alert kind="warning" title="3 things to check">Some amounts were hard to read on the card.</Alert>
           <Alert kind="error" title="We couldn’t save this recipe">
             <p>Your changes are still here. Check your connection and try again.</p>
@@ -149,7 +149,7 @@ export default function BrandKitPage() {
             <DialogTrigger asChild>
               <Button variant="outline">Open the delete dialog</Button>
             </DialogTrigger>
-            <DialogContent title="Delete this post?" description="The photos, caption and comments will be gone for good.">
+            <DialogContent title="Delete this post?">
               <DialogFooter>
                 <DialogClose asChild>
                   <Button variant="outline">Keep it</Button>
@@ -183,11 +183,7 @@ export default function BrandKitPage() {
         <div className="grid gap-8 md:grid-cols-2">
           <Working>Reading 2 photos</Working>
           <Progress label="Uploading photo 2 of 2" percent={60} />
-          <Empty
-            icon={CameraIcon}
-            title="Nothing shared yet"
-            description="Post a photo of something you cooked, and the whole family will see it here."
-          >
+          <Empty icon={CameraIcon} title="Nothing shared yet">
             <Button>
               <PlusIcon aria-hidden />
               Share a meal

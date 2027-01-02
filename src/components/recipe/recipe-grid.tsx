@@ -114,7 +114,6 @@ function Wide({ layout, input }: ViewProps) {
           ))}
         </div>
       </div>
-      <p className="mt-[0.75em] text-sm text-muted-foreground">Read left to right. Each step combines everything it spans.</p>
     </div>
   );
 }
