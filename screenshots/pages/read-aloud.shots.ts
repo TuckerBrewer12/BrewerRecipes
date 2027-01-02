@@ -3,14 +3,16 @@ import type { Page } from "@playwright/test";
 import type { VoiceAnswer } from "../../src/lib/voice";
 import { expect, test } from "../test";
 
-// A made-up recipe. The microphone is silent, and the answers below stand in for the AI.
-const SAID = "Buttermilk biscuits. Some flour and three quarters of a cup of cold buttermilk. Stir it with a fork, then bake until golden.";
+// The family's ice cream card, read aloud. The microphone is silent, and the answers below stand in for the AI.
+const SAID =
+  "Ice cream. Rock salt, 4 cups sugar, 2 cans Eagle Brand sweetened condensed milk, 1 gallon milk, 12 eggs, a pinch of salt and 2 teaspoons vanilla. " +
+  "Whip everything without the milk. Put half the milk, mix, put half the milk, mix.";
 
 const ANSWER: VoiceAnswer = {
   draft: {
-    title: "Buttermilk Biscuits",
+    title: "Ice Cream",
     ownerName: "",
-    category: "Bread",
+    category: "Dessert",
     tags: [],
     makes: "",
     prepTime: "",
@@ -18,16 +20,21 @@ const ANSWER: VoiceAnswer = {
     source: "",
     notes: "",
     ingredients: [
-      { key: "flour", quantity: "", unit: "", name: "flour", note: "" },
-      { key: "milk", quantity: "3/4", unit: "cup", name: "buttermilk", note: "cold" },
+      { key: "rock-salt", quantity: "", unit: "", name: "rock salt", note: "" },
+      { key: "sugar", quantity: "4", unit: "cups", name: "sugar", note: "" },
+      { key: "condensed", quantity: "2", unit: "cans", name: "sweetened condensed milk", brand: "Eagle Brand", note: "" },
+      { key: "milk", quantity: "1", unit: "gallon", name: "milk", note: "" },
+      { key: "eggs", quantity: "12", unit: "", name: "eggs", note: "" },
+      { key: "salt", quantity: "1", unit: "pinch", name: "salt", note: "" },
+      { key: "vanilla", quantity: "2", unit: "tsp", name: "vanilla", note: "" },
     ],
     steps: [
-      { key: "mix", text: "Stir it with a fork.", uses: ["flour", "milk"] },
-      { key: "bake", text: "Bake until golden.", uses: ["mix"] },
+      { key: "whip", text: "Whip everything without the milk.", uses: ["sugar", "condensed", "eggs", "salt", "vanilla"] },
+      { key: "milk-in", text: "Put half the milk, mix, put half the milk, mix.", uses: ["whip", "milk"] },
     ],
     originalImagePaths: [],
   },
-  missing: { details: ["ownerName"], ingredients: ["flour"], steps: [] },
+  missing: { details: ["ownerName"], ingredients: ["rock-salt"], steps: [] },
 };
 
 /** A microphone that hums, or that the browser blocks. */
