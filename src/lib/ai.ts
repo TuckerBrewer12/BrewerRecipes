@@ -6,6 +6,7 @@ import { z } from "zod";
 import { hasKey } from "@/lib/keys";
 import { crossCheck, type CrossCheck } from "@/lib/recipe/crosscheck";
 import { CATEGORIES, newKey, type RecipeDraft } from "@/lib/models";
+import { findMissing, type MissingInfo } from "@/lib/recipe/missing";
 
 const PARSE_MODEL = anthropic(process.env.SCAN_MODEL || "claude-sonnet-5-6");
 // A different model on purpose: two readers rarely misread the same word the same way.
@@ -18,7 +19,8 @@ async function needKey() {
 }
 
 const aiRecipeSchema = z.object({
-  title: z.string().describe("Recipe title. Make a short sensible one if the card has none."),
+  isRecipe: z.boolean().describe("False if the photos are not a recipe, or none of it can be read."),
+  title: z.string().describe("Recipe title as written. Empty if the card has none."),
   ownerName: z
     .string()
     .nullable()
@@ -36,26 +38,35 @@ const aiRecipeSchema = z.object({
       section: z.string().nullable().describe("Section heading this ingredient sits under, e.g. 'For the crust'. Null if none."),
       quantity: z.string().describe("Amount exactly as written: '1/4', '1 1/2', '2-3'. Empty if none."),
       unit: z.string().describe("Unit as written: 'cup', 'tsp', 'T', 'oz', 'large'. Empty if none."),
-      name: z.string().describe("The ingredient without its brand: 'cocoa powder', not 'Hershey's cocoa powder'."),
+      name: z.string().describe("The ingredient without its brand: 'cocoa powder', not 'Hershey's cocoa powder'. Keep words written before it: 'cold buttermilk', 'chopped pecans', 'ripe bananas'."),
       brand: z.string().nullable().describe("Brand named on the line, e.g. 'Hershey's' or 'Crisco'. Null if none."),
-      note: z.string().describe("Anything else on the line: 'softened', 'or very strong coffee'. Empty if none."),
+      note: z.string().describe("Words written after the ingredient on its line: 'softened', 'or very strong coffee'. Only words from the card, never an explanation. Empty if none."),
       originalText: z.string().describe("The whole ingredient line exactly as written."),
       uncertain: z
         .string()
         .nullable()
         .describe("If any part of this line was hard to read or ambiguous, say what in a few words. Otherwise null."),
+      amountMissing: z
+        .boolean()
+        .describe("True if the card gives no amount and a cook would need one. False for 'to taste', garnishes and greasing a pan."),
     }),
   ),
   steps: z.array(
     z.object({
-      text: z.string().describe("One action per step, in plain words. Split run-on paragraphs into separate steps."),
+      text: z.string().describe("One sentence from the card, in the card's own words."),
       usesIngredients: z
         .array(z.number().int())
         .describe("0-based indexes of the ingredients this step adds or works on."),
       usesSteps: z
         .array(z.number().int())
         .describe("0-based indexes of earlier steps whose result this step continues with. Usually the previous step."),
-      uncertain: z.string().nullable(),
+      uncertain: z.string().nullable().describe("What was hard to read in this step, in a few words. Otherwise null."),
+      question: z
+        .string()
+        .nullable()
+        .describe(
+          "If the step leaves out something a cook needs and the card doesn't say it anywhere, one short question asking for it, e.g. 'What oven temperature, and for how long?'. Otherwise null.",
+        ),
     }),
   ),
 });
@@ -65,19 +76,33 @@ The input is a photo of a recipe card or cookbook page (possibly handwritten, po
 
 Rules:
 - Copy quantities and units exactly as written. Do not convert or round.
-- Keep the family's wording for step text, but split long paragraphs into one action per step.
+- Use the card's own words everywhere, in the order they are written. Don't explain, reword, expand short forms or add words.
+- Make each sentence of the method one step. Don't split a sentence or join two.
+- If the card only brackets ingredients with a word such as "cream" or "sift together", make that a step in those words, and list the bracketed ingredients it uses.
+- List an ingredient that is only mentioned in the method just as the method names it, with nothing added.
 - Steps that only prepare equipment ("Preheat the oven", "Grease a pan") use no ingredients and no earlier steps.
 - For every other step, list which ingredients it adds and which earlier step's result it continues with. This builds a diagram of the recipe, so be precise: an ingredient belongs to the step where it first goes in.
 - The card may be in cursive. Read fractions, "T" (tablespoon) against "t" (teaspoon), and 1 against 7 with extra care, and use the rest of the recipe to settle a word.
 - Keep words that are crossed out on the card out of the recipe. Include corrections written over or beside them.
 - If something is unreadable or ambiguous, make your best guess and explain briefly in "uncertain". Never invent ingredients that aren't there.
-- If the photos are not a recipe, return a title of "Not a recipe" and empty lists.`;
+- When an amount, temperature or time is simply not on the card, don't fill it in and don't call it "uncertain". Mark it with "amountMissing" or "question", so the family can answer.
+- Only ask about things the recipe can't be cooked without. Most steps need no question.
+- If the photos are not a recipe, set "isRecipe" to false and return empty text and lists.`;
+
+/** The photos show something else, or nothing on them can be read. */
+export class NotARecipe extends Error {
+  constructor() {
+    super("no recipe in these photos");
+  }
+}
+
+type Hints = Parameters<typeof findMissing>[1];
 
 async function parseRecipe(input: {
   images: { data: Uint8Array; mediaType: string }[];
   knownPeople: string[];
   signal?: AbortSignal;
-}): Promise<RecipeDraft> {
+}): Promise<{ draft: RecipeDraft; hints: Hints }> {
   const content: Extract<ModelMessage, { role: "user" }>["content"] = [];
   for (const img of input.images) {
     content.push({ type: "file", mediaType: img.mediaType, data: img.data });
@@ -96,6 +121,7 @@ async function parseRecipe(input: {
     abortSignal: input.signal,
   });
 
+  if (!output.isRecipe || output.ingredients.length + output.steps.length === 0) throw new NotARecipe();
   return toDraft(output);
 }
 
@@ -117,18 +143,20 @@ async function transcribeCard(images: Photo[], signal?: AbortSignal): Promise<st
 
 export const READ_ONCE = "This one was only read once, so check it closely against the photo.";
 
-/** Reads the photos twice, at the same time, with two models, and flags every disagreement. */
-export async function scanRecipe(images: Photo[], knownPeople: string[], signal: AbortSignal = AbortSignal.timeout(45_000)): Promise<CrossCheck> {
+export type Scan = CrossCheck & { missing: MissingInfo };
+
+/** Reads the photos twice, at the same time, with two models. Flags every disagreement, and lists what the recipe leaves out. */
+export async function scanRecipe(images: Photo[], knownPeople: string[], signal: AbortSignal = AbortSignal.timeout(45_000)): Promise<Scan> {
   await needKey();
-  const [draft, second] = await Promise.all([
+  const [{ draft, hints }, second] = await Promise.all([
     parseRecipe({ images, knownPeople, signal }),
     transcribeCard(images, signal).catch((err) => {
       console.error("second reading failed", err);
       return null;
     }),
   ]);
-  if (second === null) return { draft, warnings: [READ_ONCE] };
-  return crossCheck(draft, second);
+  const checked = second === null ? { draft, warnings: [READ_ONCE] } : crossCheck(draft, second);
+  return { ...checked, missing: findMissing(checked.draft, hints) };
 }
 
 /** Other words to search for when nothing matched, like "something cozy" → stew, soup. Throws if the AI is off or slow. */
@@ -150,7 +178,7 @@ export async function suggestSearchTerms(q: string): Promise<string[]> {
   }
 }
 
-function toDraft(ai: z.infer<typeof aiRecipeSchema>): RecipeDraft {
+function toDraft(ai: z.infer<typeof aiRecipeSchema>): { draft: RecipeDraft; hints: Hints } {
   const ingredients = ai.ingredients.map((i) => ({
     key: newKey(),
     section: i.section,
@@ -172,7 +200,7 @@ function toDraft(ai: z.infer<typeof aiRecipeSchema>): RecipeDraft {
       ...s.usesSteps.filter((n) => n >= 0 && n < idx).map((n) => stepKeys[n]),
     ],
   }));
-  return {
+  const draft: RecipeDraft = {
     title: ai.title,
     ownerName: ai.ownerName ?? "",
     category: ai.category,
@@ -185,5 +213,12 @@ function toDraft(ai: z.infer<typeof aiRecipeSchema>): RecipeDraft {
     ingredients,
     steps,
     originalImagePaths: [],
+  };
+  return {
+    draft,
+    hints: {
+      ingredientsNeedingAmount: ingredients.filter((_, n) => ai.ingredients[n].amountMissing).map((i) => i.key),
+      stepQuestions: ai.steps.flatMap((s, n) => (s.question ? [{ key: stepKeys[n], question: s.question }] : [])),
+    },
   };
 }
