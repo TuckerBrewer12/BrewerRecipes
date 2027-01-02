@@ -2,14 +2,14 @@ import "server-only";
 
 import { env } from "@/lib/env";
 
-type Name = "ANTHROPIC_API_KEY" | "OPENAI_API_KEY";
+type Name = "ANTHROPIC_API_KEY";
 
 const KEEP = 5 * 60_000;
 const KEEP_MISSING = 5_000;
 const seen = new Map<Name, { at: number; found: boolean }>();
 const asking = new Map<Name, Promise<boolean>>();
 // Set where the app runs, so the backend is never asked.
-const own = new Set((["ANTHROPIC_API_KEY", "OPENAI_API_KEY"] as const).filter((n) => process.env[n]));
+const own = new Set((["ANTHROPIC_API_KEY"] as const).filter((n) => process.env[n]));
 
 async function ask(name: Name): Promise<boolean> {
   const before = seen.get(name)?.found ?? false;
