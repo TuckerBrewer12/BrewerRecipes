@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronRightIcon } from "lucide-react";
+import { ChevronRightIcon, PencilIcon } from "lucide-react";
 import { cache } from "react";
 
+import { JustDone } from "@/components/recipe/just-done";
 import { OriginalCard } from "@/components/recipe/original-card";
 import { PrintButton } from "@/components/recipe/print-button";
 import { NoPhoto } from "@/components/recipe/recipe-card";
 import { RecipeView } from "@/components/recipe/recipe-view";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { getRecipe } from "@/lib/recipe/get";
+import { mayChange } from "@/lib/recipe/remove";
 import { requireMember } from "@/lib/sign-in/current-member";
 
 const load = cache(getRecipe);
@@ -24,9 +28,10 @@ const day = (iso: string) =>
   new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: iso.length === 10 ? "UTC" : "America/New_York" });
 
 export default async function RecipePage(props: PageProps<"/recipes/[id]">) {
-  await requireMember();
+  const me = await requireMember();
   const recipe = await load((await props.params).id);
   if (!recipe) notFound();
+  const { just } = await props.searchParams;
 
   const byline = [
     `Added by ${recipe.uploader.name}`,
@@ -40,6 +45,13 @@ export default async function RecipePage(props: PageProps<"/recipes/[id]">) {
 
   return (
     <article className="-mt-6 sm:-mt-4">
+      {just === "edited" && (
+        <JustDone>
+          <Alert kind="success" title="Your changes are saved">
+            Everyone in the family sees the new version.
+          </Alert>
+        </JustDone>
+      )}
       <nav aria-label="Breadcrumb" className="flex items-center gap-[0.35em] text-sm text-muted-foreground print:hidden">
         <Link href="/recipes" className={crumb}>
           Recipes
@@ -85,6 +97,14 @@ export default async function RecipePage(props: PageProps<"/recipes/[id]">) {
             </dl>
           )}
           <div className="mt-[1.25em] flex flex-wrap gap-[0.5em] max-sm:*:flex-auto print:hidden">
+            {mayChange(recipe, me) && (
+              <Button asChild variant="outline">
+                <Link href={`/recipes/${recipe.id}/edit`}>
+                  <PencilIcon aria-hidden />
+                  Edit
+                </Link>
+              </Button>
+            )}
             <PrintButton />
           </div>
         </div>
