@@ -64,6 +64,16 @@ export function emptyDraft(ownerName = ""): RecipeDraft {
   };
 }
 
+const plain = (text: string) =>
+  text
+    .replace(/(?<![\p{L}'’])T(?!\p{L})/gu, "tbsp")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}/#]+/gu, " ")
+    .trim();
+
+/** Ignores capitals and punctuation, except that T is a tablespoon and t a teaspoon, and # is a pound. */
+export const sameWords = (a: string, b: string) => plain(a) === plain(b);
+
 export function ingredientLine(i: Pick<IngredientDraft, "quantity" | "unit" | "brand" | "name" | "note">) {
   return [i.quantity, i.unit, i.brand, i.name].filter(Boolean).join(" ") + (i.note ? `, ${i.note}` : "");
 }
