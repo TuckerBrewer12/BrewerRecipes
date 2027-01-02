@@ -1,6 +1,6 @@
 import "server-only";
 
-import { NotARecipe, scanRecipe, type Scan } from "@/lib/ai";
+import { NotARecipe, pickTags, scanRecipe, type Scan } from "@/lib/ai";
 import { peopleNames } from "@/lib/people";
 import { MAX_PHOTOS } from "@/lib/photo-limits";
 import { isOwnPhoto, photoUrls, readPhoto } from "@/lib/photos";
@@ -18,7 +18,7 @@ export async function scanPhotos(paths: string[], memberId: string): Promise<Sca
   try {
     const [photos, people, urls] = await Promise.all([Promise.all(paths.map(readPhoto)), peopleNames(), photoUrls(paths)]);
     const scan = await scanRecipe(photos, people, AbortSignal.timeout(READ_FOR_MS));
-    return { ...scan, draft: { ...scan.draft, originalImagePaths: paths }, photoUrls: urls };
+    return { ...scan, draft: { ...scan.draft, tags: await pickTags(scan.draft), originalImagePaths: paths }, photoUrls: urls };
   } catch (err) {
     if (err instanceof NotARecipe) return { reason: "not-a-recipe" };
     console.error("scan failed", err);
