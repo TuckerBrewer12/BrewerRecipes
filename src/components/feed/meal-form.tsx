@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { ImageIcon } from "lucide-react";
 
 import { editPost, sharePost } from "@/app/actions/posts";
 import { RecipePicker } from "@/components/feed/recipe-picker";
@@ -12,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { CheckboxRow } from "@/components/ui/checkbox";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
+import { DropBox, PhotoDrop } from "@/components/ui/photo-drop";
 import { PhotoGrid } from "@/components/ui/photos";
 import { Progress, Working } from "@/components/ui/status";
 import { Textarea } from "@/components/ui/textarea";
@@ -41,6 +43,7 @@ export function MealForm({ memberId, recipes, chosen, post }: { memberId: string
   const running = useRef<AbortController>(null);
   const top = useRef<HTMLDivElement>(null);
   const postId = post?.id;
+  const full = photos.length >= MAX_PHOTOS;
 
   // Brings back a meal that was set aside to add its recipe.
   const putBack = useRef(restore);
@@ -65,10 +68,13 @@ export function MealForm({ memberId, recipes, chosen, post }: { memberId: string
     if (problem) top.current?.scrollIntoView({ block: "center" });
   }, [problem]);
 
-  async function pick(e: React.ChangeEvent<HTMLInputElement>) {
+  function pick(e: React.ChangeEvent<HTMLInputElement>) {
     const files = [...(e.target.files ?? [])];
     e.target.value = "";
-    if (files.length === 0) return;
+    if (files.length) void open(files);
+  }
+
+  async function open(files: File[]) {
     setOpening(true);
     const wrong = await add(files);
     setProblem(wrong ? { kind: "warning", title: wrong } : undefined);
@@ -128,7 +134,20 @@ export function MealForm({ memberId, recipes, chosen, post }: { memberId: string
       )}
 
       <div className="flex flex-col gap-[0.75em]">
-        <PhotoGrid square photos={photos} onRemove={remove} onAdd={photos.length < MAX_PHOTOS && !opening ? () => picker.current?.click() : undefined} />
+        <div className={photos.length === 0 ? "pointer-fine:hidden" : undefined}>
+          <PhotoGrid square photos={photos} onRemove={remove} onAdd={full || opening ? undefined : () => picker.current?.click()} />
+        </div>
+        {photos.length === 0 && !opening && (
+          <div className="hidden pointer-fine:block">
+            <DropBox>
+              <Button type="button" variant="outline" onClick={() => picker.current?.click()}>
+                <ImageIcon aria-hidden />
+                Choose photos
+              </Button>
+            </DropBox>
+          </div>
+        )}
+        <PhotoDrop disabled={opening || full || sending !== undefined} onDrop={(files) => void open(files)} />
         {opening && <Working>Opening your photos</Working>}
         <input ref={picker} type="file" accept="image/*" multiple hidden onChange={pick} data-testid="photos" />
       </div>

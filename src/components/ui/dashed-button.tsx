@@ -2,7 +2,16 @@ import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
-/** For adding one more of something. The outline is drawn, because CSS dashes are too short to see well. */
+/** Goes around the nearest `relative` box. It is drawn, because CSS dashes are too short to see well. */
+function DashedOutline() {
+  return (
+    <svg aria-hidden className="pointer-events-none absolute inset-0 size-full overflow-visible">
+      <rect width="100%" height="100%" rx="6" fill="none" className="stroke-input" strokeWidth="1.5" strokeDasharray="5 4" />
+    </svg>
+  );
+}
+
+/** For adding one more of something. */
 function DashedButton({ className, children, ...props }: React.ComponentProps<"button">) {
   return (
     <button
@@ -13,12 +22,10 @@ function DashedButton({ className, children, ...props }: React.ComponentProps<"b
       )}
       {...props}
     >
-      <svg aria-hidden className="pointer-events-none absolute inset-0 size-full overflow-visible">
-        <rect width="100%" height="100%" rx="6" fill="none" className="stroke-input" strokeWidth="1.5" strokeDasharray="5 4" />
-      </svg>
+      <DashedOutline />
       {children}
     </button>
   );
 }
 
-export { DashedButton };
+export { DashedButton, DashedOutline };

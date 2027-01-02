@@ -1,13 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { PlusIcon } from "lucide-react";
+import { ImageIcon, PlusIcon } from "lucide-react";
 
 import { IngredientRow } from "@/components/recipe/ingredient-row";
 import { OriginalCard } from "@/components/recipe/original-card";
 import { PersonSelect } from "@/components/recipe/person-select";
 import { StepRow } from "@/components/recipe/step-row";
+import { Button } from "@/components/ui/button";
 import { DashedButton } from "@/components/ui/dashed-button";
+import { DropBox } from "@/components/ui/photo-drop";
 import { PhotoGrid, PhotoViewer } from "@/components/ui/photos";
 import type { IngredientDraft, StepDraft } from "@/lib/models";
 
@@ -28,6 +30,12 @@ export function PhotoPieces() {
       <PhotoViewer urls={SAMPLES.map((p) => p.url)} onAdd={() => setPhotos(SAMPLES)} />
       <div className="flex flex-col gap-8">
         <PhotoGrid photos={photos} onRemove={(id) => setPhotos(photos.filter((p) => p.id !== id))} />
+        <DropBox>
+          <Button type="button" variant="outline">
+            <ImageIcon aria-hidden />
+            Choose photos
+          </Button>
+        </DropBox>
         <OriginalCard title="Espresso Brownies" photos={SAMPLES.map((p) => p.url)} />
       </div>
     </div>

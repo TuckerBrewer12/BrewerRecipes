@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 
-import { expect, test } from "../test";
+import { dropPhotos, expect, test } from "../test";
 
 const PHOTOS = ["screenshots/photos/photos/pie.jpg", "screenshots/photos/photos/slice.jpg"];
 
@@ -52,4 +52,11 @@ test("edit a post", async ({ page, picture, largeText }) => {
   await page.goto(`/posts/00000000-0000-4000-8000-00000000030${largeText ? 4 : 2}/edit`);
   await expect(page.getByAltText("Photo 1")).toBeVisible();
   await picture("edit-post");
+});
+
+test("photos dropped on a meal", async ({ page, picture }) => {
+  await page.goto("/share");
+  await picture("share-start");
+  await dropPhotos(page, PHOTOS);
+  await expect(page.getByAltText(`Photo ${PHOTOS.length}`)).toBeVisible();
 });

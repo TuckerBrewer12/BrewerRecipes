@@ -7,6 +7,7 @@ import { CameraIcon, ImageIcon } from "lucide-react";
 import type { Photo } from "@/components/scan/use-photos";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { DropBox, PhotoDrop } from "@/components/ui/photo-drop";
 import { PhotoGrid } from "@/components/ui/photos";
 import { Working } from "@/components/ui/status";
 import { MAX_PHOTOS } from "@/lib/photo-limits";
@@ -28,10 +29,13 @@ export function AddPhotos({
   const [opening, setOpening] = useState(false);
   const full = photos.length >= MAX_PHOTOS;
 
-  async function pick(e: React.ChangeEvent<HTMLInputElement>) {
+  function pick(e: React.ChangeEvent<HTMLInputElement>) {
     const files = [...(e.target.files ?? [])];
     e.target.value = "";
-    if (!files.length) return;
+    if (files.length) void open(files);
+  }
+
+  async function open(files: File[]) {
     setOpening(true);
     setProblem(await onAdd(files));
     setOpening(false);
@@ -54,6 +58,7 @@ export function AddPhotos({
       {opening && <Working>Opening your photos</Working>}
       {problem && <Alert kind="warning" title={problem} />}
 
+      <PhotoDrop disabled={opening || full} onDrop={(files) => void open(files)} />
       <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={pick} data-testid="camera" />
       <input ref={library} type="file" accept="image/*" multiple hidden onChange={pick} data-testid="library" />
       <div className="grid grid-cols-1 gap-[0.5em]">
@@ -69,10 +74,12 @@ export function AddPhotos({
               <CameraIcon aria-hidden />
               {some ? "Take another picture" : "Take a picture"}
             </Button>
-            <Button type="button" variant="outline" disabled={opening} onClick={() => library.current?.click()}>
-              <ImageIcon aria-hidden />
-              {some ? "Choose more photos" : "Choose photos"}
-            </Button>
+            <DropBox>
+              <Button type="button" variant="outline" disabled={opening} onClick={() => library.current?.click()}>
+                <ImageIcon aria-hidden />
+                {some ? "Choose more photos" : "Choose photos"}
+              </Button>
+            </DropBox>
           </>
         )}
         {some && (
